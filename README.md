@@ -18,17 +18,14 @@
 Toe Beans is a mobile-first, installable web app (PWA) for planning short, reward-based training
 sessions, recording how they went, and keeping puppy care (vaccinations, medication, vet visits)
 in one place. Caregivers in one household share it across their phones, and it supports several
-dogs from the start, each with its own history.
+dogs from the start, each with its own history. It's live at
+[toebeans.co.za](https://toebeans.co.za).
 
 It rests on three pillars: **Plan** (what should we do today?), **Track** (how is our puppy
 progressing?) and **Discover** (what else could we try?).
 
-> **Status:** the first usable MVP (P0) is complete. It has been live at
-> [toebeans.co.za](https://toebeans.co.za) since 17 Nov 2026, released as 1.0.0 after acceptance on
-> both phones, and refined since from using it (now 1.0.4). Backups with a tested restore,
-> monitoring, the [privacy policy](https://toebeans.co.za/privacy) and
-> [terms](https://toebeans.co.za/terms), and account deletion are in place. Next: planning the
-> Phase 1 follow-on. See [the backlog](docs/backlog.md) for progress.
+Progress is in [the backlog](docs/backlog.md), and what each release changed is in the
+[changelog](CHANGELOG.md).
 
 ## What it does
 
@@ -47,6 +44,9 @@ progressing?) and **Discover** (what else could we try?).
   when you mark one done.
 - **Reminders:** Web Push for planned sessions and care, delivered while the app is closed;
   tapping one opens the item.
+- **Your data:** owners download the household's records and photos as a ZIP, and anyone can
+  delete their account. The [privacy policy](https://toebeans.co.za/privacy) and
+  [terms](https://toebeans.co.za/terms) are accepted before you start.
 - **Installable PWA:** shortcuts, an offline shell and banner, failed saves kept for retry, and
   edits from two phones that never silently overwrite each other.
 
@@ -69,11 +69,13 @@ progressing?) and **Discover** (what else could we try?).
 
 In production the app runs on Google Cloud Run in Johannesburg behind a Cloudflare Worker on
 `toebeans.co.za`, with MongoDB Atlas in Cape Town, photos in Cloudflare R2, sign-in through Auth0,
-email through Resend and error reports in Sentry. Cloud Scheduler calls the reminder tick every
-5 minutes. Pushes to `main` (by pull request from `develop`, once CI passes) deploy through the
+email through Resend, error reports in Sentry and uptime checks in Better Stack. Cloud Scheduler
+calls the reminder tick every 5 minutes. A nightly GitHub Actions job backs up the database and
+photos to R2, and a spending cap takes the app down if the month's GCP spend reaches its budget.
+Pushes to `main` (by pull request from `develop`, once CI passes) deploy through the
 [Deploy workflow](.github/workflows/deploy.yml) after the owner approves; it signs in to GCP by
 Workload Identity Federation, so the app's secrets stay in GCP. [`infra/`](infra) has the provisioning
-script and the Worker.
+scripts, the Worker, the backup and the spending cap.
 
 ## Getting started
 
@@ -110,6 +112,7 @@ setting.
 | `pnpm content:check` | The exercise library gate alone ([authoring guide](content/README.md)) |
 | `pnpm test:integration` | Integration tests against MongoDB in Docker |
 | `pnpm test:e2e` | Playwright on emulated Galaxy S23 FE and Redmi Note 12 Pro (needs `pnpm --filter @toe-beans/web exec playwright install chromium` once) |
+| `pnpm seed:household [email]` | A household with two busy years of records in the dev database (never prod) |
 | `pnpm build` | Production build (`apps/web/build`) |
 | `pnpm vapid` | Print a new VAPID key pair for Web Push, for `.env` |
 | `pnpm release <rc\|final\|patch\|minor\|major>` | Bump the one version in every `package.json` and date the changelog ([releasing](docs/runbooks/releasing.md)) |
@@ -127,9 +130,10 @@ If port 27017 or 3000 is taken, set `MONGO_PORT` / `APP_PORT` (and the port in `
 | `packages/contracts` | Request/response schemas and problem types shared with the browser |
 | `content` | The exercise library (YAML) and its sources ([authoring guide](content/README.md)) |
 | `docker` | Dockerfile and local compose |
-| `infra` | Production: [GCP provisioning](infra/gcp/README.md), the [Cloudflare Worker](infra/edge/README.md) in front of Cloud Run, and the retired holding page |
-| `.github` | [CI](.github/workflows/ci.yml), [deploy](.github/workflows/deploy.yml) and Dependabot |
-| `docs` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [UI design](docs/ui.md), [backlog](docs/backlog.md), the [security audit](docs/security-audit.md), the [code review](docs/code-review.md) and [runbooks](docs/runbooks) (Auth0, Sentry) |
+| `infra` | Production: [GCP provisioning](infra/gcp/README.md), the [Cloudflare Worker](infra/edge/README.md) in front of Cloud Run, the [backup](infra/backup/README.md), the [spending cap](infra/spending-cap/README.md), the pentest setup and the retired holding page |
+| `tools` | The [release](docs/runbooks/releasing.md) script |
+| `.github` | [CI](.github/workflows/ci.yml), [deploy](.github/workflows/deploy.yml), the nightly [backup](.github/workflows/backup.yml) and Dependabot |
+| `docs` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [UI design](docs/ui.md), [backlog](docs/backlog.md), the [security audit](docs/security-audit.md), the [code review](docs/code-review.md), the [data inventory](docs/data-inventory.md), the [privacy policy](docs/privacy-policy.md) and [terms](docs/terms-of-service.md) sources, and [runbooks](docs/runbooks) (sign-in, monitoring, backups and restore, releasing and more) |
 | `spikes` | Throwaway de-risking experiments, each with its own README |
 
 ## Licence
