@@ -1,8 +1,8 @@
 # Toe Beans — Backlog
 
-**Version:** 0.115 (draft for iteration)
-**Date:** 26 November 2026
-**Inputs:** `docs/requirements.md` v1.2, `docs/architecture.md` v1.62, `docs/ui.md` v0.50
+**Version:** 0.116 (draft for iteration)
+**Date:** 27 November 2026
+**Inputs:** `docs/requirements.md` v1.2, `docs/architecture.md` v1.62, `docs/ui.md` v0.51
 
 **Changes in 0.3:** spike results S-1.0 to S-1.4 and S0.1–S0.2 recorded as they landed (see Current progress). S-1.4b dropped as not needed, S-1.5 parked, S-1.4a retargeted to `toebeans.co.za`.
 
@@ -209,6 +209,8 @@
 **Changes in 0.114:** S21.4 gains (e) and (f) from the owner's check of the release candidate: the landing page's stylesheet asked for by its hash, and the legal pages' back link following the trail from inside the app.
 
 **Changes in 0.115:** S21.5 added and done: prod's intermittent 502s from the edge Worker (26 Nov), fixed and deployed the same morning.
+
+**Changes in 0.116:** S21.6 added and built: the landing page's hero note welcomes every modern browser, best in Chrome on Android (ui 0.51 §4.9). Inputs moved to ui 0.51.
 
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
@@ -687,6 +689,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | S21.3 | **Found and shared.** Title, description, a share image, `robots.txt` and a sitemap for the public pages (landing, terms, privacy); the app's pages stay unindexed. **Built (25 Nov):** `infra/edge/assets/robots.txt` (off `/api/`, `/auth/`, `/internal/`, `/join/`) and `sitemap.xml` (`/`, `/terms`, `/privacy`); `X-Robots-Tag: noindex` from the app on everything but the terms and privacy policy, whose pages gain descriptions; the app's own `robots.txt` (off the edge only) disallows all; the landing page's description and Open Graph and Twitter tags, with a 1200×630 share card from `pnpm landing:shots`. Worker and e2e tests check each. Done once deployed and checked. **Done (26 Nov):** released in 1.4.0 and checked by the owner on prod. | ✅ |
 | S21.4 | **Refinements from the owner's look at the live page.** (a) The three questions as the pillars Plan, Track and Discover, Discover asking *What else could we try?* rather than *What should we work on next?*, which read as today's question again (requirements 1.2, README, ui.md §1 and §4.9). (b) The page follows the app's theme choice on the device (`toe-beans:theme` in `localStorage`, same origin) through one inline script allowed by its hash, the screenshots chosen in CSS, lazily, so only the shown pair loads (D44). (c) The hero's beans drawn whole, not clipped at the top and right, and the page no longer scrolls sideways on a phone. (d) The terms' and privacy policy's back link loads `/` afresh when there's no page to go back to, so a signed-out reader gets the landing page, not sign-in. **Built (26 Nov):** worker tests check the script's hash against the CSP and `_headers` and its storage key and colours against the app's; e2e checks the back link. (e) The stylesheet is asked for as `landing.css?v=<its hash>`: the page is never cached but its files are kept a day, so the new page met yesterday's styles and showed both themes' screenshots at once. (f) The terms' and privacy policy's back link went to Today from More, because the trail of pages visited (ui.md §2.1) lived in the app shell, which those pages are outside; it now lives in the root layout. Checked by the owner from a local copy of the page (26 Nov); cut as 1.4.1. Done once the app and the Worker are deployed and checked on prod. | 🟨 |
 | S21.5 | **Intermittent 502s from the edge (prod, 26 Nov).** For a few seconds every few minutes, from 08:44 SAST, the app answered *Toe Beans can't reach its server* (the Worker's own 502) on the laptop and the phone, on Wi-Fi and mobile data, with nothing in Cloud Run's or Cloudflare's logs. A probe caught `/readyz` failing about one request in three, in 25–55 ms, never reaching Cloud Run or Google; `wrangler tail` with a new log line showed why: the Worker shared one Google token exchange in flight across requests, and when the request that started it ended early, the Workers runtime dropped its promise (`handle_cross_request_promise_resolution`), so it never settled and every later request on that isolate failed until Cloudflare retired it. **Fixed (26 Nov):** only the token is shared between requests, never an exchange in flight (`infra/edge/google-identity.js`); a token failure logs its step and Google's error, never the path (D34), seen with `wrangler tail`, as Worker logs stay off. A unit test fails if a request waits on another's exchange. Deployed: 60 of 60 probes and 97 tailed requests answered 200. | ✅ |
+| S21.6 | **A hero note for every browser.** "Made for Chrome on Android" read as if other browsers and iPhones weren't welcome; it now says "Works in any modern browser, and best in Chrome on Android" (ui.md §4.9). Android and Chrome stay the acceptance platform, the rest best effort. **Built (27 Nov):** done once the Worker is deployed and checked on prod. | 🟨 |
 
 ### P1 proper
 *Order agreed with the owner (23 Nov): F, D, A, C, B, H. F is small and makes forms safer; D fits what puppy school is recording now; C builds on A; B needs the library tagged by age and level, which it does itself.*

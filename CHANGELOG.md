@@ -10,6 +10,11 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ## Unreleased
 
+### Changed
+
+- The page about Toe Beans now says it works in any modern browser, and best in Chrome on
+  Android, rather than that it's made for Chrome on Android.
+
 ## 1.4.2 - 2026-11-26
 
 ### Fixed

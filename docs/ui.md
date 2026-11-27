@@ -1,7 +1,7 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.50 (draft for iteration)
-**Date:** 26 November 2026
+**Version:** 0.51 (draft for iteration)
+**Date:** 27 November 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
 **Inputs:** `docs/requirements.md` v1.2, `docs/architecture.md` v1.62
 
@@ -82,6 +82,8 @@
 **Changes in 0.49:** §4.9: the landing page's title, description and share card for search results and link previews (backlog S21.3); the terms and privacy policy describe themselves too.
 
 **Changes in 0.50:** §1 principle 1 and §4.9 follow requirements 1.2's pillars, Plan, Track and Discover, with Discover asking *What else could we try?* (the Library) where *What should we work on next?* overlapped with today's question. §4.9 from the owner's look at the live page (backlog S21.4): it follows the app's own theme choice on the device, by a single script allowed by its hash (architecture 1.62, D44); its hero beans are drawn whole; and the terms' and privacy policy's back link loads `/` afresh, so a signed-out reader gets the landing page rather than sign-in.
+
+**Changes in 0.51:** §4.9 hero note from the owner (backlog S21.6): "Works in any modern browser, and best in Chrome on Android" in place of "Made for Chrome on Android", which read as if other browsers and iPhones were turned away; Android and Chrome stay the acceptance platform, the rest best effort.
 
 **Changes in 0.12:** S3 built. J1 step 4 as built: *Take photo* or *Gallery*, then a framing square with the circle overlay (drag, pinch, a zoom slider and arrow keys), and birth date as *I know the date* or *Approximate* with months old. J2 names the dogs. §2.2: the switcher shows on Today, Plan, History and Care, with name chips. §5.1 gains two rules from using it: one confirm button per context (a sheet is its own context), and a control is never disabled without the reason on screen; the photo moved into its own sheet in J1 to follow the first, and the household, name and email-invite buttons stopped greying out for missing input to follow the second. §4.5: editing is its own page and the overflow sheet holds *Edit details* and *Archive*; the Recent sections wait for their slices. The dog accent palette is defined (§6.4), and More gains *Dogs* (§2.1). The custom dog icon read as a monkey, so it's replaced by Phosphor's *Dog*, the documented fallback library (§6.4).
 
@@ -408,7 +410,7 @@ On More as **Household & invites**, showing the household's name; the page keeps
 *Added in 0.48 (backlog S21).* The public page at `toebeans.co.za` for anyone who isn't signed in on that browser: what Toe Beans is, who it's for and how to start. The edge serves it as a static page (architecture D44), so it's in the brand tokens and fonts but not built from the app's components. It follows the app's theme choice on that device (§6.4, the same `localStorage` key, read by the page's one script), else the device's theme (*0.50*). Design: direction A on the [landing page canvas](https://claude.ai/artifact/6TbJ3Lcy1CPX4rKqxop4an) (private), chosen by the owner on 25 Nov 2026 over a page built on the three questions as chapters (B) and a short one (C).
 
 - **Header:** the mark and wordmark, and *Sign in*. On a wide screen, *How it works* and *For your household* jump down the page.
-- **Hero:** "Raise your puppy together." and a line on what it's for, then *Get started, it's free* and *I already have an account*, both to sign-in (the provider's page offers sign-up), and "Made for Chrome on Android". Beside it on a wide screen, below it on a phone, Today in a phone frame.
+- **Hero:** "Raise your puppy together." and a line on what it's for, then *Get started, it's free* and *I already have an account*, both to sign-in (the provider's page offers sign-up), and "Works in any modern browser, and best in Chrome on Android". Beside it on a wide screen, below it on a phone, Today in a phone frame.
 - **Plan, track, discover:** the pillars of requirements §1, a card each with its name over its question (*0.50*).
 - **Practice isn't a test:** principle 4 in a line, the four outcome badges exactly as the app draws them, and the *Log practice* sheet with *Not assessed* chosen.
 - **Made for the whole household:** shared by invitation, reminders that arrive with the app closed, kind training, private and free (no ads, tracking or analytics; the household's data can be downloaded).
