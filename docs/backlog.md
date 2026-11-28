@@ -1,8 +1,8 @@
 # Toe Beans — Backlog
 
-**Version:** 0.118 (draft for iteration)
+**Version:** 0.119 (draft for iteration)
 **Date:** 28 November 2026
-**Inputs:** `docs/requirements.md` v1.2, `docs/architecture.md` v1.62, `docs/ui.md` v0.51
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.63, `docs/ui.md` v0.52
 
 **Changes in 0.3:** spike results S-1.0 to S-1.4 and S0.1–S0.2 recorded as they landed (see Current progress). S-1.4b dropped as not needed, S-1.5 parked, S-1.4a retargeted to `toebeans.co.za`.
 
@@ -216,6 +216,8 @@
 
 **Changes in 0.118:** two P1 slices added from the owner, and P1's order is now I, J, then F, D, A, C, B, H: P1-I, one rule for the order of lists (what's ahead soonest first, what's past newest first), each section's order switchable from its header; P1-J, the household's own exercises, created from the picker, for training the library doesn't have: the first request from a user beyond the owner's household. P1-J reverses requirements Q4 and FR-03's Phase 1 exclusion, so it needs a recorded scope change (requirements 1.3) before it's built.
 
+**Changes in 0.119:** P1-J's scope change recorded (requirements 1.3) and its design written: architecture 1.63 D49 (two stores, one catalogue) and ui 0.52 (the picker, the Library's own exercises). Inputs moved to requirements 1.3, architecture 1.63 and ui 0.52.
+
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
 **Changes in 0.50:** S15.1 gains (j), a banner offering *Refresh* once a new version is deployed (ui 0.34 §5.2), from the owner. Built and covered by an e2e check; it can only be seen across a real deploy, so the owner tries it on prod after the next one. Inputs moved to ui 0.34.
@@ -391,8 +393,9 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | 2026-11-27 | S21.6 built and deployed: the landing page's hero note welcomes every modern browser, best in Chrome on Android. S21.4 and S21.6 checked by the owner on prod, so S21 is done. Next: planning P1 proper. |
 | 2026-11-27 | P1-I (what's ahead soonest first, what's past newest first) and P1-J (the household's own exercises, the first user request; needs a scope change) added to P1. |
 | 2026-11-28 | P1's order set with the owner: I (with a sort button on each section header), J, then F, D, A, C, B, H. |
+| 2026-11-28 | P1-J's scope change recorded (requirements 1.3) and designed: architecture D49, ui.md J4 and §4.6. |
 
-**Next up:** P1-I, then P1-J (after its scope change, requirements 1.3), then P1-F.
+**Next up:** P1-I, then P1-J, then P1-F.
 
 ---
 
@@ -704,7 +707,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | Slice | Requirement | Notes | Status |
 |---|---|---|---|
 | P1-I One order for lists | FR-06, FR-09, FR-10 | Added 27 Nov (owner). One rule on every page: lists of what's ahead (*Planned*, *Coming up*, *Later*, Plan's days) run in the order they'll happen, soonest first; lists of what's past (*Done*, *Skipped*, *Done and cancelled*, History, a record's own history) run newest first. Audit Today, Plan, History, Care and the record pages against it, and record the rule in ui.md §5. **Agreed (owner, 28 Nov):** each section header gains a small sort button at its right end, `SortByUp02Icon` / `SortByDown02Icon` through `<Icon>` (both in the free Hugeicons set), small to look at but a 48 px target, labelled with the order it switches to (*Show newest first*). The choice is kept per section on the device (`localStorage`), like the theme, never on the server. The order is applied in the database query, with an index to match, and passed to the API as a parameter, never reversed in the browser, since History and Care's *Done and cancelled* are fetched a page at a time. | ⬜ |
-| P1-J The household's own exercises | FR-03, FR-07 | Added 27 Nov (owner): the first request from a user, to log training the library doesn't have. **Needs a scope change** (requirements 1.3): Q4 and FR-03 keep custom exercises out of Phase 1, and §3 defers them. **Agreed (owner, 27 Nov):** the household's own exercises rather than an *Other* choice with a typed name, so they can be planned, logged, reminded, filtered and counted (P1-A, P1-C) like the library's, where free text would split one exercise across spellings. Made from the picker (*Not in the library? Add "…"*) with just a name, details added later. **Proposed:** the library stays in `content/exercises` (D22) and the household's own go in Mongo, read together through one catalogue (an architecture decision, extending D22). Also: per household, never shared beyond it (NFR-01); marked as the household's own, not reviewed content (NFR-14); in the export (D46, whose integration test fails on a collection left out); kept apart per dog like every log; a name the library or household already has is a field error, as for cues (D23); archived rather than deleted once logged or planned. | ⬜ |
+| P1-J The household's own exercises | FR-03, FR-07 | Added 27 Nov (owner): the first request from a user, to log training the library doesn't have. **Scope change recorded** (requirements 1.3, 28 Nov), reversing Q4. **Agreed (owner, 27 Nov):** the household's own exercises rather than an *Other* choice with a typed name, so they can be planned, logged, reminded, filtered and counted (P1-A, P1-C) like the library's, where free text would split one exercise across spellings. Made from the picker (*Not in the library? Add "…"*) with just a name, details added later. **Design (28 Nov):** architecture D49 and `ui.md` J4 and §4.6: the library stays in `content/exercises` (D22) and the household's own go in Mongo (`householdExercises`), read together through an `ExerciseCatalogue` port. Also: per household, never shared beyond it (NFR-01); marked as the household's own, not reviewed content (NFR-14); in the export (D46, whose integration test fails on a collection left out); kept apart per dog like every log; a name the library or household already has is a field error, as for cues (D23); archived rather than deleted once logged or planned. | ⬜ |
 | P1-F Draft persistence | NFR-04 | Unsent form drafts survive an app kill (`ui.md` §5.2) | ⬜ |
 | P1-D Care records and contacts | FR-15 | Vet details, weight entries, health notes | ⬜ |
 | P1-A Goals and milestones | FR-11 | Per dog × skill. Stages: introduced → developing → reliable in context. | ⬜ |
@@ -721,7 +724,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 
 ## P2 — Deferred (not planned)
 
-See `requirements.md` §3 "Explicitly deferred". Highlights: AI recommendations, analytics and charts, offline sync, custom exercises (proposed for P1 as P1-J, pending a scope change), galleries and document uploads, multi-household admin.
+See `requirements.md` §3 "Explicitly deferred". Highlights: AI recommendations, analytics and charts, offline sync, custom exercises beyond the household (a household's own are P1-J, requirements 1.3), galleries and document uploads, multi-household admin.
 
 ---
 

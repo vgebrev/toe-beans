@@ -1,7 +1,7 @@
 # Toe Beans — Product Requirements
 
-**Version:** 1.2
-**Date:** 26 November 2026  
+**Version:** 1.3
+**Date:** 28 November 2026  
 **Status:** Baselined
 **Baseline date:** 25 October 2026
 **Initial users:** Two caregivers sharing responsibility for one or more dogs
@@ -9,6 +9,8 @@
 **Changes in 1.1:** the first recorded scope change (§2, *Scope changes after the baseline*): a public landing page at the canonical address, without analytics, and FR-16's export brought forward to before the rest of P1. No FR or NFR is reworded.
 
 **Changes in 1.2:** §1's three questions named as the product's pillars, Plan, Track and Discover, with Discover's question reworded from *What should we work on next?*, which read as the same question as today's, to *What else could we try?* (owner, 26 Nov 2026). A wording change only: no scope, FR or NFR changes.
+
+**Changes in 1.3:** the second recorded scope change (§2, *Scope changes after the baseline*): a household can add its own training exercises in Phase 1 (P1), the first request from a user beyond the owner's household. FR-03's acceptance criteria, §2's constraint, §3's deferred list and Q4 follow it. The curated library itself is unchanged.
 
 This document represents the agreed requirements baseline for the Toe Beans MVP. Requirements may evolve through implementation, with material scope changes recorded and versioned.
 
@@ -37,7 +39,7 @@ The product rests on three pillars, each answering a question:
 - Support **multiple dogs per household** in the data model and core management flows from the beginning.
 - Support both **email invitations** and **shareable invitation links**.
 - A **profile photo for every dog** is P0; general photo galleries and document uploads are deferred.
-- Users **cannot author custom training exercises** in Phase 1; use a curated starter library. The shared cue dictionary remains editable.
+- Training starts from a **curated starter library**. *Changed in 1.3:* a household can also add **its own exercises** (P1), kept to that household and marked as its own, never as reviewed library content. The shared cue dictionary remains editable.
 - Prefer a genuinely free cloud deployment; **self-hosted containers behind IIS reverse proxy** are the fallback if cloud options are unsuitable or not free.
 - Record **B (qualitative outcome)** with **optional D (emotional state and environment)** for completed training sessions; do not require a success assessment. Quantitative repetition/success counts are deferred.
 - The **MVP target platform** is **Android**, using **Google Chrome** and an installable PWA. The primary physical acceptance-test devices are **Samsung Galaxy S23 FE** and **Redmi Note 12 Pro**. Other platforms are best effort rather than release blockers.
@@ -45,6 +47,7 @@ The product rests on three pillars, each answering a question:
 ### Scope changes after the baseline
 
 - **1.1 (23 Nov 2026, owner):** a **public landing page** at `toebeans.co.za` tells visitors what Toe Beans is and how to sign up, ahead of inviting households beyond the first. It's in scope for Phase 1 as the product's public face, not a feature of the app, and carries **no analytics or tracking** (those stay P2, and need consent first). **FR-16 (data export)** stays P1 but is built before the rest of P1, as the household's way to get its data out and the answer to a POPIA access request.
+- **1.3 (28 Nov 2026, owner):** **a household's own training exercises** come into Phase 1 as P1, reversing Q4. The first user beyond the owner's household asked to log training the library doesn't have, and a curated library will always trail what puppy schools and trainers teach. An own exercise needs only a name, and can then be planned, logged, reminded, filtered and summarised like a library one, so history isn't split across free-text spellings (an *Other* choice with a typed name was considered and turned down for that reason). Own exercises belong to one household and are never shared beyond it: public exercise marketplaces stay P2. They're marked as the household's own, not reviewed content, so NFR-14's curation applies to the library only.
 
 ## 3. Functional requirements
 
@@ -52,7 +55,7 @@ The product rests on three pillars, each answering a question:
 |---|---|---|---|
 | **FR-01** | P0 | **Household and caregiver access.** A caregiver can create a household and invite others through **email invitations or shareable invitation links**. | Invitees must authenticate before joining. Invite links must have an expiry or revocation mechanism; an invite cannot grant access to an unintended household. Authorised caregivers share records; unauthorised users cannot see or edit them. |
 | **FR-02** | P0 | **Dog profiles.** Create and edit **multiple dogs per household**, each with name, birth date or estimated age, adoption date, a **required profile photo**, and relevant notes. | Every record of training, behaviour, or care relates to the correct dog; caregivers can switch the active dog when more than one exists. Profile photographs upload securely, persist across deployments, and are visible only to authorised household members. |
-| **FR-03** | P0 | **Training exercise library.** Supply a curated starter library covering name recognition, recall, toileting, calm greetings, settling, doorbell sounds, barking, loose-leash walking, and appropriate behaviour around cats. | Each exercise states its goal, setup, steps, suggested duration, success criteria, and what to do if the puppy struggles. Creating custom exercises is **out of scope for Phase 1**. |
+| **FR-03** | P0 | **Training exercise library.** Supply a curated starter library covering name recognition, recall, toileting, calm greetings, settling, doorbell sounds, barking, loose-leash walking, and appropriate behaviour around cats. | Each exercise states its goal, setup, steps, suggested duration, success criteria, and what to do if the puppy struggles. *Changed in 1.3:* a household can add its own exercises (P1, §2 scope change 1.3), marked as its own and kept apart from the reviewed library. |
 | **FR-04** | P0 | **Shared cue dictionary.** Record agreed verbal cues, hand signals, and reward conventions so all caregivers train consistently. | Caregivers can view and edit a common list of cues and their intended meanings. |
 | **FR-05** | P0 | **Training planner.** Schedule exercises for a selected dog at specific dates and times, including repetition; edit, skip, cancel or reschedule planned sessions. | Sessions are associated with the correct dog and appear on the relevant day. Skipped/cancelled sessions are not counted as completed. Scheduling changes also update pending reminders. |
 | **FR-06** | P0 | **Today's dashboard.** Show today's planned sessions, their status, overdue items, and upcoming care events for the household, with the dog clearly identified. | A caregiver can open an exercise and log its outcome directly from the dashboard; multi-dog activities are not conflated. |
@@ -74,7 +77,7 @@ The product rests on three pillars, each answering a question:
 - Dedicated cat-introduction and socialisation programmes beyond Phase 1 exercises and journaling.
 - Offline editing with automatic background synchronisation.
 - Multi-household administration, public exercise marketplaces, professional trainer accounts, and payments.
-- User-authored custom training exercises (deferred until after Phase 1).
+- Sharing user-authored exercises beyond the household (see the marketplaces above). *Changed in 1.3:* a household's own exercises are now P1.
 - General photo galleries, training certificate uploads and medical document attachments.
 - Automated interpretation of medical records or individualised veterinary advice.
 
@@ -121,7 +124,7 @@ The product rests on three pillars, each answering a question:
 | Q1: Multiple animals? | **Yes.** Model multiple dogs per household; support basic dog selection in MVP flows. |
 | Q2: Push while closed? | **Yes. P0**, on supported devices with user permission. |
 | Q3: Invitations? | **Both email and shareable links.** |
-| Q4: Custom exercises? | **No** user-authored exercises in Phase 1; curate the starter exercise library. |
+| Q4: Custom exercises? | **No** user-authored exercises in Phase 1; curate the starter exercise library. *Reversed in 1.3:* a household's own exercises are P1, alongside the curated library (§2 scope change 1.3). |
 | Q5: Photo/document uploads? | **Dog profile photos are P0**; other images and documents deferred. |
 | Q7: Hosting cost? | Prefer genuinely **free cloud hosting**, otherwise **self-host the MVP** in containers behind IIS reverse proxy. |
 | Q6: Session outcome logging? | **Qualitative outcome (B)**, default **Not assessed**; optional **emotional state and environment (D)**; quantitative attempts/successes (C) are deferred. |

@@ -60,10 +60,10 @@ These are fixed at the product level. Don't deviate without a recorded scope cha
 - **Session completion and performance are separate.** The outcome is `Successful | Partially successful | Not yet successful | Not assessed`, and it defaults to `Not assessed`. Logging a session must never require claiming success. Reports must never count `Not assessed` as successful.
 - Optional session context: emotional state (`Relaxed/confident | Uncertain | Stressed/overwhelmed`), environment, duration and notes. No repetition or success-per-attempt counters in the MVP.
 - Skipped or cancelled planned sessions don't count as completed. Rescheduling a session must also update its pending reminders.
-- **Training exercises are a curated, read-only starter library** in Phase 1, with no user-authored exercises. The shared **cue dictionary** is editable.
+- **Training exercises are a curated, read-only starter library** (`content/exercises`), and a household can add **its own** (requirements 1.3, architecture D49): household data in Mongo, never shared beyond it, never shown as reviewed content, read with the library through one catalogue. The shared **cue dictionary** is editable.
 - Invitations come as email invites or shareable links. Links must expire or be revocable, and invitees must authenticate before joining.
 - Conflicting edits must not silently overwrite data (NFR-13). Live real-time UI updates aren't required.
 - Content must favour reward-based, gradual-exposure training and avoid punitive techniques. Care milestones are configurable and are not medical prescriptions (NFR-14).
 - Logs are structured and must contain no sensitive data. Provide a health check endpoint (NFR-12).
 
-Priorities: P0 = first usable MVP, P1 = Phase 1 follow-on, P2 = deferred. Check the P2 list in `docs/requirements.md` before building anything that looks like scope creep (analytics, AI recommendations, offline sync, galleries or document uploads, custom exercises).
+Priorities: P0 = first usable MVP, P1 = Phase 1 follow-on, P2 = deferred. Check the P2 list in `docs/requirements.md` before building anything that looks like scope creep (analytics, AI recommendations, offline sync, galleries or document uploads, sharing exercises beyond a household).
