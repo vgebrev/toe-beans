@@ -91,9 +91,29 @@ describe('care tasks http', () => {
 		const list = await http.list(viewer);
 		expect(list).toMatchObject({
 			status: 200,
-			body: { upcoming: [{ overdue: true }], closed: [] }
+			body: { upcoming: [{ overdue: true }], closedCounts: { [dog.id]: 0 } }
 		});
 		expect((list.body as { upcoming: object[] }).upcoming[0]).not.toHaveProperty('history');
+	});
+
+	it('lists done and cancelled a page at a time, in the order asked for (P1-I)', async () => {
+		const { http, dog } = await setup();
+		for (const dueDate of ['2026-11-03', '2026-11-04']) {
+			const { id } = (
+				await http.create(viewer, { body: { dogId: dog.id, category: 'vaccination', dueDate } })
+			).body as { id: string };
+			await http.update(viewer, { id, ifMatch: '"1"', body: { status: 'cancelled' } });
+		}
+		expect((await http.list(viewer)).body).toMatchObject({ closedCounts: { [dog.id]: 2 } });
+		const due = async (query: Record<string, string>) => {
+			const page = await http.closed(viewer, { query });
+			return (page.body as { tasks: { dueDate: string }[] }).tasks.map((t) => t.dueDate);
+		};
+		expect(await due({})).toEqual(['2026-11-04', '2026-11-03']);
+		expect(await due({ order: 'oldest' })).toEqual(['2026-11-03', '2026-11-04']);
+		expect(await http.closed(viewer, { query: { order: 'up' } })).toMatchObject({ status: 400 });
+		expect(await http.closed(noHousehold, { query: {} })).toMatchObject({ status: 404 });
+		expect((await http.closed(outsider, { query: {} })).body).toEqual({ tasks: [] });
 	});
 
 	it('changes and completes with If-Match, and refuses without it', async () => {
@@ -142,6 +162,6 @@ describe('care tasks http', () => {
 			status: 404
 		});
 		expect(await http.list(noHousehold)).toMatchObject({ status: 404 });
-		expect((await http.list(outsider)).body).toEqual({ upcoming: [], closed: [] });
+		expect((await http.list(outsider)).body).toMatchObject({ upcoming: [], closedCounts: {} });
 	});
 });

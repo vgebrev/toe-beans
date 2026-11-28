@@ -72,7 +72,9 @@ import {
 	Video01Icon,
 	WalkingIcon,
 	WifiDisconnected01Icon,
-	Refresh01Icon
+	Refresh01Icon,
+	SortByDown02Icon,
+	SortByUp02Icon
 } from '@hugeicons/core-free-icons';
 
 /**
@@ -104,6 +106,9 @@ export const icons = {
 	back: ArrowLeft01Icon,
 	forward: ArrowRight01Icon,
 	expand: ArrowDown01Icon,
+	// A list's order (ui.md §5.1): time running down the list, earliest at the top, or up it.
+	sortEarliest: SortByDown02Icon,
+	sortLatest: SortByUp02Icon,
 	close: Cancel01Icon,
 	done: Tick02Icon,
 	overflow: MoreVerticalIcon,

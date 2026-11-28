@@ -1,6 +1,8 @@
 <script lang="ts">
 	// History (ui.md §4.4, FR-08, FR-09): the household's logs, events and done care tasks in one
-	// timeline, newest first, grouped by day; a care task heads the day it was done (D35). The switcher picks the dog; *Show*, *Exercise* and *Dates* are filter
+	// timeline, newest first, grouped by day; a care task heads the day it was done (D35). The
+	// button at the end of the filters turns it oldest first, kept on the device (§5.1, P1-I) and
+	// asked of the API, so each page comes in that order. The switcher picks the dog; *Show*, *Exercise* and *Dates* are filter
 	// buttons (§5.1) kept in the URL. A page at a time with *Load more*, not infinite scroll.
 	// After a delete on a log's or event's page, the snackbar here offers *Undo* (J8). Back from a
 	// log or event shows the list as it was, without asking again, unless this tab saved something
@@ -28,6 +30,8 @@
 	import LogCard from '#lib/components/training-log/LogCard.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { createApiClient, writeCount } from '#lib/api-client/index.js';
+	import { sectionOrder } from '#lib/client/list-order.svelte.js';
+	import SortButton from '#lib/components/list/SortButton.svelte';
 	import { getActiveDog } from '#lib/dogs/active-dog.svelte.js';
 	import { recordPath, type Deleted } from '#lib/history/deleted.js';
 	import {
@@ -65,8 +69,13 @@
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		goto(href(change), { replace: true, reset: false });
 
-	/** What's asked for, the dog included; also the kept list's key. */
-	const query = $derived(filterQuery(filters, dogId ? { dog: dogId } : {}));
+	const order = sectionOrder('history', 'past');
+	/** What's asked for, the dog and an order other than newest included; also the kept list's key. */
+	const asked = $derived({
+		...(dogId && { dog: dogId }),
+		...(order.order === 'oldest' && { order: 'oldest' })
+	});
+	const query = $derived(filterQuery(filters, asked));
 	// Back to the list it left: what it had, so the browser can scroll to where it was.
 	const kept = untrack(() =>
 		navigating.type === 'popstate' ? keptList(query, writeCount()) : null
@@ -83,10 +92,7 @@
 	async function load(cursor?: string) {
 		const mine = cursor ? generation : ++generation;
 		status = cursor ? 'more' : 'loading';
-		const params = filterQuery(filters, {
-			...(dogId && { dog: dogId }),
-			...(cursor && { cursor })
-		});
+		const params = filterQuery(filters, { ...asked, ...(cursor && { cursor }) });
 		const result = await api.get(`/history${params ? `?${params}` : ''}`, HistoryPage);
 		if (mine !== generation) return;
 		if (!result.ok) {
@@ -188,7 +194,7 @@
 			// A list still loading may or may not have it, so ask again; else put it in place.
 			if (status === 'loading' || status === 'failed') await load();
 			else if (matches(entry, filters, dogId)) {
-				entries = placeEntry(entries, entry, next !== undefined);
+				entries = placeEntry(entries, entry, next !== undefined, order.order);
 			}
 			return;
 		}
@@ -243,6 +249,8 @@
 				datesOpen = true;
 			}}
 		/>
+		<!-- The list's own order: at the end of the row, a 48 px target that needs no margin trick. -->
+		<SortButton section={order} class="m-0 ml-auto" />
 	</div>
 
 	{#if status === 'loading'}

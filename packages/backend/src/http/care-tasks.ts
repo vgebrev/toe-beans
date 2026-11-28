@@ -1,12 +1,14 @@
 // /api/v1/care-tasks (architecture §5.2, D30, FR-10). Someone with no household gets a 404, as if
 // they'd asked for another household's task (§4.4).
 import {
+	ClosedCareQuery,
 	CompleteCareTask,
 	CreateCareTask,
 	UpdateCareTask,
 	type CareHistoryEntry as HistoryDto,
 	type CareTask as CareTaskDto,
-	type CareTasks as CareTasksDto
+	type CareTasks as CareTasksDto,
+	type ClosedCareTasks as ClosedCareTasksDto
 } from '@toe-beans/contracts';
 import type { PlannerContext, Viewer } from '../application/auth/auth.js';
 import type { CareTasks, CareView } from '../application/care/care-tasks.js';
@@ -20,6 +22,8 @@ import { parseInput } from './validation.js';
 
 export interface CareTasksHttp {
 	list(viewer: Viewer): Promise<HttpResponse>;
+	/** `query` is the URL's search parameters. */
+	closed(viewer: Viewer, input: { query: Record<string, string> }): Promise<HttpResponse>;
 	get(viewer: Viewer, input: { id: string }): Promise<HttpResponse>;
 	create(viewer: Viewer, input: { body: unknown }): Promise<HttpResponse>;
 	update(
@@ -89,12 +93,26 @@ export function createCareTasksHttp(care: CareTasks, clock: Clock): CareTasksHtt
 	return {
 		async list(viewer) {
 			if (!isMember(viewer)) return noHousehold();
-			const { upcoming, closed } = await care.list(viewer.member);
+			const { upcoming, closedCounts } = await care.list(viewer.member);
 			const day = today(viewer.member);
 			return json({
 				upcoming: upcoming.map((v) => careTaskDto(v, day)),
-				closed: closed.map((v) => careTaskDto(v, day))
+				closedCounts
 			} satisfies CareTasksDto);
+		},
+
+		async closed(viewer, { query }) {
+			if (!isMember(viewer)) return noHousehold();
+			const input = parseInput(ClosedCareQuery, query);
+			if (!input.ok) return errorResponse(input.error);
+			const day = today(viewer.member);
+			const { dog, order, cursor } = input.value;
+			return respond(await care.closed(viewer.member, { dogId: dog, order, cursor }), (page) =>
+				json({
+					tasks: page.tasks.map((v) => careTaskDto(v, day)),
+					...(page.next && { next: page.next })
+				} satisfies ClosedCareTasksDto)
+			);
 		},
 
 		async get(viewer, { id }) {

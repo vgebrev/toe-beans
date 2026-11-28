@@ -158,7 +158,7 @@ describe('mongoSessionLogs', () => {
 		]);
 		expect(
 			ids_(
-				await logs().listTimeline(household, { limit: 2, before: { at: c.practisedAt, id: c.id } })
+				await logs().listTimeline(household, { limit: 2, after: { at: c.practisedAt, id: c.id } })
 			)
 		).toEqual([b.id, d.id]);
 		expect(ids_(await logs().listTimeline(household, { dogId: dog, limit: 10 }))).toEqual([

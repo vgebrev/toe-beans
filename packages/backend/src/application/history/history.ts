@@ -1,6 +1,7 @@
 // The History read model (architecture §5.1, FR-08, FR-09, D29, D35): the household's session
-// logs, behaviour events and completed care tasks in one timeline, newest first, a page at a time.
-// No aggregate of its own: it reads the three repositories and merges them.
+// logs, behaviour events and completed care tasks in one timeline, newest first or, asked, oldest
+// first (backlog P1-I), a page at a time. No aggregate of its own: it reads the three repositories
+// and merges them, each in the order asked for.
 //
 // Filters: a dog; a type (training, events, one event category, care, or one care category); an exercise, which
 // leaves only training; and dates on the household's clocks, inclusive. Each source is asked for
@@ -8,7 +9,8 @@
 // Soft-deleted entries are never listed (§5.3).
 //
 // A care task is done on a day, not at a time, so it heads its day like an all-day item in a
-// calendar: it sorts at the day's last millisecond on the household's clocks (D35).
+// calendar: it sorts at the day's last millisecond on the household's clocks (D35), so it heads
+// its day newest first and closes it oldest first.
 import { EVENT_CATEGORIES, type EventCategory } from '../../domain/behaviour-event.js';
 import { CARE_CATEGORIES, type CareCategory } from '../../domain/care-task.js';
 import {
@@ -21,11 +23,12 @@ import {
 import { isId, type Id } from '../../domain/id.js';
 import { err, ok, type Result } from '../../domain/result.js';
 import { validationError, type ValidationError } from '../errors.js';
+import { ORDER_ERROR, parseOrder } from '../list-order.js';
 import type { PlannerContext } from '../auth/auth.js';
 import type { CareTasks, CareView } from '../care/care-tasks.js';
 import { CHOOSE_DOG } from '../dogs/current-dog.js';
 import type { BehaviourEvents, EventView } from '../journal/behaviour-events.js';
-import type { Ports, TimelineCursor, TimelineQuery } from '../ports/index.js';
+import type { ListOrder, Ports, TimelineCursor, TimelineQuery } from '../ports/index.js';
 import type { LogView, SessionLogs } from '../training-log/session-logs.js';
 
 export const HISTORY_PAGE_SIZE = 30;
@@ -51,7 +54,9 @@ export interface HistoryFilter {
 	from?: string | undefined;
 	/** A date on the household's clocks, inclusive. */
 	to?: string | undefined;
-	/** From the page before's `next`. */
+	/** `newest` (the default) or `oldest`. */
+	order?: string | undefined;
+	/** From the page before's `next`, asked in the same order. */
 	cursor?: string | undefined;
 }
 
@@ -79,8 +84,8 @@ export function decodeCursor(cursor: string): TimelineCursor | null {
 export const careAt = (date: PlainDate, timeZone: string) =>
 	new Date(startOfDay(addDays(date, 1), timeZone).getTime() - 1);
 
-/** The cursor in the care source's terms: earlier days, and its own day if it's a care entry's. */
-function careBefore({ at, id }: TimelineCursor, timeZone: string) {
+/** The cursor in the care source's terms: its day, and its ID if it's a care entry's. */
+function careAfter({ at, id }: TimelineCursor, timeZone: string) {
 	const date = todayIn(at, timeZone);
 	return careAt(date, timeZone).getTime() === at.getTime() ? { date, id } : { date };
 }
@@ -91,9 +96,9 @@ interface Placed {
 	id: Id;
 }
 
-/** Newest first, then by ID, as each source orders its own. */
-const newestFirst = (a: Placed, b: Placed) =>
-	b.at.getTime() - a.at.getTime() || (a.id < b.id ? 1 : -1);
+/** By time, then by ID, as each source orders its own. */
+const inOrder = (order: ListOrder) => (a: Placed, b: Placed) =>
+	(order === 'oldest' ? 1 : -1) * (a.at.getTime() - b.at.getTime() || (a.id < b.id ? -1 : 1));
 
 export type History = ReturnType<typeof createHistory>;
 
@@ -121,6 +126,8 @@ export function createHistory(
 		): Promise<Result<HistoryPage, ValidationError>> {
 			const fields: Record<string, string[]> = {};
 			const { dogId, type, exerciseId, from, to, cursor } = filter;
+			const order = parseOrder(filter.order) ?? 'newest';
+			if (parseOrder(filter.order) === null) fields.order = [ORDER_ERROR];
 			if (dogId !== undefined && !isId(dogId)) fields.dog = [CHOOSE_DOG];
 			if (type !== undefined && !(HISTORY_TYPES as readonly string[]).includes(type)) {
 				fields.type = ['Choose training, events, care, or one kind of event or care.'];
@@ -130,8 +137,8 @@ export function createHistory(
 			else if (from !== undefined && to !== undefined && isPlainDate(from) && to < from) {
 				fields.to = ['Choose an end date on or after the start.'];
 			}
-			const before = cursor === undefined ? undefined : decodeCursor(cursor);
-			if (before === null) fields.cursor = ['Start again from the top.'];
+			const after = cursor === undefined ? undefined : decodeCursor(cursor);
+			if (after === null) fields.cursor = ['Start again from the top.'];
 			if (Object.keys(fields).length > 0) {
 				return err(validationError('The history filter is not valid.', fields));
 			}
@@ -141,7 +148,8 @@ export function createHistory(
 				...(from !== undefined && isPlainDate(from) && { from: startOfDay(from, ctx.timeZone) }),
 				...(to !== undefined &&
 					isPlainDate(to) && { to: startOfDay(addDays(to, 1), ctx.timeZone) }),
-				...(before && { before }),
+				order,
+				...(after && { after }),
 				limit: limit + 1
 			};
 			const wantsTraining = type === undefined || type === 'training';
@@ -174,7 +182,8 @@ export function createHistory(
 							...(careCategory && { categories: [careCategory] }),
 							...(from !== undefined && { from: from as PlainDate }),
 							...(to !== undefined && { to: to as PlainDate }),
-							...(before && { before: careBefore(before, ctx.timeZone) }),
+							order,
+							...(after && { after: careAfter(after, ctx.timeZone) }),
 							limit: limit + 1
 						})
 					: []
@@ -200,7 +209,7 @@ export function createHistory(
 					at: careAt(view.task.completedOn!, ctx.timeZone),
 					id: view.task.id
 				}))
-			].sort(newestFirst);
+			].sort(inOrder(order));
 
 			const page = merged.slice(0, limit);
 			const last = page.at(-1);

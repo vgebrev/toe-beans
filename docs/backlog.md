@@ -1,8 +1,8 @@
 # Toe Beans — Backlog
 
-**Version:** 0.119 (draft for iteration)
+**Version:** 0.120 (draft for iteration)
 **Date:** 28 November 2026
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.63, `docs/ui.md` v0.52
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.64, `docs/ui.md` v0.53
 
 **Changes in 0.3:** spike results S-1.0 to S-1.4 and S0.1–S0.2 recorded as they landed (see Current progress). S-1.4b dropped as not needed, S-1.5 parked, S-1.4a retargeted to `toebeans.co.za`.
 
@@ -218,6 +218,8 @@
 
 **Changes in 0.119:** P1-J's scope change recorded (requirements 1.3) and its design written: architecture 1.63 D49 (two stores, one catalogue) and ui 0.52 (the picker, the Library's own exercises). Inputs moved to requirements 1.3, architecture 1.63 and ui 0.52.
 
+**Changes in 0.120:** P1-I done, tried on a phone by the owner (architecture 1.64 D50, ui.md 0.53 §5.6). With the owner, the order is sorted in the database for the paged lists only, and on the page for lists that arrive whole, as the server can't read a device's choice; Care's *Done and cancelled* became a paged list.
+
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
 **Changes in 0.50:** S15.1 gains (j), a banner offering *Refresh* once a new version is deployed (ui 0.34 §5.2), from the owner. Built and covered by an e2e check; it can only be seen across a real deploy, so the owner tries it on prod after the next one. Inputs moved to ui 0.34.
@@ -394,8 +396,9 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | 2026-11-27 | P1-I (what's ahead soonest first, what's past newest first) and P1-J (the household's own exercises, the first user request; needs a scope change) added to P1. |
 | 2026-11-28 | P1's order set with the owner: I (with a sort button on each section header), J, then F, D, A, C, B, H. |
 | 2026-11-28 | P1-J's scope change recorded (requirements 1.3) and designed: architecture D49, ui.md J4 and §4.6. |
+| 2026-11-28 | P1-I built: one order for lists on every page, what's ahead soonest first and what's past newest first, with a button on each section to turn it round, kept on the device. Today's *Done* and *Skipped* now run newest first, and Care's *Done and cancelled* loads a page at a time (D50). A kept order shows from the first paint, without a cookie. Tried on a phone by the owner, so P1-I is done. |
 
-**Next up:** P1-I, then P1-J, then P1-F.
+**Next up:** P1-J, then P1-F.
 
 ---
 
@@ -706,7 +709,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 
 | Slice | Requirement | Notes | Status |
 |---|---|---|---|
-| P1-I One order for lists | FR-06, FR-09, FR-10 | Added 27 Nov (owner). One rule on every page: lists of what's ahead (*Planned*, *Coming up*, *Later*, Plan's days) run in the order they'll happen, soonest first; lists of what's past (*Done*, *Skipped*, *Done and cancelled*, History, a record's own history) run newest first. Audit Today, Plan, History, Care and the record pages against it, and record the rule in ui.md §5. **Agreed (owner, 28 Nov):** each section header gains a small sort button at its right end, `SortByUp02Icon` / `SortByDown02Icon` through `<Icon>` (both in the free Hugeicons set), small to look at but a 48 px target, labelled with the order it switches to (*Show newest first*). The choice is kept per section on the device (`localStorage`), like the theme, never on the server. The order is applied in the database query, with an index to match, and passed to the API as a parameter, never reversed in the browser, since History and Care's *Done and cancelled* are fetched a page at a time. | ⬜ |
+| P1-I One order for lists | FR-06, FR-09, FR-10 | Added 27 Nov (owner). One rule on every page: lists of what's ahead (*Planned*, *Coming up*, *Later*, Plan's days) run in the order they'll happen, soonest first; lists of what's past (*Done*, *Skipped*, *Done and cancelled*, History, a record's own history) run newest first. Audit Today, Plan, History, Care and the record pages against it, and record the rule in ui.md §5. **Agreed (owner, 28 Nov):** each section header gains a small sort button at its right end, `SortByUp02Icon` / `SortByDown02Icon` through `<Icon>` (both in the free Hugeicons set), small to look at but a 48 px target, labelled with the order it switches to (*Show newest first*). The choice is kept per section on the device (`localStorage`), like the theme, never on the server. The order is applied in the database query, with an index to match, and passed to the API as a parameter, never reversed in the browser, since History and Care's *Done and cancelled* are fetched a page at a time. **Revised (owner, 28 Nov):** the database sorts the paged lists only; a list that arrives whole is sorted on the page, since Today, Plan and Care render on the server, which can't read `localStorage` (D50). **Built (28 Nov):** the audit found Today's *Done* and *Skipped* oldest first, now newest first with care settled today merged in by when; *Overdue* counts as ahead. History takes `order`, its three sources paging either way; Care's *Done and cancelled*, which was the last 100, loads when opened, 30 at a time with *Load more*, for the switcher's dog (`GET /care-tasks/closed`), its heading counting per dog. Migration 0017's indexes end in `_id`. The button is `SortButton` with `sortEarliest` / `sortLatest`, its choice in `toe-beans:order:<section>`; unit, integration and e2e tests cover both orders and the cursors. From the owner's first try (28 Nov): a refresh showed the rule's order, then the device's. Now the theme's pre-paint script in `app.html` shows a kept list reversed and its other icon before the first paint, without a cookie; e2e checks it with the app's code blocked, and that a refresh of History asks once. **Done (28 Nov):** tried on a phone by the owner. | ✅ |
 | P1-J The household's own exercises | FR-03, FR-07 | Added 27 Nov (owner): the first request from a user, to log training the library doesn't have. **Scope change recorded** (requirements 1.3, 28 Nov), reversing Q4. **Agreed (owner, 27 Nov):** the household's own exercises rather than an *Other* choice with a typed name, so they can be planned, logged, reminded, filtered and counted (P1-A, P1-C) like the library's, where free text would split one exercise across spellings. Made from the picker (*Not in the library? Add "…"*) with just a name, details added later. **Design (28 Nov):** architecture D49 and `ui.md` J4 and §4.6: the library stays in `content/exercises` (D22) and the household's own go in Mongo (`householdExercises`), read together through an `ExerciseCatalogue` port. Also: per household, never shared beyond it (NFR-01); marked as the household's own, not reviewed content (NFR-14); in the export (D46, whose integration test fails on a collection left out); kept apart per dog like every log; a name the library or household already has is a field error, as for cues (D23); archived rather than deleted once logged or planned. | ⬜ |
 | P1-F Draft persistence | NFR-04 | Unsent form drafts survive an app kill (`ui.md` §5.2) | ⬜ |
 | P1-D Care records and contacts | FR-15 | Vet details, weight entries, health notes | ⬜ |

@@ -124,6 +124,42 @@ test('FR-09: logs and events in one timeline, newest first by day, with filters'
 	await expect(cards(page)).toHaveCount(2);
 });
 
+test('P1-I: the order button turns History oldest first, kept on the device', async ({
+	page,
+	baseURL
+}) => {
+	const [rosie] = await ownHousehold(page, baseURL!);
+	await logPractice(page, baseURL!, { dogId: rosie!.id, practisedAt: ago(90) });
+	await record(page, baseURL!, { dogId: rosie!.id, occurredAt: ago(60) });
+	await logPractice(page, baseURL!, {
+		dogId: rosie!.id,
+		exerciseId: 'name-game',
+		practisedAt: ago(30)
+	});
+
+	await page.goto('/history');
+	await expect(cards(page)).toHaveCount(3);
+	await expect(cards(page).nth(0)).toContainText('The name game');
+	await page.getByRole('button', { name: 'Show oldest first' }).click();
+	await expect(cards(page).nth(0)).toContainText('Recall basics');
+	await expect(cards(page).nth(1)).toContainText('Barking');
+	await expect(cards(page).nth(2)).toContainText('The name game');
+
+	// On the device: a reload keeps it, asking for the timeline once, already in that order, and it
+	// doesn't go in the URL.
+	const asked: string[] = [];
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (url.pathname === '/api/v1/history') asked.push(url.search);
+	});
+	await page.reload();
+	await expect(cards(page).nth(0)).toContainText('Recall basics');
+	expect(asked).toEqual(['?order=oldest']);
+	await expect(page).not.toHaveURL(/order=/);
+	await page.getByRole('button', { name: 'Show newest first' }).click();
+	await expect(cards(page).nth(0)).toContainText('The name game');
+});
+
 test('D35: a done care task heads the day it was done, under *Any care*, and leads back here', async ({
 	page,
 	baseURL

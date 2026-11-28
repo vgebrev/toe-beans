@@ -1,9 +1,9 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.52 (draft for iteration)
+**Version:** 0.53 (draft for iteration)
 **Date:** 28 November 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.63
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.64
 
 **Changes in 0.7:** the logo landed (S0.9). The mark is now a **TB monogram** with four toe beans above it and a heart-shaped bean in the B, from the AI-assisted design board (Monogram Iteration B), replacing the placeholder paw. It was traced from the board and cleaned up rather than redrawn by hand; the variants are the brown-on-cream mark, a cream-on-brown app-icon tile (favicon and maskable) and a white badge. The wordmark uses Fredoka Bold to match the board (§6.4 Logo).
 
@@ -86,6 +86,8 @@
 **Changes in 0.51:** §4.9 hero note from the owner (backlog S21.6): "Works in any modern browser, and best in Chrome on Android" in place of "Made for Chrome on Android", which read as if other browsers and iPhones were turned away; Android and Chrome stay the acceptance platform, the rest best effort.
 
 **Changes in 0.52:** a household's own exercises (requirements 1.3, architecture 1.63 D49, backlog P1-J): the exercise picker (J3, J4) offers them first and lets a person add one from a search that finds nothing; the Library (§4.6) lists them, marked *Your household's*, with their own page, edit sheet, archive and delete. The library's *no "create exercise"* line goes.
+
+**Changes in 0.53:** one order for lists (backlog P1-I, architecture 1.64 D50). New §5.6: what's ahead runs soonest first and what's past newest first, on every page; each section's header has a small sort button at its right end that turns that section round, kept per section on the device. The audit against the rule found Today's *Done* and *Skipped* oldest first; they now run newest first, care settled today merged in by when it was settled. Care's *Done and cancelled* now loads when opened, a page at a time with *Load more*, in its order, where it was the last 100.
 
 **Changes in 0.12:** S3 built. J1 step 4 as built: *Take photo* or *Gallery*, then a framing square with the circle overlay (drag, pinch, a zoom slider and arrow keys), and birth date as *I know the date* or *Approximate* with months old. J2 names the dogs. §2.2: the switcher shows on Today, Plan, History and Care, with name chips. §5.1 gains two rules from using it: one confirm button per context (a sheet is its own context), and a control is never disabled without the reason on screen; the photo moved into its own sheet in J1 to follow the first, and the household, name and email-invite buttons stopped greying out for missing input to follow the second. §4.5: editing is its own page and the overflow sheet holds *Edit details* and *Archive*; the Recent sections wait for their slices. The dog accent palette is defined (§6.4), and More gains *Dogs* (§2.1). The custom dog icon read as a monkey, so it's replaced by Phosphor's *Dog*, the documented fallback library (§6.4).
 
@@ -486,6 +488,14 @@ All deletes, archives, invite revocations and "turn off reminders" go through a 
 
 - Every dog gets an avatar (its required photo) and an auto-assigned accent colour from an accessible palette (light and dark variants), used for the avatar fallback, the switcher chip and calendar dots. Cards don't get coloured side borders.
 - Name text always accompanies the colour.
+
+### 5.6 Lists (0.53)
+
+- **One order.** What's ahead runs in the order it will happen, soonest first: Today's *Overdue*, *Planned* and *Coming up*, Plan's day, Care's *Overdue*, *Coming up* and *Later*. What's past runs newest first: Today's *Done* and *Skipped*, History, Care's *Done and cancelled*, a care task's own history. *Overdue* counts as ahead: it's still to do, so the one missed longest leads.
+- **Keys.** A session by its time; a log by when it was practised; an event by when it happened; an upcoming care task by its due date, an all-day one before that day's timed ones; a care task done or cancelled today, on Today, by when it was settled, merged with the day's logs or skipped sessions; Care's *Done and cancelled* by due date; History as §4.4 (a done care task heads its day newest first and closes it oldest first).
+- **The sort button.** At the right end of a section's header, `sortEarliest` (earliest at the top) or `sortLatest` showing the order now, 20 px in the muted colour, with a 48 px target that reaches past the header rather than making it taller. Its label is the order a tap switches to: *Show newest first* / *Show oldest first* for what's past, *Show latest first* / *Show soonest first* for what's ahead, with the section's name where a page has several (*Show oldest first: Done*). On a folded section it sits beside the summary, not inside it, and works while folded. History's sits at the end of the filter row. It shows once a section has two or more items.
+- **Kept on the device.** Per section (`toe-beans:order:<section>` in `localStorage`), like the theme, never on the server or in the URL. A section back on the rule's order forgets its choice. No cookie: the server can't see the choice, so it sends the rule's order, and the inline script in `app.html` that applies the theme also shows each kept list reversed (`flex-direction: column-reverse` on its `data-list`) and its button's other icon before the first paint. Once the app's code has loaded it puts the list itself in that order, in the same frame, and the styles stand down (`data-orders-live` on `<html>`). There's no second fetch and nothing visibly changes; pages opened in the app start in the device's order. Only the button's spoken label waits for the code.
+- **Where it's sorted.** A list that arrives whole is put in order on the page. A paged list (History, Care's *Done and cancelled*) asks the API for its order (`order=oldest`), so the database sorts it and *Load more* carries on the same way, never reversed in the browser. Care's *Done and cancelled* loads when it's opened, for the switcher's dog, 30 at a time.
 
 ---
 

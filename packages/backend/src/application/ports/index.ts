@@ -51,6 +51,8 @@ export type {
 	CareTaskChanges,
 	CareTaskRepository,
 	CareTimelineQuery,
+	ClosedCareCursor,
+	ClosedCareQuery,
 	NewCareTask
 } from './care-task-repository.js';
 export type { Clock } from './clock.js';
@@ -114,7 +116,7 @@ export type {
 	SessionLogChanges,
 	SessionLogRepository
 } from './session-log-repository.js';
-export type { TimelineCursor, TimelineQuery } from './timeline.js';
+export type { ListOrder, TimelineCursor, TimelineQuery } from './timeline.js';
 export type { UnitOfWork } from './unit-of-work.js';
 
 export interface Ports {

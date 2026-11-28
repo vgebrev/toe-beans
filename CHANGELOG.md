@@ -10,7 +10,18 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ## Unreleased
 
+### Added
+
+- Every list now has a small sort button at the end of its heading that turns it round:
+  newest or oldest first for what's done, soonest or latest first for what's coming up. Each
+  list remembers its own choice on your phone.
+
 ### Changed
+
+- Lists follow one rule everywhere: what's coming up runs soonest first, and what's done runs
+  newest first. On Today, *Done* and *Skipped* now show the most recent first.
+- Care's *Done and cancelled* loads when you open it, a page at a time with *Load more*, so
+  older tasks no longer drop off after the last 100.
 
 - The page about Toe Beans now says it works in any modern browser, and best in Chrome on
   Android, rather than that it's made for Chrome on Android.

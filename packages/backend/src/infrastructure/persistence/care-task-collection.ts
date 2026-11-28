@@ -19,7 +19,7 @@ export function toTask({ _id, schemaVersion: _, ...rest }: CareDoc): CareTask {
 
 // A task with no time sorts before timed ones on its day: Mongo puts a missing field first.
 const soonest = { dueDate: 1, dueTime: 1, _id: 1 } as const;
-const latest = { dueDate: -1, dueTime: -1, _id: -1 } as const;
+const CLOSED = { $in: ['completed', 'cancelled'] as CareTask['status'][] };
 
 export function mongoCareTasks(db: Db, clock: Clock): CareTaskRepository {
 	const raw = db.collection<CareDoc>(CARE_TASKS);
@@ -48,28 +48,54 @@ export function mongoCareTasks(db: Db, clock: Clock): CareTaskRepository {
 			);
 			return docs.map(toTask);
 		},
-		async listClosed(householdId, limit) {
+		// The Care tab's *Done and cancelled*, a page at a time, on the (householdId, status,
+		// dueDate, _id) index from migration 0017, read forwards or backwards.
+		async listClosed(householdId, { dogIds, order, after, limit }) {
+			const way = order === 'oldest' ? 1 : -1;
+			const past = order === 'oldest' ? '$gt' : '$lt';
 			const docs = await tasks.find(
 				householdId,
-				{ status: { $in: ['completed', 'cancelled'] } },
-				{ sort: latest, limit }
+				{
+					status: CLOSED,
+					dogId: { $in: [...dogIds] },
+					...(after && {
+						$or: [
+							{ dueDate: { [past]: after.dueDate } },
+							{ dueDate: after.dueDate, _id: { [past]: after.id } }
+						]
+					})
+				},
+				{ sort: { dueDate: way, _id: way }, limit }
 			);
 			return docs.map(toTask);
+		},
+		async countClosed(householdId, dogIds) {
+			return tasks.count(householdId, { status: CLOSED, dogId: { $in: [...dogIds] } });
 		},
 		async listClosedSince(householdId, since, limit) {
 			const docs = await tasks.find(
 				householdId,
-				{ status: { $in: ['completed', 'cancelled'] }, updatedAt: { $gte: since } },
+				{ status: CLOSED, updatedAt: { $gte: since } },
 				{ sort: soonest, limit }
 			);
 			return docs.map(toTask);
 		},
 		// History's care source (D35), on the (householdId, status, completedOn, _id) index from
-		// migration 0014.
-		async listCompletedTimeline(householdId, { dogId, categories, from, to, before, limit }) {
+		// migration 0014, read forwards or backwards.
+		async listCompletedTimeline(householdId, { dogId, categories, from, to, order, after, limit }) {
 			const range: Record<string, string> = {};
 			if (from) range.$gte = from;
 			if (to) range.$lte = to;
+			const oldest = order === 'oldest';
+			const way = oldest ? 1 : -1;
+			const past = oldest ? '$gt' : '$lt';
+			// With no ID, the page ended on a timed entry, which comes before its day's care tasks.
+			const resume = after && {
+				$or: [
+					{ completedOn: { [after.id || !oldest ? past : '$gte']: after.date } },
+					...(after.id ? [{ completedOn: after.date, _id: { [past]: after.id } }] : [])
+				]
+			};
 			const docs = await tasks.find(
 				householdId,
 				{
@@ -77,14 +103,9 @@ export function mongoCareTasks(db: Db, clock: Clock): CareTaskRepository {
 					...(dogId && { dogId }),
 					...(categories && { category: { $in: [...categories] } }),
 					...(Object.keys(range).length > 0 && { completedOn: range }),
-					...(before && {
-						$or: [
-							{ completedOn: { $lt: before.date } },
-							...(before.id ? [{ completedOn: before.date, _id: { $lt: before.id } }] : [])
-						]
-					})
+					...resume
 				},
-				{ sort: { completedOn: -1, _id: -1 }, limit }
+				{ sort: { completedOn: way, _id: way }, limit }
 			);
 			return docs.map(toTask);
 		},

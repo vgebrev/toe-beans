@@ -7,7 +7,13 @@
 //
 // While a dog is archived its tasks stay as they are, but drop out of the Care list, Today and
 // reminders; they come back with the dog (D30).
-import { addDays, startOfDay, todayIn, type PlainDate } from '../../domain/calendar.js';
+import {
+	addDays,
+	isPlainDate,
+	startOfDay,
+	todayIn,
+	type PlainDate
+} from '../../domain/calendar.js';
 import {
 	changesFrom,
 	checkCompletedOn,
@@ -31,8 +37,9 @@ import {
 	type StaleVersionError,
 	type ValidationError
 } from '../errors.js';
+import { ORDER_ERROR, parseOrder } from '../list-order.js';
 import { namesOf } from '../names.js';
-import type { Ports } from '../ports/index.js';
+import type { ClosedCareCursor, Ports } from '../ports/index.js';
 
 /** A task with the names of everyone its page mentions. */
 export interface CareView {
@@ -67,12 +74,39 @@ export interface CareClosedToday {
 export interface CareList {
 	/** Soonest first, overdue ones included. */
 	upcoming: CareView[];
-	/** Completed and cancelled, latest due first. */
-	closed: CareView[];
+	/** How many each current dog has completed or cancelled, fetched a page at a time. */
+	closedCounts: Record<Id, number>;
 }
 
-/** The Care tab lists this many past tasks: a few years of a household's care. */
+/** What the Care tab's *Done and cancelled* asks for; from the URL. */
+export interface ClosedFilter {
+	/** One current dog's; every current dog's when left out. */
+	dogId?: string | undefined;
+	/** `newest` (latest due first, the default) or `oldest`. */
+	order?: string | undefined;
+	/** From the page before's `next`, asked in the same order. */
+	cursor?: string | undefined;
+}
+
+export interface ClosedPage {
+	tasks: CareView[];
+	next?: string;
+}
+
+/** Today's settled tasks are read up to this many: more than a household closes in a day. */
 export const CLOSED_LIMIT = 100;
+
+/** *Done and cancelled* comes this many at a time. */
+export const CLOSED_PAGE_SIZE = 30;
+
+/** Opaque to the client: the last task's due date and ID. */
+export const encodeClosedCursor = ({ dueDate, id }: ClosedCareCursor) => `${dueDate}.${id}`;
+
+export function decodeClosedCursor(cursor: string): ClosedCareCursor | null {
+	const match = /^(\d{4}-\d{2}-\d{2})\.(.+)$/.exec(cursor);
+	if (!match || !isPlainDate(match[1]!) || !isId(match[2]!)) return null;
+	return { dueDate: match[1] as PlainDate, id: match[2] as Id };
+}
 
 export type CareTasks = ReturnType<typeof createCareTasks>;
 
@@ -128,16 +162,57 @@ export function createCareTasks({
 		/** Tasks with their names, for History's care entries (D35). */
 		views,
 
-		/** The Care tab: current dogs' tasks, upcoming and past. */
+		/** The Care tab: current dogs' upcoming tasks, and how many each has done or cancelled. */
 		async list(ctx: PlannerContext): Promise<CareList> {
-			const [upcoming, closed, current] = await Promise.all([
+			const [upcoming, current] = await Promise.all([
 				tasks.listUpcoming(ctx.householdId),
-				tasks.listClosed(ctx.householdId, CLOSED_LIMIT),
 				currentDogIds(ctx)
 			]);
-			const mine = (list: CareTask[]) => list.filter((t) => current.has(t.dogId));
-			const [up, past] = await Promise.all([views(mine(upcoming)), views(mine(closed))]);
-			return { upcoming: up, closed: past };
+			// A count per dog, so the page can show the switcher's; a household has a few dogs.
+			const [up, counts] = await Promise.all([
+				views(upcoming.filter((t) => current.has(t.dogId))),
+				Promise.all(
+					[...current].map(async (id) => [id, await tasks.countClosed(ctx.householdId, [id])])
+				)
+			]);
+			return { upcoming: up, closedCounts: Object.fromEntries(counts) };
+		},
+
+		/**
+		 * The Care tab's *Done and cancelled*: current dogs' completed and cancelled tasks by due
+		 * date, latest first unless asked for oldest (backlog P1-I), a page at a time.
+		 */
+		async closed(
+			ctx: PlannerContext,
+			{ dogId, order: asked, cursor }: ClosedFilter,
+			limit = CLOSED_PAGE_SIZE
+		): Promise<Result<ClosedPage, ValidationError>> {
+			const order = parseOrder(asked);
+			const after = cursor === undefined ? undefined : decodeClosedCursor(cursor);
+			const badDog = dogId !== undefined && !isId(dogId);
+			if (order === null || after === null || badDog) {
+				return err(
+					validationError('The list is not valid.', {
+						...(badDog && { dog: [CHOOSE_DOG] }),
+						...(order === null && { order: [ORDER_ERROR] }),
+						...(after === null && { cursor: ['Start again from the top.'] })
+					})
+				);
+			}
+			// Another household's dog, or an archived one, has nothing here.
+			const current = [...(await currentDogIds(ctx))];
+			const found = await tasks.listClosed(ctx.householdId, {
+				dogIds: dogId === undefined ? current : current.filter((id) => id === dogId),
+				order,
+				...(after && { after }),
+				limit: limit + 1
+			});
+			const page = found.slice(0, limit);
+			const last = page.at(-1);
+			return ok({
+				tasks: await views(page),
+				...(found.length > limit && last && { next: encodeClosedCursor(last) })
+			});
 		},
 
 		/** Today's *Coming up*: upcoming tasks due within a week, and any overdue (D30). */

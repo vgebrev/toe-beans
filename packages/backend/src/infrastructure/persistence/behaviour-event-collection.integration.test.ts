@@ -86,7 +86,7 @@ describe('mongoBehaviourEvents', () => {
 		const list = async (query: Parameters<ReturnType<typeof events>['listTimeline']>[1]) =>
 			(await events().listTimeline(household, query)).map((e) => e.id);
 		expect(await list({ limit: 10 })).toEqual([a.id, b.id, c.id]);
-		expect(await list({ limit: 1, before: { at: a.occurredAt, id: a.id } })).toEqual([b.id]);
+		expect(await list({ limit: 1, after: { at: a.occurredAt, id: a.id } })).toEqual([b.id]);
 		expect(await list({ dogId: dog, limit: 10 })).toEqual([a.id, c.id]);
 		expect(await list({ categories: ['fear'], limit: 10 })).toEqual([b.id]);
 		expect(await list({ from: minutes(3), to: minutes(1), limit: 10 })).toEqual([b.id, c.id]);

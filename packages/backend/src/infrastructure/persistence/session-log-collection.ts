@@ -69,7 +69,7 @@ export function mongoSessionLogs(db: Db, clock: Clock): SessionLogRepository {
 					...(exerciseId && { exerciseId }),
 					...live
 				},
-				{ sort: timelineSort('practisedAt'), limit: query.limit }
+				{ sort: timelineSort('practisedAt', query.order), limit: query.limit }
 			);
 			return docs.map(toLog);
 		},

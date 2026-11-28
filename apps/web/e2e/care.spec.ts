@@ -105,6 +105,40 @@ test('scenario 7: a vaccination for one dog shows on Care and Today, and is mark
 	await expect(page.getByRole('link', { name: /Second puppy vaccination.*Done/ })).toBeVisible();
 });
 
+test('P1-I: Done and cancelled runs latest due first, and its button turns it round', async ({
+	page,
+	baseURL
+}) => {
+	const [rosie] = await ownHousehold(page, baseURL!);
+	for (const [title, days] of [
+		['First jab', 3],
+		['Second jab', 5]
+	] as const) {
+		const task = await addCare(page, baseURL!, {
+			dogId: rosie!.id,
+			title,
+			dueDate: dayFromToday(days)
+		});
+		const cancelled = await page.request.patch(`/api/v1/care-tasks/${task.id}`, {
+			headers: { ...jsonHeaders(baseURL!), 'if-match': task.etag },
+			data: JSON.stringify({ status: 'cancelled' })
+		});
+		expect(cancelled.status()).toBe(200);
+	}
+
+	await page.goto('/care');
+	await page.getByText('Done and cancelled (2)').click();
+	const closed = page.getByRole('main').getByRole('link', { name: /jab/ });
+	await expect(closed).toHaveCount(2);
+	await expect(closed.nth(0)).toContainText('Second jab');
+	await page.getByRole('button', { name: 'Show oldest first: Done and cancelled' }).click();
+	await expect(closed.nth(0)).toContainText('First jab');
+	await expect(closed.nth(1)).toContainText('Second jab');
+	await page.reload();
+	await page.getByText('Done and cancelled (2)').click();
+	await expect(closed.nth(0)).toContainText('First jab');
+});
+
 test('a weekly class plans the next one a week on, from the Mark done sheet', async ({
 	page,
 	baseURL

@@ -24,13 +24,14 @@ export function createHistoryHttp(history: History, clock: Clock): HistoryHttp {
 			const { timeZone } = viewer.member;
 			const input = parseInput(HistoryQuery, query);
 			if (!input.ok) return errorResponse(input.error);
-			const { dog, type, exercise, from, to, cursor } = input.value;
+			const { dog, type, exercise, from, to, order, cursor } = input.value;
 			const found = await history.list(viewer.member, {
 				dogId: dog,
 				type,
 				exerciseId: exercise,
 				from,
 				to,
+				order,
 				cursor
 			});
 			return respond(found, (page) =>
