@@ -74,7 +74,12 @@ import {
 	WifiDisconnected01Icon,
 	Refresh01Icon,
 	SortByDown02Icon,
-	SortByUp02Icon
+	SortByUp02Icon,
+	TextBoldIcon,
+	TextItalicIcon,
+	LeftToRightListBulletIcon,
+	LeftToRightListNumberIcon,
+	ViewIcon
 } from '@hugeicons/core-free-icons';
 
 /**
@@ -155,6 +160,12 @@ export const icons = {
 	skip: NextIcon,
 	restore: ArrowTurnBackwardIcon,
 	search: Search01Icon,
+	// The notes toolbar (ui.md §4.6): light Markdown for how a household does its own exercise
+	bold: TextBoldIcon,
+	italic: TextItalicIcon,
+	bullets: LeftToRightListBulletIcon,
+	numbers: LeftToRightListNumberIcon,
+	preview: ViewIcon,
 	// The quick log (ui.md §4.2) and outcome badges (§6.4): an icon beside every label
 	log: TaskDone01Icon,
 	minus: MinusSignIcon,

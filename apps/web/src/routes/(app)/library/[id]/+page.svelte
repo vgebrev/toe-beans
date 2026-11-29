@@ -15,6 +15,7 @@
 	import { editedWhen } from '#lib/cues/edited.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import Icon from '#lib/components/icon/Icon.svelte';
+	import Notes from '#lib/components/notes/Notes.svelte';
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
 	import QuickLogSheet from '#lib/components/training-log/QuickLogSheet.svelte';
@@ -186,7 +187,7 @@
 		{#if own.notes}
 			<section aria-labelledby="how" class="flex flex-col gap-1">
 				<h2 id="how" class="text-lg font-extrabold">How you do it</h2>
-				{@render text(own.notes)}
+				<Notes source={own.notes} />
 			</section>
 		{/if}
 

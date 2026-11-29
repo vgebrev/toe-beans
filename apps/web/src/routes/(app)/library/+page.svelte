@@ -18,6 +18,7 @@
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { skillAreaLabels, skillAreas } from '#lib/exercises/skill-areas.js';
+	import { notesSummary } from '#lib/markdown/notes.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -97,8 +98,8 @@
 			<span class="flex min-w-0 flex-1 flex-col gap-1">
 				<span class="font-bold break-words">{exercise.title}</span>
 				{#if exercise.notes}
-					<span class="line-clamp-2 text-sm whitespace-pre-line text-muted-foreground"
-						>{exercise.notes}</span
+					<span class="line-clamp-2 text-sm text-muted-foreground"
+						>{notesSummary(exercise.notes)}</span
 					>
 				{/if}
 				<span class="flex flex-wrap gap-2 text-sm font-bold">

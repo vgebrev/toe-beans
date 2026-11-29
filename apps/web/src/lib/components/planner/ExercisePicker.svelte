@@ -15,6 +15,7 @@
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { fold, type Pickable } from '#lib/exercises/catalogue.js';
 	import { skillAreaLabels, skillAreas } from '#lib/exercises/skill-areas.js';
+	import { notesSummary } from '#lib/markdown/notes.js';
 
 	interface Props {
 		open: boolean;
@@ -161,7 +162,7 @@
 										<span class="font-bold">{exercise.title}</span>
 										{#if exercise.notes}
 											<span class="line-clamp-2 text-sm text-muted-foreground"
-												>{exercise.notes}</span
+												>{notesSummary(exercise.notes)}</span
 											>
 										{/if}
 										{#if exercise.skillArea || exercise.archived}

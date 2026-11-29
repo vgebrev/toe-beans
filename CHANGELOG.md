@@ -16,7 +16,8 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
   it when you log or schedule training, and if nothing matches, add it with just a name; add
   how you do it later. Your own exercises are planned, logged, reminded and filtered like the
   library's, and only your household sees them. In the library they're marked as yours, and one
-  you've used can be archived rather than deleted, keeping its history.
+  you've used can be archived rather than deleted, keeping its history. *How you do it* keeps
+  your line breaks, and buttons above it add bold, italic and lists, with a preview.
 - Every list now has a small sort button at the end of its heading that turns it round:
   newest or oldest first for what's done, soonest or latest first for what's coming up. Each
   list remembers its own choice on your phone.

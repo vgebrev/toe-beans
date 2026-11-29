@@ -87,11 +87,34 @@ test('its page: marked as the household’s, edited, then archived once planned 
 	await page.getByRole('button', { name: 'Edit' }).click();
 	const edit = page.getByRole('dialog', { name: 'Edit exercise' });
 	await edit.getByLabel(/Skill area/).selectOption({ label: 'Settling' });
-	await edit.getByLabel(/How you do it/).fill('Hide a treat under a cup.');
+	// How you do it: line breaks as typed, and the toolbar's light Markdown.
+	const notes = edit.getByLabel(/How you do it/);
+	await notes.fill('Hide a treat\nunder a cup.\n\nLift it');
+	await notes.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(27, 34));
+	await edit.getByRole('button', { name: 'Bold' }).click();
+	await edit.getByRole('button', { name: 'Bulleted list' }).click();
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('Say yes');
+	await expect(notes).toHaveValue('Hide a treat\nunder a cup.\n\n- **Lift it**\n- Say yes');
+	await edit.getByRole('button', { name: 'Preview' }).click();
+	await expect(edit.getByRole('region', { name: 'Preview' }).getByRole('listitem')).toHaveCount(2);
+	await edit.getByRole('button', { name: 'Edit' }).click();
 	await edit.getByRole('button', { name: 'Save exercise' }).click();
 	await expect(edit).toBeHidden();
 	await expect(page.getByText('Saved “Find it”.')).toBeVisible();
-	await expect(page.getByText('Hide a treat under a cup.')).toBeVisible();
+	const how = page.getByRole('region', { name: 'How you do it' });
+	await expect(how.locator('p').first()).toBeVisible();
+	expect(await how.locator('p').first().innerText()).toBe('Hide a treat\nunder a cup.');
+	await expect(how.locator('p br')).toHaveCount(1);
+	await expect(how.getByRole('listitem')).toHaveText(['Lift it', 'Say yes']);
+	await expect(how.locator('li strong')).toHaveText('Lift it');
+
+	// Raw HTML shows as the text it is.
+	await page.getByRole('button', { name: 'Edit' }).click();
+	await notes.fill('<img src=x onerror="document.title=1"> treat');
+	await edit.getByRole('button', { name: 'Save exercise' }).click();
+	await expect(how).toContainText('<img src=x onerror="document.title=1"> treat');
+	await expect(how.locator('img')).toHaveCount(0);
 
 	// Nothing refers to it yet, so it could be deleted; once planned it can only be archived.
 	await expect(page.getByRole('button', { name: 'Delete this exercise' })).toBeVisible();

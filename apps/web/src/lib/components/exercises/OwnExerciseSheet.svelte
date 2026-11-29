@@ -1,9 +1,10 @@
 <script lang="ts">
 	// Adding or editing one of the household's own exercises in a bottom sheet (ui.md J4, §4.6,
 	// architecture D49): just a name to start, with a skill area and how the household does it
-	// if they like. Saving follows §5.2 as the cue sheet does: nothing typed is lost on a failure,
-	// and a change made elsewhere is never overwritten without asking. A name the household or
-	// the library already has is a field error that points at the existing one.
+	// if they like, in light Markdown (NotesEditor). Saving follows §5.2 as the cue sheet does:
+	// nothing typed is lost on a failure, and a change made elsewhere is never overwritten
+	// without asking. A name the household or the library already has is a field error that
+	// points at the existing one.
 	import { untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import {
@@ -15,11 +16,11 @@
 	} from '@toe-beans/contracts';
 	import NativeSelect from '#lib/components/form/NativeSelect.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
+	import NotesEditor from '#lib/components/notes/NotesEditor.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { type ApiError, createApiClient, problemStatus } from '#lib/api-client/index.js';
 	import { sameName, type Pickable } from '#lib/exercises/catalogue.js';
 	import { skillAreaLabels, skillAreas } from '#lib/exercises/skill-areas.js';
@@ -326,14 +327,13 @@
 				<Label for="own-exercise-notes" class="font-bold">
 					How you do it <span class="font-normal text-muted-foreground">(optional)</span>
 				</Label>
-				<Textarea
+				<NotesEditor
 					id="own-exercise-notes"
-					class="min-h-24"
 					maxlength={limits.exerciseNotes}
 					bind:value={values.notes}
 					oninput={edited('notes')}
-					aria-invalid={errors.notes ? 'true' : undefined}
-					aria-describedby={describedBy('notes')}
+					invalid={!!errors.notes}
+					describedby={describedBy('notes')}
 				/>
 				{#if errors.notes}
 					<p id="own-exercise-notes-error" class="text-sm text-destructive">{errors.notes}</p>
