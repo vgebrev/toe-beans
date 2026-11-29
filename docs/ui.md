@@ -1,6 +1,6 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.55 (draft for iteration)
+**Version:** 0.56 (draft for iteration)
 **Date:** 29 November 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
 **Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.66
@@ -90,6 +90,8 @@
 **Changes in 0.53:** one order for lists (backlog P1-I, architecture 1.64 D50). New §5.6: what's ahead runs soonest first and what's past newest first, on every page; each section's header has a small sort button at its right end that turns that section round, kept per section on the device. The audit against the rule found Today's *Done* and *Skipped* oldest first; they now run newest first, care settled today merged in by when it was settled. Care's *Done and cancelled* now loads when opened, a page at a time with *Load more*, in its order, where it was the last 100.
 
 **Changes in 0.55:** §4.6: an own exercise's *How you do it* keeps its line breaks and takes light Markdown, with a small toolbar and *Preview* in the add and edit sheet (backlog P1-J.1, architecture 1.66 D49), from the owner after trying P1-J.
+
+**Changes in 0.56:** §5.2: keeping unsent drafts across an app kill (the P1 decision, backlog P1-F) dropped with the owner. Forms keep what's entered across a failed save, which NFR-04 asks for; the few with text worth keeping don't justify reopening sheets after a reload or holding household notes on the device.
 
 **Changes in 0.54:** a household's own exercises as built (backlog P1-J, architecture 1.65 D49): J4 and §4.6 say what changed from the plan. The add sheet's skill area is the phone's own select, not a filter button, as a sheet on a sheet is what §5.1 avoids. A clashing name offers *Choose “…” instead* in the picker and links to the exercise on the Library. History's exercise filter lists archived ones too. A session cancelled with its exercise can't go back in the plan until the exercise is brought back.
 
@@ -478,7 +480,7 @@ The sign-in page (J1) links back to it as *About Toe Beans*, a full page load so
 - **Skeleton:** a header and grey card shapes, pulsing unless reduced motion is on, with "Loading…" for screen readers, then "Connecting to Toe Beans…" 3 s from the tap. In the app it replaces the page when a navigation takes over 0.4 s. On a first load the service worker shows it when the server hasn't answered within a second after a quiet minute (architecture D31); it loads the page itself once the server answers, and when the phone is offline it reloads, which brings the fallback page below (S17.12). Opened at `/waking` itself, it says "Can't reach Toe Beans at the moment…" instead, and its shapes stop pulsing, since nothing is loading. 20 s from the tap, on the waking page or in the app, it says "Toe Beans is taking longer than usual to connect…" with an outline *Refresh* button under it: no cold start takes that long, so something is stuck, and a reload has always cleared it. In the app *Refresh* loads the page being navigated to rather than the one left. Not while it says Toe Beans can't be reached, where a reload would only find the fallback page. A first load with no answer at all in 20 s shows *Can't reach Toe Beans* instead (S17.11).
 - **Fallback page** (no bottom bar, the logo and one button, *Try again*): *Can't reach Toe Beans* ("Toe Beans is unavailable at the moment: your connection or the app may be down. It opens again as soon as it's back.", which it does once the server answers, checking for half a minute after the phone says it's back) for a page load with no answer or a gateway error (S17.8; there was a separate *You're offline* page). The error page says the same when a page's data or code couldn't be fetched. *Try again* first checks the server answers ("Checking…"); if not, "Still can't reach Toe Beans. Try again in a moment." rather than the same page again, since the connection takes a few seconds to come back after airplane mode. It's a plain link to the page too, so it works before the app's code has loaded. A page opened in the app while offline still opens, from the cached code, with its own "Couldn't load …" line.
 
-**Draft retention:** open log, event and care forms keep their state in memory across failures. P1 decision: also persist unsent drafts to `sessionStorage` so that an accidental app kill doesn't lose them.
+**Draft retention:** open log, event and care forms keep their state in memory across failures. *Changed in 0.56:* they don't keep it across an app kill; the P1 plan to keep unsent drafts in `sessionStorage` was dropped (backlog P1-F). A swipe-away clears `sessionStorage` anyway, and restoring a draft would mean reopening its sheet after a reload and checking a restored edit against newer changes (NFR-13), for the few forms with notes worth keeping.
 
 ### 5.3 Destructive actions
 
