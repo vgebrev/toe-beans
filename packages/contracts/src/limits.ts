@@ -9,6 +9,9 @@ export const limits = {
 	/** A cue's meaning, hand signal and reward. */
 	cueText: 500,
 	cueNotes: 2000,
+	/** A household's own exercise (D49). */
+	exerciseTitle: 80,
+	exerciseNotes: 2000,
 	careTitle: 80,
 	careNotes: 2000,
 	eventTrigger: 200,

@@ -71,6 +71,11 @@
 			sheetOpen = false;
 			notice = `This session was removed a moment ago, so it wasn't ${what}.`;
 			status = 'idle';
+		} else if (code === 409 && error.kind === 'problem') {
+			// Refused as it stands, such as an archived exercise going back in the plan (D49).
+			sheetOpen = false;
+			notice = error.problem.detail ?? error.problem.title;
+			status = 'idle';
 		} else if (code === 401) status = 'signed-out';
 		else status = 'failed';
 	}

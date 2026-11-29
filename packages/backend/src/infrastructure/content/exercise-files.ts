@@ -1,12 +1,12 @@
 // Reads the exercise library from `content/exercises/*.yaml` (architecture §3.8): one file per
 // exercise, named after its id. The file format is checked here; what may ship is the domain's
-// `libraryProblems`, enforced by the content test in CI and by `loadExerciseCatalogue` in prod.
+// `libraryProblems`, enforced by the content test in CI and by `loadExerciseLibrary` in prod.
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
-import type { ExerciseCatalogue, Logger } from '../../application/ports/index.js';
+import type { ExerciseLibrary, Logger } from '../../application/ports/index.js';
 import {
 	libraryProblems,
 	SKILL_AREAS,
@@ -120,10 +120,10 @@ export interface CatalogueOptions {
 }
 
 /** Loads the library once (a disposable in-memory cache, NFR-08). */
-export async function loadExerciseCatalogue(
+export async function loadExerciseLibrary(
 	directory: string,
 	{ strict, logger }: CatalogueOptions
-): Promise<ExerciseCatalogue> {
+): Promise<ExerciseLibrary> {
 	const exercises = await readExerciseFiles(directory);
 	const problems = libraryProblems(exercises);
 	if (problems.length > 0) {

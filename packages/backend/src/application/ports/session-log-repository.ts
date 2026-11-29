@@ -23,6 +23,11 @@ export interface SessionLogRepository {
 		householdId: Id,
 		query: TimelineQuery & { exerciseId?: string }
 	): Promise<SessionLog[]>;
+	/**
+	 * How many of the household's logs are of this exercise: those in History, and those deleted
+	 * but not yet purged, which can still be brought back (D49).
+	 */
+	countForExercise(householdId: Id, exerciseId: string): Promise<{ live: number; deleted: number }>;
 	/** Applies `changes` if the log is still at `expectedVersion` (NFR-13). */
 	update(
 		householdId: Id,

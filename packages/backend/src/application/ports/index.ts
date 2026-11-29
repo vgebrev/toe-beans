@@ -12,7 +12,8 @@ import type { CueRepository } from './cue-repository.js';
 import type { DogRepository, PhotoProcessor, PhotoStore } from './dog-ports.js';
 import type { EmailSender } from './email-sender.js';
 import type { ErrorRelay, ErrorReporter } from './error-reporter.js';
-import type { ExerciseCatalogue } from './exercise-catalogue.js';
+import type { ExerciseLibrary } from './exercise-library.js';
+import type { HouseholdExerciseRepository } from './household-exercise-repository.js';
 import type {
 	HouseholdData,
 	HouseholdRepository,
@@ -68,7 +69,12 @@ export type {
 } from './dog-ports.js';
 export type { EmailFailure, EmailMessage, EmailSender } from './email-sender.js';
 export type { ErrorRelay, ErrorRelayOutcome, ErrorReporter } from './error-reporter.js';
-export type { ExerciseCatalogue } from './exercise-catalogue.js';
+export type { ExerciseLibrary } from './exercise-library.js';
+export type {
+	HouseholdExerciseChanges,
+	HouseholdExerciseRepository,
+	NewHouseholdExercise
+} from './household-exercise-repository.js';
 export type {
 	HouseholdData,
 	HouseholdRepository,
@@ -159,7 +165,9 @@ export interface Ports {
 	photos: PhotoStore;
 	photoProcessor: PhotoProcessor;
 	/** The curated library from `content/exercises/` (architecture §3.8). */
-	exercises: ExerciseCatalogue;
+	exercises: ExerciseLibrary;
+	/** A household's own exercises (D49), read with the library through `exerciseCatalogue`. */
+	householdExercises: HouseholdExerciseRepository;
 	/** The shared cue dictionary (FR-04). */
 	cues: CueRepository;
 	/** Recurring series of planned sessions (FR-05). */

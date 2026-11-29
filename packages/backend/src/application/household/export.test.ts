@@ -3,7 +3,9 @@ import type { PlainDate, PlainTime } from '../../domain/calendar.js';
 import { photoKey, type Dog } from '../../domain/dog.js';
 import type { Exercise } from '../../domain/exercise.js';
 import type { Household } from '../../domain/household.js';
+import type { HouseholdExercise } from '../../domain/household-exercise.js';
 import type { Id } from '../../domain/id.js';
+import type { TrainingPlan } from '../../domain/planner.js';
 import type { SessionLog } from '../../domain/session-log.js';
 import type { User } from '../../domain/user.js';
 import { memoryUsers } from '../../testing/auth.js';
@@ -68,10 +70,38 @@ const log: SessionLog = {
 	createdAt: at,
 	updatedAt: at
 };
+const ownExercise: HouseholdExercise = {
+	id: '019ac5a0-0000-7000-8000-000000000001' as Id,
+	householdId,
+	title: 'Stop at the kerb',
+	skillArea: 'loose-leash',
+	createdBy: sam.id,
+	updatedBy: alex.id,
+	archivedAt: at,
+	version: 3,
+	createdAt: at,
+	updatedAt: at
+};
+const plan: TrainingPlan = {
+	id: 'p1' as Id,
+	householdId,
+	dogId: dog.id,
+	exerciseId: ownExercise.id,
+	startDate: '2026-11-01' as PlainDate,
+	times: ['08:00' as PlainTime],
+	days: [1],
+	until: '2026-11-20' as PlainDate,
+	horizon: '2026-11-20' as PlainDate,
+	updatedBy: sam.id,
+	version: 1,
+	createdAt: at,
+	updatedAt: at
+};
 const records: HouseholdRecordSet = {
 	dogs: [dog],
 	cues: [],
-	trainingPlans: [],
+	householdExercises: [ownExercise],
+	trainingPlans: [plan],
 	plannedSessions: [],
 	sessionLogs: [log],
 	behaviourEvents: [],
@@ -204,7 +234,21 @@ describe('the household export (D46)', () => {
 				{ id: log.id, outcome: 'not_assessed', caregiverId: 'u-gone', deletedAt: at.toISOString() }
 			],
 			reminderSettings: [{ memberId: alex.id, training: true, care: false }],
-			exercises: [{ id: 'recall-basics', title: 'Recall basics' }]
+			householdExercises: [
+				{
+					id: ownExercise.id,
+					title: 'Stop at the kerb',
+					skillArea: 'loose-leash',
+					notes: null,
+					archivedAt: at.toISOString(),
+					createdBy: sam.id,
+					updatedBy: alex.id
+				}
+			],
+			exercises: [
+				{ id: ownExercise.id, title: 'Stop at the kerb' },
+				{ id: 'recall-basics', title: 'Recall basics' }
+			]
 		});
 		for (const left of [
 			'google-oauth2',

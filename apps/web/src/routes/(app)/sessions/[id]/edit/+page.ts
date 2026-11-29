@@ -18,6 +18,7 @@ export async function load({ fetch, params, parent, url }) {
 		today: todayIn(household.timeZone),
 		session: planned,
 		exercises: exercises.ok ? exercises.data.exercises : null,
+		own: exercises.ok ? exercises.data.own : [],
 		// Only a session of a series has following ones.
 		scope: planned && !planned.plan ? ('this' as const) : scope
 	};

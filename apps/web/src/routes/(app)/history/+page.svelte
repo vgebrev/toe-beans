@@ -24,6 +24,7 @@
 	import EventCard from '#lib/components/history/EventCard.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import ExercisePicker from '#lib/components/planner/ExercisePicker.svelte';
+	import { findExercise } from '#lib/exercises/catalogue.js';
 	import AddMenu, { type Snack } from '#lib/components/shell/AddMenu.svelte';
 	import EmptyState from '#lib/components/shell/EmptyState.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
@@ -134,7 +135,7 @@
 	);
 	const exerciseTitle = $derived(
 		filters.exercise
-			? (data.exercises?.find((e) => e.id === filters.exercise)?.title ?? filters.exercise)
+			? (findExercise(data.exercises ?? [], data.own, filters.exercise)?.title ?? filters.exercise)
 			: 'All exercises'
 	);
 	let pickerOpen = $state(false);
@@ -338,6 +339,8 @@
 		bind:open={pickerOpen}
 		title="Exercise"
 		exercises={data.exercises}
+		own={data.own}
+		archived
 		selected={filters.exercise}
 		onpick={(exercise) => show({ exercise: exercise.id })}
 		all={{ label: 'All exercises', onpick: () => show({ exercise: null }) }}

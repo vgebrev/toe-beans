@@ -6,7 +6,7 @@ import { SKILL_AREAS } from '../../domain/exercise.js';
 import {
 	ExerciseFileError,
 	findContentDirectory,
-	loadExerciseCatalogue,
+	loadExerciseLibrary,
 	readExerciseFiles
 } from './exercise-files.js';
 import { silentLogger } from '../../testing/logger.js';
@@ -91,25 +91,25 @@ describe('readExerciseFiles', () => {
 	});
 });
 
-describe('loadExerciseCatalogue', () => {
+describe('loadExerciseLibrary', () => {
 	it('serves drafts locally but refuses them in prod', async () => {
 		await write('recall-basics.yaml', yaml('recall-basics'));
 		const warnings: unknown[] = [];
 		const logger = { ...silentLogger, warn: (_: string, fields: unknown) => warnings.push(fields) };
-		const local = await loadExerciseCatalogue(dir, { strict: false, logger });
+		const local = await loadExerciseLibrary(dir, { strict: false, logger });
 		expect(local.get('recall-basics')?.title).toBe('Recall basics');
 		expect(local.get('nope')).toBeUndefined();
 		expect(warnings).toContainEqual({
 			problem: 'recall-basics: not reviewed yet (set reviewedBy and reviewedAt)'
 		});
-		await expect(
-			loadExerciseCatalogue(dir, { strict: true, logger: silentLogger })
-		).rejects.toThrow(ExerciseFileError);
+		await expect(loadExerciseLibrary(dir, { strict: true, logger: silentLogger })).rejects.toThrow(
+			ExerciseFileError
+		);
 	});
 
 	it('starts in prod with a reviewed library covering every area', async () => {
 		for (const area of SKILL_AREAS) await write(`${area}.yaml`, yaml(area, area, reviewed));
-		const catalogue = await loadExerciseCatalogue(dir, { strict: true, logger: silentLogger });
+		const catalogue = await loadExerciseLibrary(dir, { strict: true, logger: silentLogger });
 		expect(catalogue.all().map((e) => e.skillArea)).toEqual(SKILL_AREAS);
 	});
 });

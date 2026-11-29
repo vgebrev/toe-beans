@@ -4,6 +4,7 @@ import type { BehaviourEvent } from '../../domain/behaviour-event.js';
 import type { CareTask } from '../../domain/care-task.js';
 import type { Cue } from '../../domain/cue.js';
 import type { Dog } from '../../domain/dog.js';
+import type { HouseholdExercise } from '../../domain/household-exercise.js';
 import type { Id } from '../../domain/id.js';
 import type { PlannedSession, TrainingPlan } from '../../domain/planner.js';
 import type { SessionLog } from '../../domain/session-log.js';
@@ -12,6 +13,7 @@ import type { SessionLog } from '../../domain/session-log.js';
 export interface HouseholdRecordSet {
 	dogs: Dog[];
 	cues: Cue[];
+	householdExercises: HouseholdExercise[];
 	trainingPlans: TrainingPlan[];
 	plannedSessions: PlannedSession[];
 	sessionLogs: SessionLog[];

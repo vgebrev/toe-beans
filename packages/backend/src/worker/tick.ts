@@ -10,6 +10,7 @@
 // Before sending, the subject is read again: a session or care task moved, done, skipped or
 // cancelled since isn't reminded of (scenario 5). Safe to run at any time and at the same time as itself, so the
 // trigger can be Cloud Scheduler's POST, an in-process loop, or both (§6.3).
+import { createExerciseCatalogue } from '../application/exercises/catalogue.js';
 import type { Erasure } from '../application/household/erasure.js';
 import type { Planner } from '../application/planner/planner.js';
 import type { Ports } from '../application/ports/index.js';
@@ -66,6 +67,7 @@ export function createWorker(
 		careTasks,
 		dogs,
 		exercises,
+		householdExercises,
 		pushDevices,
 		reminderPreferences,
 		reminders,
@@ -82,6 +84,7 @@ export function createWorker(
 		| 'careTasks'
 		| 'dogs'
 		| 'exercises'
+		| 'householdExercises'
 		| 'pushDevices'
 		| 'reminderPreferences'
 		| 'reminders'
@@ -96,6 +99,7 @@ export function createWorker(
 	{ intervalMs }: WorkerOptions
 ): ReminderTick {
 	const log = logger.child({ component: 'worker' });
+	const catalogue = createExerciseCatalogue({ exercises, householdExercises });
 
 	/** Logs and reports an unexpected error without stopping the rest of the tick. */
 	function failed(message: string, err: unknown, fields: Record<string, string> = {}) {
@@ -287,7 +291,7 @@ export function createWorker(
 		return trainingPayload({
 			reminderId: r.id,
 			sessionId: session.id,
-			exerciseTitle: exercises.get(session.exerciseId)?.title ?? 'Training',
+			exerciseTitle: (await catalogue.ref(r.householdId, session.exerciseId))?.title ?? 'Training',
 			dogName: dog.name,
 			time: zonedDateTime(session.scheduledAt, home.timeZone).time
 		});

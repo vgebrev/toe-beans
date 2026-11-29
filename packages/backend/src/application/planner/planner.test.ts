@@ -11,6 +11,8 @@ import { memorySessionLogs } from '../../testing/session-logs.js';
 import type { PlannerContext } from '../auth/auth.js';
 import { createPlanner } from './planner.js';
 import { silentLogger } from '../../testing/logger.js';
+import { memoryHouseholdExercises } from '../../testing/household-exercises.js';
+import { libraryRef } from '../exercises/catalogue.js';
 
 // Tuesday 10 November 2026, 08:00 in Johannesburg.
 const at = new Date('2026-11-10T06:00:00Z');
@@ -91,6 +93,7 @@ async function setup() {
 		plannedSessions: sessions,
 		sessionLogs: memorySessionLogs(now),
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises: { all: () => library, get: (id) => library.find((e) => e.id === id) },
 		users,
 		uow: directUnitOfWork,
@@ -138,7 +141,7 @@ describe('scheduling one session', () => {
 				updatedAt: at
 			},
 			plan: null,
-			exercise: library[0],
+			exercise: libraryRef(library[0]!),
 			log: null,
 			updatedByName: 'Sam'
 		});
@@ -156,7 +159,7 @@ describe('scheduling one session', () => {
 				message: 'The session is not valid.',
 				fields: {
 					dogId: ['Choose one of your dogs.'],
-					exerciseId: ['Choose an exercise from the library.']
+					exerciseId: ['Choose an exercise.']
 				}
 			}
 		});

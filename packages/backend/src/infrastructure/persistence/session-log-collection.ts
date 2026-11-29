@@ -73,6 +73,13 @@ export function mongoSessionLogs(db: Db, clock: Clock): SessionLogRepository {
 			);
 			return docs.map(toLog);
 		},
+		async countForExercise(householdId, exerciseId) {
+			// On migration 0018's (householdId, exerciseId) index. One after the other: in a
+			// transaction the reads share its session, which takes one operation at a time.
+			const liveCount = await logs.count(householdId, { exerciseId, ...live });
+			const deletedCount = await logs.count(householdId, { exerciseId, ...deleted });
+			return { live: liveCount, deleted: deletedCount };
+		},
 		async update(householdId, id, expectedVersion, changes) {
 			const updated = await logs.update(householdId, id, expectedVersion, changes, live);
 			return updated.ok ? ok(toLog(updated.value)) : updated;

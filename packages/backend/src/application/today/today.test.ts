@@ -14,6 +14,8 @@ import { createPlanner } from '../planner/planner.js';
 import { createSessionLogs } from '../training-log/session-logs.js';
 import { createToday } from './today.js';
 import { silentLogger } from '../../testing/logger.js';
+import { memoryHouseholdExercises } from '../../testing/household-exercises.js';
+import { libraryRef } from '../exercises/catalogue.js';
 
 // Monday 9 November 2026, 07:00 in Johannesburg: sessions are planned from here, then the clock
 // moves on to Tuesday.
@@ -82,6 +84,7 @@ async function setup() {
 		sessionLogs: memorySessionLogs(now),
 		careTasks: memoryCareTasks(now),
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises: {
 			all: () => [recall, settle],
 			get: (id: string) => [recall, settle].find((e) => e.id === id)
@@ -147,7 +150,7 @@ describe('Today', () => {
 		const view = await read(today);
 		expect(view.overdue.map((v) => v.session.id)).toEqual([lastNight.id, morning.id]);
 		expect(view.planned.map((v) => v.session.id)).toEqual([evening.id, later.id]);
-		expect(view.planned[0]!.exercise).toBe(settle);
+		expect(view.planned[0]!.exercise).toEqual(libraryRef(settle));
 		expect(view.planned[0]!.updatedByName).toBe('Sam');
 
 		// Half an hour on, the evening session is overdue too.
@@ -200,7 +203,7 @@ describe('Today', () => {
 		expect(view.done[1]).toMatchObject({
 			log: { outcome: 'partial', plannedSessionId: morning.id },
 			caregiverName: 'Alex',
-			exercise: recall
+			exercise: libraryRef(recall)
 		});
 		// Done, so neither planned nor overdue; Miso's from last night is still overdue.
 		expect(view.overdue.map((v) => v.session.dogId)).toEqual([miso.id]);

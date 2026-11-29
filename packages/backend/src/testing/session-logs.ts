@@ -62,6 +62,15 @@ export function memorySessionLogs(now: () => Date): SessionLogRepository & { all
 				deletedAt: now(),
 				updatedBy: deletedBy
 			}),
+		countForExercise: async (householdId, exerciseId) => {
+			const of = [...items.values()].filter(
+				(l) => l.householdId === householdId && l.exerciseId === exerciseId
+			);
+			return {
+				live: of.filter((l) => !l.deletedAt).length,
+				deleted: of.filter((l) => l.deletedAt).length
+			};
+		},
 		findDeleted: async (householdId, id) => structuredClone(deleted(householdId, id) ?? null),
 		restore: async (householdId, id, expectedVersion, restoredBy) =>
 			store.edit(deleted(householdId, id), expectedVersion, {

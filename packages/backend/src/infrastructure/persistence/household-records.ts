@@ -12,6 +12,11 @@ import { CUES, toCue, type CueDoc } from './cue-collection.js';
 import { DOGS, toDog, type DogDoc } from './dog-collection.js';
 import { HOUSEHOLDS, INVITATIONS } from './household-collections.js';
 import {
+	HOUSEHOLD_EXERCISES,
+	toHouseholdExercise,
+	type HouseholdExerciseDoc
+} from './household-exercise-collection.js';
+import {
 	PLANNED_SESSIONS,
 	TRAINING_PLANS,
 	toPlan,
@@ -32,6 +37,7 @@ const READ_BATCH = 500;
 export const EXPORTED_COLLECTIONS = [
 	DOGS,
 	CUES,
+	HOUSEHOLD_EXERCISES,
 	TRAINING_PLANS,
 	PLANNED_SESSIONS,
 	SESSION_LOGS,
@@ -65,9 +71,10 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 			.toArray() as Promise<T[]>;
 	return {
 		async read(householdId) {
-			const [dogs, cues, plans, sessions, logs, events, tasks] = await Promise.all([
+			const [dogs, cues, ownExercises, plans, sessions, logs, events, tasks] = await Promise.all([
 				all<DogDoc>(DOGS, householdId),
 				all<CueDoc>(CUES, householdId),
+				all<HouseholdExerciseDoc>(HOUSEHOLD_EXERCISES, householdId),
 				all<PlanDoc>(TRAINING_PLANS, householdId),
 				all<SessionDoc>(PLANNED_SESSIONS, householdId),
 				all<LogDoc>(SESSION_LOGS, householdId),
@@ -77,6 +84,7 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 			return {
 				dogs: dogs.map(toDog),
 				cues: cues.map(toCue),
+				householdExercises: ownExercises.map(toHouseholdExercise),
 				trainingPlans: plans.map(toPlan),
 				plannedSessions: sessions.map(toSession),
 				sessionLogs: logs.map(toLog),

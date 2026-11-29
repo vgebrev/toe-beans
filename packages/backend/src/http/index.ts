@@ -113,7 +113,7 @@ export function createHttp(
 			logger: ports.logger
 		}),
 		dogs: createDogsHttp(createDogs(ports, planner)),
-		exercises: createExercisesHttp(createExercises(ports)),
+		exercises: createExercisesHttp(createExercises(ports, planner)),
 		cues: createCuesHttp(createCues(ports)),
 		planner: createPlannerHttp(planner),
 		sessionLogs: createSessionLogsHttp(sessionLogs),

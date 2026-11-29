@@ -19,7 +19,6 @@ import {
 	type PlainTime
 } from '../../domain/calendar.js';
 import { conflictError, validationError } from '../../domain/errors.js';
-import type { Exercise } from '../../domain/exercise.js';
 import { isId, type Id } from '../../domain/id.js';
 import {
 	checkSchedule,
@@ -42,6 +41,11 @@ import type { SessionLog } from '../../domain/session-log.js';
 import type { PlannerContext } from '../auth/auth.js';
 import { CHOOSE_DOG, currentDog } from '../dogs/current-dog.js';
 import {
+	CHOOSE_EXERCISE,
+	createExerciseCatalogue,
+	type ExerciseRef
+} from '../exercises/catalogue.js';
+import {
 	notFound,
 	staleVersion,
 	type ConflictError,
@@ -59,8 +63,8 @@ export type HouseholdClock = Pick<PlannerContext, 'householdId' | 'timeZone'>;
 export interface SessionView {
 	session: PlannedSession;
 	plan: TrainingPlan | null;
-	/** Undefined only if the library no longer has it. */
-	exercise: Exercise | undefined;
+	/** Undefined only if the catalogue no longer has it. */
+	exercise: ExerciseRef | undefined;
 	/** The log that completed it, for its outcome. */
 	log: SessionLog | null;
 	updatedByName: string;
@@ -99,6 +103,7 @@ export function createPlanner({
 	sessionLogs,
 	dogs,
 	exercises,
+	householdExercises,
 	users,
 	uow,
 	clock,
@@ -111,6 +116,7 @@ export function createPlanner({
 	| 'sessionLogs'
 	| 'dogs'
 	| 'exercises'
+	| 'householdExercises'
 	| 'users'
 	| 'uow'
 	| 'clock'
@@ -118,6 +124,7 @@ export function createPlanner({
 	| 'logger'
 >) {
 	const log = logger.child({ component: 'planner' });
+	const catalogue = createExerciseCatalogue({ exercises, householdExercises });
 	const today = (ctx: HouseholdClock) => todayIn(clock.now(), ctx.timeZone);
 	const invalid = (fields: Record<string, string[]>, message = 'The session is not valid.') =>
 		err(validationError(message, fields));
@@ -125,12 +132,16 @@ export function createPlanner({
 	async function views(ctx: PlannerContext, list: PlannedSession[]): Promise<SessionView[]> {
 		const planIds = [...new Set(list.flatMap((s) => (s.planId ? [s.planId] : [])))];
 		const logIds = list.flatMap((s) => (s.sessionLogId ? [s.sessionLogId] : []));
-		const [planList, logList, name] = await Promise.all([
+		const [planList, logList, name, exercise] = await Promise.all([
 			planIds.length > 0 ? plans.findByIds(ctx.householdId, planIds) : [],
 			logIds.length > 0 ? sessionLogs.findByIds(ctx.householdId, logIds) : [],
 			namesOf(
 				users,
 				list.map((s) => s.updatedBy)
+			),
+			catalogue.refs(
+				ctx.householdId,
+				list.map((s) => s.exerciseId)
 			)
 		]);
 		const byId = new Map(planList.map((p) => [p.id, p]));
@@ -138,7 +149,7 @@ export function createPlanner({
 		return list.map((session) => ({
 			session,
 			plan: (session.planId && byId.get(session.planId)) || null,
-			exercise: exercises.get(session.exerciseId),
+			exercise: exercise(session.exerciseId),
 			log: (session.sessionLogId && logsById.get(session.sessionLogId)) || null,
 			updatedByName: name(session.updatedBy)
 		}));
@@ -150,7 +161,10 @@ export function createPlanner({
 	const findPlan = async (ctx: PlannerContext, id: string) =>
 		isId(id) ? plans.findById(ctx.householdId, id) : null;
 
-	/** Field errors for a dog that isn't one of the household's current dogs, or an unknown exercise. */
+	/**
+	 * Field errors for a dog that isn't one of the household's current dogs, or an exercise that
+	 * isn't in the catalogue or is archived (D49).
+	 */
 	async function checkSubjects(
 		ctx: PlannerContext,
 		{ dogId, exerciseId }: { dogId?: string | undefined; exerciseId?: string | undefined }
@@ -159,8 +173,8 @@ export function createPlanner({
 		if (dogId !== undefined && !(await currentDog(dogs, ctx.householdId, dogId))) {
 			fields.dogId = [CHOOSE_DOG];
 		}
-		if (exerciseId !== undefined && !exercises.get(exerciseId)) {
-			fields.exerciseId = ['Choose an exercise from the library.'];
+		if (exerciseId !== undefined && !(await catalogue.usable(ctx.householdId, exerciseId))) {
+			fields.exerciseId = [CHOOSE_EXERCISE];
 		}
 		return fields;
 	}
@@ -339,6 +353,18 @@ export function createPlanner({
 			}
 			const { exerciseId, date, time, status } = input.changes;
 			const fields = await checkSubjects(ctx, { exerciseId });
+			// Back in the plan only with an exercise that can be planned: not an archived own one (D49).
+			if (
+				status === 'planned' &&
+				exerciseId === undefined &&
+				!(await catalogue.usable(ctx.householdId, session.exerciseId))
+			) {
+				return err(
+					conflictError(
+						'This exercise is archived. Bring it back, or choose another, to plan the session again.'
+					)
+				);
+			}
 			let scheduledAt: Date | undefined;
 			if (date !== undefined || time !== undefined) {
 				const current = zonedDateTime(session.scheduledAt, ctx.timeZone);
@@ -500,6 +526,33 @@ export function createPlanner({
 			const restored = await sessions.restoreFor(ctx.householdId, dogId, clock.now(), ctx.userId);
 			log.info('dog sessions restored', { householdId: ctx.householdId, dogId, restored });
 			return ok(undefined);
+		},
+
+		/**
+		 * When a household's own exercise is archived (D49): its series end yesterday, so no more
+		 * sessions are made, and every session of it still planned is cancelled, past ones too.
+		 * Bringing the exercise back doesn't plan them again. Call inside the archive's transaction.
+		 */
+		async exerciseArchived(
+			ctx: PlannerContext,
+			exerciseId: string
+		): Promise<Result<{ cancelled: number }, WriteFailure>> {
+			const now = today(ctx);
+			const running = await plans.listRunning(ctx.householdId, now);
+			for (const plan of running.filter((p) => p.exerciseId === exerciseId)) {
+				const ended = await plans.update(ctx.householdId, plan.id, plan.version, {
+					until: addDays(now, -1),
+					updatedBy: ctx.userId
+				});
+				if (!ended.ok) return ended;
+			}
+			const cancelled = await sessions.cancelPlannedForExercise(
+				ctx.householdId,
+				exerciseId,
+				ctx.userId
+			);
+			log.info('exercise sessions cancelled', { householdId: ctx.householdId, cancelled });
+			return ok({ cancelled });
 		},
 
 		/** For the reminder tick: every running series' sessions up to the horizon. */

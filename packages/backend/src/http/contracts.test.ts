@@ -31,6 +31,7 @@ import {
 	type DatePrecision as DomainPrecision
 } from '../domain/dog.js';
 import { SKILL_AREAS } from '../domain/exercise.js';
+import { EXERCISE_NOTES_MAX, EXERCISE_TITLE_MAX } from '../domain/household-exercise.js';
 import { HOUSEHOLD_NAME_MAX, type Role as DomainRole } from '../domain/household.js';
 import { TIME_STEP_MIN, TIMES_MAX } from '../domain/planner.js';
 import { CARE_LEADS, TRAINING_LEADS } from '../domain/reminders.js';
@@ -52,6 +53,8 @@ describe('contracts and the domain', () => {
 			cueLabel: CUE_LABEL_MAX,
 			cueText: CUE_TEXT_MAX,
 			cueNotes: CUE_NOTES_MAX,
+			exerciseTitle: EXERCISE_TITLE_MAX,
+			exerciseNotes: EXERCISE_NOTES_MAX,
 			careTitle: CARE_TITLE_MAX,
 			careNotes: CARE_NOTES_MAX,
 			eventTrigger: TRIGGER_MAX,

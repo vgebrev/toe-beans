@@ -27,12 +27,14 @@
 		type BehaviourEvent,
 		type Dog,
 		type ExerciseSummary,
+		type OwnExerciseSummary,
 		type SessionLog
 	} from '@toe-beans/contracts';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import type { IconName } from '#lib/components/icon/icons.js';
 	import EventSheet from '#lib/components/journal/EventSheet.svelte';
 	import ExercisePicker from '#lib/components/planner/ExercisePicker.svelte';
+	import { isOwn, minutesOf, type Pickable } from '#lib/exercises/catalogue.js';
 	import QuickLogSheet from '#lib/components/training-log/QuickLogSheet.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
@@ -75,9 +77,10 @@
 	/** Bumped on each open, so the sheets start afresh. */
 	let round = $state(0);
 	let exercises = $state<ExerciseSummary[] | null>(null);
+	let own = $state<OwnExerciseSummary[]>([]);
 	let loading = $state(false);
 	let loadFailed = $state(false);
-	let picked = $state<ExerciseSummary | null>(null);
+	let picked = $state<Pickable | null>(null);
 
 	/** One sheet at a time: the chooser closes before the next opens, so focus moves cleanly. */
 	async function next(open: () => void) {
@@ -98,6 +101,7 @@
 				return;
 			}
 			exercises = result.data.exercises;
+			own = result.data.own;
 		}
 		await next(() => (pickerOpen = true));
 	}
@@ -123,7 +127,7 @@
 		}
 	});
 
-	async function pick(exercise: ExerciseSummary) {
+	async function pick(exercise: Pickable) {
 		picked = exercise;
 		await tick();
 		round++;
@@ -274,14 +278,27 @@
 	{#key round}
 		<EventSheet bind:open={eventOpen} {dogs} dogId={startDog} {timeZone} onfinished={recorded} />
 		{#if exercises}
-			<ExercisePicker bind:open={pickerOpen} {exercises} selected={null} onpick={pick} />
+			<ExercisePicker
+				bind:open={pickerOpen}
+				{exercises}
+				{own}
+				selected={null}
+				onpick={pick}
+				addable
+				onadded={(added) => (own = [...own, added])}
+			/>
 		{/if}
 		{#if picked}
 			<QuickLogSheet
 				bind:open={logOpen}
 				target={{
 					kind: 'exercise',
-					exercise: { id: picked.id, title: picked.title, minutes: picked.suggestedDurationMin }
+					exercise: {
+						id: picked.id,
+						title: picked.title,
+						minutes: minutesOf(picked),
+						...(isOwn(picked) && { own: true as const })
+					}
 				}}
 				{dogs}
 				dogId={startDog}

@@ -18,7 +18,9 @@
 	const api = createApiClient((input, init) => fetch(input, init));
 	const active = getActiveDog();
 	const dogs = $derived((data.dogs ?? []).filter((d) => !d.archived));
-	const known = (id: string | null) => data.exercises?.some((e) => e.id === id) ?? false;
+	const known = (id: string | null) =>
+		(data.exercises?.some((e) => e.id === id) ?? false) ||
+		data.own.some((e) => e.id === id && !e.archived);
 
 	const initial = $derived<SessionValues>({
 		dogId: active.among(dogs)?.id ?? '',
@@ -80,6 +82,7 @@
 				mode="new"
 				{dogs}
 				exercises={data.exercises}
+				own={data.own}
 				today={data.today}
 				{initial}
 				submitLabel="Schedule"

@@ -16,7 +16,7 @@ import {
 } from './infrastructure/error-reporting/sentry.js';
 import {
 	findContentDirectory,
-	loadExerciseCatalogue
+	loadExerciseLibrary
 } from './infrastructure/content/exercise-files.js';
 import { createEmailSender } from './infrastructure/email/index.js';
 import { createPhotoStore, sharpPhotoProcessor } from './infrastructure/photos/index.js';
@@ -27,6 +27,7 @@ import {
 	mongoUsers
 } from './infrastructure/persistence/auth-collections.js';
 import { mongoCues } from './infrastructure/persistence/cue-collection.js';
+import { mongoHouseholdExercises } from './infrastructure/persistence/household-exercise-collection.js';
 import { mongoDogs } from './infrastructure/persistence/dog-collection.js';
 import {
 	mongoHouseholdData,
@@ -101,7 +102,7 @@ export async function createBackend(
 	try {
 		exercises =
 			overrides.exercises ??
-			(await loadExerciseCatalogue(config.contentDir ?? findContentDirectory(), {
+			(await loadExerciseLibrary(config.contentDir ?? findContentDirectory(), {
 				strict: config.appEnv === 'prod',
 				logger
 			}));
@@ -166,6 +167,7 @@ export async function createBackend(
 		photos: overrides.photos ?? createPhotoStore(config.photos),
 		photoProcessor: overrides.photoProcessor ?? sharpPhotoProcessor(),
 		exercises,
+		householdExercises: overrides.householdExercises ?? mongoHouseholdExercises(mongo.db, clock),
 		cues: overrides.cues ?? mongoCues(mongo.db, clock),
 		plans: overrides.plans ?? mongoTrainingPlans(mongo.db, clock),
 		plannedSessions: overrides.plannedSessions ?? mongoPlannedSessions(mongo.db, clock),

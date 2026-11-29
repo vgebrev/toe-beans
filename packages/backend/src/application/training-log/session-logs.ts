@@ -6,7 +6,6 @@
 // session's log puts the session back in the plan, and undoing it completes the session again.
 import { addDays, startOfDay, type PlainDate } from '../../domain/calendar.js';
 import { conflictError, validationError } from '../../domain/errors.js';
-import type { Exercise } from '../../domain/exercise.js';
 import { isId, type Id } from '../../domain/id.js';
 import type { PlannedSession } from '../../domain/planner.js';
 import { err, ok, type Result } from '../../domain/result.js';
@@ -18,6 +17,11 @@ import {
 } from '../../domain/session-log.js';
 import type { PlannerContext } from '../auth/auth.js';
 import { CHOOSE_DOG, currentDog } from '../dogs/current-dog.js';
+import {
+	CHOOSE_EXERCISE,
+	createExerciseCatalogue,
+	type ExerciseRef
+} from '../exercises/catalogue.js';
 import {
 	notFound,
 	staleVersion,
@@ -32,8 +36,8 @@ import type { Ports } from '../ports/index.js';
 /** A log with its exercise and the names of who practised and who changed it last. */
 export interface LogView {
 	log: SessionLog;
-	/** Undefined only if the library no longer has it. */
-	exercise: Exercise | undefined;
+	/** Undefined only if the catalogue no longer has it. */
+	exercise: ExerciseRef | undefined;
 	caregiverName: string;
 	updatedByName: string;
 }
@@ -54,6 +58,7 @@ export function createSessionLogs({
 	plannedSessions: sessions,
 	dogs,
 	exercises,
+	householdExercises,
 	users,
 	uow,
 	clock,
@@ -65,6 +70,7 @@ export function createSessionLogs({
 	| 'plannedSessions'
 	| 'dogs'
 	| 'exercises'
+	| 'householdExercises'
 	| 'users'
 	| 'uow'
 	| 'clock'
@@ -72,18 +78,28 @@ export function createSessionLogs({
 	| 'logger'
 >) {
 	const log = logger.child({ component: 'session-logs' });
+	const catalogue = createExerciseCatalogue({ exercises, householdExercises });
 	const invalid = (fields: Record<string, string[]>) =>
 		err(validationError('The log is not valid.', fields));
 
 	/** One lookup for every name the logs need. */
 	async function views(entries: readonly SessionLog[]): Promise<LogView[]> {
-		const name = await namesOf(
-			users,
-			entries.flatMap((e) => [e.caregiverId, e.updatedBy])
-		);
+		const householdId = entries[0]?.householdId;
+		const [name, exercise] = await Promise.all([
+			namesOf(
+				users,
+				entries.flatMap((e) => [e.caregiverId, e.updatedBy])
+			),
+			householdId
+				? catalogue.refs(
+						householdId,
+						entries.map((e) => e.exerciseId)
+					)
+				: () => undefined
+		]);
 		return entries.map((entry) => ({
 			log: entry,
-			exercise: exercises.get(entry.exerciseId),
+			exercise: exercise(entry.exerciseId),
 			caregiverName: name(entry.caregiverId),
 			updatedByName: name(entry.updatedBy)
 		}));
@@ -154,7 +170,7 @@ export function createSessionLogs({
 
 			const build = async (
 				dogId: Id,
-				exercise: Exercise,
+				exercise: ExerciseRef,
 				plannedSessionId?: Id
 			): Promise<Result<SessionLog, ValidationError>> => {
 				if (!details.ok || Object.keys(fields).length > 0) return invalid(fields);
@@ -164,7 +180,7 @@ export function createSessionLogs({
 						householdId: ctx.householdId,
 						dogId,
 						exerciseId: exercise.id,
-						exerciseContentVersion: exercise.contentVersion,
+						exerciseContentVersion: exercise.version,
 						...(plannedSessionId && { plannedSessionId }),
 						caregiverId: ctx.userId,
 						updatedBy: ctx.userId,
@@ -179,8 +195,8 @@ export function createSessionLogs({
 				if (!isId(sessionId)) return err(notFound('session'));
 				created = await uow.run(() =>
 					complete(ctx, sessionId, async (session) => {
-						const exercise = exercises.get(session.exerciseId);
-						if (!exercise) fields.exerciseId = ['This exercise is no longer in the library.'];
+						const exercise = await catalogue.ref(ctx.householdId, session.exerciseId);
+						if (!exercise) fields.exerciseId = ['This exercise is no longer in the catalogue.'];
 						if (input.dogId !== undefined && input.dogId !== session.dogId) {
 							fields.dogId = ["This isn't the planned session's dog."];
 						}
@@ -195,8 +211,11 @@ export function createSessionLogs({
 				const { dogId, exerciseId } = input;
 				const dog = await currentDog(dogs, ctx.householdId, dogId);
 				if (!dog) fields.dogId = [CHOOSE_DOG];
-				const exercise = exerciseId === undefined ? undefined : exercises.get(exerciseId);
-				if (!exercise) fields.exerciseId = ['Choose an exercise from the library.'];
+				const exercise =
+					exerciseId === undefined
+						? undefined
+						: await catalogue.usable(ctx.householdId, exerciseId);
+				if (!exercise) fields.exerciseId = [CHOOSE_EXERCISE];
 				if (!dog || !exercise) return invalid(fields);
 				created = await build(dog.id, exercise);
 			}

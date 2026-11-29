@@ -432,15 +432,19 @@
 				{@render toggles('Mood', MOODS, moodLabels, values.mood ?? null, (v) => (values.mood = v))}
 				{#if values.mood === 'stressed'}
 					<p class="rounded-2xl bg-soft px-4 py-3">
-						Short, easy sessions help a stressed puppy. Next time, try
-						<!-- A new tab, so following it never loses what's chosen here; resolved, plus an anchor. -->
-						<!-- eslint-disable svelte/no-navigation-without-resolve -->
-						<a
-							class="font-bold text-primary underline"
-							href={`${resolve('/(app)/library/[id]', { id: exercise.id })}#if-struggling`}
-							target="_blank">If your puppy struggles</a
-						>.
-						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						{#if exercise.own}
+							Short, easy sessions help a stressed puppy. Next time, try an easier step.
+						{:else}
+							Short, easy sessions help a stressed puppy. Next time, try
+							<!-- A new tab, so following it never loses what's chosen here; resolved, plus an anchor. -->
+							<!-- eslint-disable svelte/no-navigation-without-resolve -->
+							<a
+								class="font-bold text-primary underline"
+								href={`${resolve('/(app)/library/[id]', { id: exercise.id })}#if-struggling`}
+								target="_blank">If your puppy struggles</a
+							>.
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
+						{/if}
 					</p>
 				{/if}
 

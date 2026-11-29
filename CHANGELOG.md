@@ -12,6 +12,11 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- Your household can add its own exercises for training the library doesn't have. Search for
+  it when you log or schedule training, and if nothing matches, add it with just a name; add
+  how you do it later. Your own exercises are planned, logged, reminded and filtered like the
+  library's, and only your household sees them. In the library they're marked as yours, and one
+  you've used can be archived rather than deleted, keeping its history.
 - Every list now has a small sort button at the end of its heading that turns it round:
   newest or oldest first for what's done, soonest or latest first for what's coming up. Each
   list remembers its own choice on your phone.

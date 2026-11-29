@@ -1,9 +1,19 @@
-// One exercise's instructions (ui.md §4.6). An unknown ID is a 404 page.
-import { Exercise } from '@toe-beans/contracts';
+// One exercise (ui.md §4.6): the library's instructions, or one of the household's own (D49). An
+// unknown ID, or another household's, is a 404 page. The list is for the edit sheet, to point at
+// the exercise a clashing name belongs to.
+import { ExerciseDetail, Exercises } from '@toe-beans/contracts';
 import { found } from '#lib/api-client/found.js';
 import { createApiClient } from '#lib/api-client/index.js';
 
 export async function load({ fetch, params }) {
-	const exercise = await createApiClient(fetch).get(`/exercises/${params.id}`, Exercise);
-	return { exercise: found(exercise) };
+	const api = createApiClient(fetch);
+	const [exercise, all] = await Promise.all([
+		api.get(`/exercises/${params.id}`, ExerciseDetail),
+		api.get('/exercises', Exercises)
+	]);
+	return {
+		exercise: found(exercise),
+		library: all.ok ? all.data.exercises : [],
+		own: all.ok ? all.data.own : []
+	};
 }

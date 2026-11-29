@@ -10,6 +10,7 @@ import { todayIn } from '../../domain/calendar.js';
 import type { CareTask } from '../../domain/care-task.js';
 import type { Cue } from '../../domain/cue.js';
 import { photoKey, type Dog } from '../../domain/dog.js';
+import type { HouseholdExercise } from '../../domain/household-exercise.js';
 import type { Id } from '../../domain/id.js';
 import type { PlannedSession, TrainingPlan } from '../../domain/planner.js';
 import type { ReminderPreference } from '../../domain/reminders.js';
@@ -67,6 +68,18 @@ const cueOf = (cue: Cue) => ({
 	updatedBy: cue.updatedBy,
 	createdAt: cue.createdAt,
 	updatedAt: cue.updatedAt
+});
+
+const householdExerciseOf = (exercise: HouseholdExercise) => ({
+	id: exercise.id,
+	title: exercise.title,
+	skillArea: exercise.skillArea ?? null,
+	notes: exercise.notes ?? null,
+	archivedAt: exercise.archivedAt ?? null,
+	createdBy: exercise.createdBy,
+	updatedBy: exercise.updatedBy,
+	createdAt: exercise.createdAt,
+	updatedAt: exercise.updatedAt
 });
 
 const planOf = (plan: TrainingPlan) => ({
@@ -165,12 +178,14 @@ household.json holds every record of the household, in JSON:
 - household: its name, time zone and members, with their names, emails and roles
 - dogs, with each one's photo in the photos folder
 - cues: the cue dictionary
+- householdExercises: the exercises your household added itself
 - trainingPlans (repeating plans) and plannedSessions
 - sessionLogs: training sessions as they were logged
 - behaviourEvents: the journal
 - careTasks, each with its history of changes
 - reminderSettings: what each member chose to be reminded of
-- exercises: the title of each library exercise the records name
+- exercises: the title of each exercise the records name, from the library or
+  your household's own
 
 Reading it:
 - Times with a date and a time (like 2026-11-25T08:30:00.000Z) are in UTC.
@@ -239,6 +254,9 @@ export function createHouseholdExport({
 					)
 				)
 			].sort();
+			const ownTitles = new Map<string, string>(
+				records.householdExercises.map((e) => [e.id, e.title])
+			);
 
 			const document = {
 				schemaVersion: EXPORT_SCHEMA_VERSION,
@@ -253,6 +271,7 @@ export function createHouseholdExport({
 				},
 				dogs: records.dogs.map(dogOf),
 				cues: records.cues.map(cueOf),
+				householdExercises: records.householdExercises.map(householdExerciseOf),
 				trainingPlans: records.trainingPlans.map(planOf),
 				// The lists that grow with time are mapped only as they're written.
 				plannedSessions: new LazyList(records.plannedSessions, plannedSessionOf),
@@ -260,7 +279,10 @@ export function createHouseholdExport({
 				behaviourEvents: new LazyList(records.behaviourEvents, behaviourEventOf),
 				careTasks: new LazyList(records.careTasks, careTaskOf),
 				reminderSettings: prefs.map(reminderSettingsOf),
-				exercises: exerciseIds.map((id) => ({ id, title: exercises.get(id)?.title ?? null }))
+				exercises: exerciseIds.map((id) => ({
+					id,
+					title: exercises.get(id)?.title ?? ownTitles.get(id) ?? null
+				}))
 			};
 			const text = (value: string) => async () => new TextEncoder().encode(value);
 			const entries: ZipEntry[] = [

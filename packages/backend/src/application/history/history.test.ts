@@ -15,6 +15,7 @@ import type { PlannerContext } from '../auth/auth.js';
 import { createSessionLogs } from '../training-log/session-logs.js';
 import { careAt, createHistory, decodeCursor, encodeCursor, type HistoryEntry } from './history.js';
 import { silentLogger } from '../../testing/logger.js';
+import { memoryHouseholdExercises } from '../../testing/household-exercises.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg.
 const at = new Date('2026-11-10T15:00:00Z');
@@ -51,6 +52,7 @@ async function setup() {
 		behaviourEvents,
 		careTasks,
 		users,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises,
 		clock,
 		ids,

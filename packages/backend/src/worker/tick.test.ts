@@ -22,6 +22,7 @@ import {
 import { memorySessionLogs } from '../testing/session-logs.js';
 import { createWorker } from './tick.js';
 import { silentLogger } from '../testing/logger.js';
+import { memoryHouseholdExercises } from '../testing/household-exercises.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg (UTC+2).
 const start = new Date('2026-11-10T15:00:00Z');
@@ -88,6 +89,7 @@ async function setup() {
 		sessionLogs: memorySessionLogs(now),
 		careTasks: memoryCareTasks(now),
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises: {
 			all: () => [exercise],
 			get: (id: string) => (id === exercise.id ? exercise : undefined)

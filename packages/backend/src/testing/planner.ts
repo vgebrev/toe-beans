@@ -32,6 +32,8 @@ export function memoryTrainingPlans(
 			plan.horizon = to;
 			return true;
 		},
+		countForExercise: async (householdId, exerciseId) =>
+			own(householdId).filter((p) => p.exerciseId === exerciseId).length,
 		householdsBehind: async (through) => [
 			...new Set(
 				[...store.items.values()]
@@ -91,6 +93,19 @@ export function memoryPlannedSessions(
 					cancelledWithDog: true,
 					updatedBy
 				});
+			}
+			return planned.length;
+		},
+		countForExercise: async (householdId, exerciseId) => {
+			const of = own(householdId).filter((s) => s.exerciseId === exerciseId);
+			return { total: of.length, planned: of.filter((s) => s.status === 'planned').length };
+		},
+		async cancelPlannedForExercise(householdId, exerciseId, updatedBy) {
+			const planned = own(householdId).filter(
+				(s) => s.exerciseId === exerciseId && s.status === 'planned'
+			);
+			for (const s of planned) {
+				store.update(householdId, s.id, s.version, { status: 'cancelled', updatedBy });
 			}
 			return planned.length;
 		},
