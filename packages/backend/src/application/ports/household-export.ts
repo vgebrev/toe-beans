@@ -1,7 +1,9 @@
 // What the household's export reads and writes (FR-16, architecture D46): every record the
 // household holds, and a ZIP to put them in.
 import type { BehaviourEvent } from '../../domain/behaviour-event.js';
+import type { HealthNote, WeightEntry } from '../../domain/care-record.js';
 import type { CareTask } from '../../domain/care-task.js';
+import type { Contact } from '../../domain/contact.js';
 import type { Cue } from '../../domain/cue.js';
 import type { Dog } from '../../domain/dog.js';
 import type { HouseholdExercise } from '../../domain/household-exercise.js';
@@ -19,6 +21,9 @@ export interface HouseholdRecordSet {
 	sessionLogs: SessionLog[];
 	behaviourEvents: BehaviourEvent[];
 	careTasks: CareTask[];
+	contacts: Contact[];
+	weights: WeightEntry[];
+	healthNotes: HealthNote[];
 }
 
 /**

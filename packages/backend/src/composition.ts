@@ -27,6 +27,11 @@ import {
 	mongoUsers
 } from './infrastructure/persistence/auth-collections.js';
 import { mongoCues } from './infrastructure/persistence/cue-collection.js';
+import {
+	mongoContacts,
+	mongoHealthNotes,
+	mongoWeights
+} from './infrastructure/persistence/care-record-collections.js';
 import { mongoHouseholdExercises } from './infrastructure/persistence/household-exercise-collection.js';
 import { mongoDogs } from './infrastructure/persistence/dog-collection.js';
 import {
@@ -174,6 +179,9 @@ export async function createBackend(
 		sessionLogs: overrides.sessionLogs ?? mongoSessionLogs(mongo.db, clock),
 		behaviourEvents: overrides.behaviourEvents ?? mongoBehaviourEvents(mongo.db, clock),
 		careTasks: overrides.careTasks ?? mongoCareTasks(mongo.db, clock),
+		contacts: overrides.contacts ?? mongoContacts(mongo.db, clock),
+		weights: overrides.weights ?? mongoWeights(mongo.db, clock),
+		healthNotes: overrides.healthNotes ?? mongoHealthNotes(mongo.db, clock),
 		pushDevices: overrides.pushDevices ?? mongoPushDevices(mongo.db, clock),
 		reminderPreferences: overrides.reminderPreferences ?? mongoReminderPreferences(mongo.db),
 		reminders: overrides.reminders ?? mongoReminders(mongo.db, clock),

@@ -1,8 +1,8 @@
 # Toe Beans — Privacy policy
 
-**Version:** 0.9 (reviewed draft)
-**Date:** 25 November 2026
-**Inputs:** `docs/data-inventory.md` v0.11, `docs/architecture.md` v1.58 (D36, D38, D39, D43, D46)
+**Version:** 0.10 (reviewed draft)
+**Date:** 29 November 2026
+**Inputs:** `docs/data-inventory.md` v0.12, `docs/architecture.md` v1.67 (D36, D38, D39, D43, D46, D51)
 
 **Changes in 0.1:** first draft for backlog S16.2, written from the data inventory. S16.4 publishes
 the text below the line at `/privacy`. The owner reviews it, and fills in the points marked
@@ -38,6 +38,11 @@ app fails (Network Error Logging; backlog S19.3, data inventory 0.10).
 
 **Changes in 0.9:** §7 says how to get a copy of your data: an owner downloads the household's
 from More, and anyone else asks an owner or writes to us (backlog S19.7, architecture D46).
+
+**Changes in 0.10:** §2 gains each dog's health info, weights and health notes, and the
+household's contacts: names, numbers, emails and addresses of a vet or anyone else a household
+saves, given by the household (backlog P1-D, architecture D51, data inventory 0.12). *No contacts*
+under what we don't collect now says *nothing from your phone's contacts*, which is what it meant.
 
 Before publishing:
 
@@ -75,8 +80,9 @@ You give us all of it, except what your sign-in provider passes on and what your
 |---|---|
 | **Your account:** your email address, your name, and, if you sign in with Google, your profile picture's address. We also keep an ID from the sign-in service for each way you sign in, and which version of the terms you accepted, confirming you're 18 or older, and when | So you can sign in, and your household can see who did what; the terms record shows what you agreed to |
 | **Your household:** its name, time zone and members, with each member's role and the date they joined | So you can share your dogs with the people you choose, and get reminders at the right local time |
-| **Your dogs:** names, dates of birth and adoption, notes and a photo each | Your dogs' profiles |
+| **Your dogs:** names, dates of birth and adoption, notes and a photo each, and any health info, weights and health notes you add | Your dogs' profiles and care records |
 | **Training and care records:** sessions and how they went, behaviour, plans, care tasks, cue words and notes, with who recorded or changed each one | The point of the app: a shared history and plan for each dog |
+| **Contacts you save:** the name, phone number, email address and address of your vet, or anyone else who helps with your dogs, with notes, as your household enters them | So everyone in your household can reach them. Please save only details the person would expect you to share, such as a practice's |
 | **Invitations:** the email address of someone you invite, who invited them and when it expires | So they can join your household |
 | **Reminders:** what you want reminding of and when, each device you've turned reminders on for (the browser's push address and a label such as "Galaxy S23 FE · Chrome"), and a record of each reminder sent | So reminders reach your device, and none arrives twice |
 | **Sign-in sessions:** a random token in a cookie, of which we keep only a scrambled copy (a hash) | So you stay signed in |
@@ -89,7 +95,7 @@ Your account details, household and dogs are needed for the app to work: without
 use it. Everything else you add is up to you. Please don't put information about other people's
 health, beliefs or similar sensitive matters in notes, as the app doesn't need it.
 
-**What we don't collect:** no analytics or tracking, no advertising, no location, no contacts, and
+**What we don't collect:** no analytics or tracking, no advertising, no location, nothing from your phone's contacts, and
 nothing from your other apps. We don't sell or rent your information, we don't use it for
 marketing, and no decision about you is made by a computer alone.
 

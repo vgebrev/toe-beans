@@ -7,6 +7,17 @@ import type { HouseholdRecords } from '../../application/ports/index.js';
 import type { Id } from '../../domain/id.js';
 import { PENDING_SIGN_INS, SESSIONS, USERS } from './auth-collections.js';
 import { BEHAVIOUR_EVENTS, toEvent, type EventDoc } from './behaviour-event-collection.js';
+import {
+	CONTACTS,
+	HEALTH_NOTES,
+	WEIGHTS,
+	toContact,
+	toHealthNote,
+	toWeight,
+	type ContactDoc,
+	type HealthNoteDoc,
+	type WeightDoc
+} from './care-record-collections.js';
 import { CARE_TASKS, toTask, type CareDoc } from './care-task-collection.js';
 import { CUES, toCue, type CueDoc } from './cue-collection.js';
 import { DOGS, toDog, type DogDoc } from './dog-collection.js';
@@ -42,7 +53,10 @@ export const EXPORTED_COLLECTIONS = [
 	PLANNED_SESSIONS,
 	SESSION_LOGS,
 	BEHAVIOUR_EVENTS,
-	CARE_TASKS
+	CARE_TASKS,
+	CONTACTS,
+	WEIGHTS,
+	HEALTH_NOTES
 ] as const;
 
 /**
@@ -71,7 +85,19 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 			.toArray() as Promise<T[]>;
 	return {
 		async read(householdId) {
-			const [dogs, cues, ownExercises, plans, sessions, logs, events, tasks] = await Promise.all([
+			const [
+				dogs,
+				cues,
+				ownExercises,
+				plans,
+				sessions,
+				logs,
+				events,
+				tasks,
+				contacts,
+				weights,
+				healthNotes
+			] = await Promise.all([
 				all<DogDoc>(DOGS, householdId),
 				all<CueDoc>(CUES, householdId),
 				all<HouseholdExerciseDoc>(HOUSEHOLD_EXERCISES, householdId),
@@ -79,7 +105,10 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 				all<SessionDoc>(PLANNED_SESSIONS, householdId),
 				all<LogDoc>(SESSION_LOGS, householdId),
 				all<EventDoc>(BEHAVIOUR_EVENTS, householdId),
-				all<CareDoc>(CARE_TASKS, householdId)
+				all<CareDoc>(CARE_TASKS, householdId),
+				all<ContactDoc>(CONTACTS, householdId),
+				all<WeightDoc>(WEIGHTS, householdId),
+				all<HealthNoteDoc>(HEALTH_NOTES, householdId)
 			]);
 			return {
 				dogs: dogs.map(toDog),
@@ -89,7 +118,10 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 				plannedSessions: sessions.map(toSession),
 				sessionLogs: logs.map(toLog),
 				behaviourEvents: events.map(toEvent),
-				careTasks: tasks.map(toTask)
+				careTasks: tasks.map(toTask),
+				contacts: contacts.map(toContact),
+				weights: weights.map(toWeight),
+				healthNotes: healthNotes.map(toHealthNote)
 			};
 		}
 	};

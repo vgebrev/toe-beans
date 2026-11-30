@@ -51,6 +51,7 @@ export const dogDto = (dog: Dog): DogDto => ({
 	...(dog.birth && { birth: dog.birth }),
 	...(dog.adoptionDate && { adoptionDate: dog.adoptionDate }),
 	...(dog.notes && { notes: dog.notes }),
+	...(dog.healthInfo && { healthInfo: dog.healthInfo }),
 	accent: dog.accent,
 	archived: dog.archivedAt !== undefined,
 	photo: { thumb: photoUrl(dog, 'thumb'), large: photoUrl(dog, 'large') },

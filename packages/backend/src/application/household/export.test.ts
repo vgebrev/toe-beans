@@ -51,6 +51,7 @@ const dog: Dog = {
 	birth: { date: '2026-06-01' as PlainDate, precision: 'month' },
 	photo: { photoId: 'p1' as Id, updatedAt: at },
 	accent: 2,
+	healthInfo: 'Allergic to chicken.',
 	version: 2,
 	createdAt: at,
 	updatedAt: at
@@ -105,7 +106,48 @@ const records: HouseholdRecordSet = {
 	plannedSessions: [],
 	sessionLogs: [log],
 	behaviourEvents: [],
-	careTasks: []
+	careTasks: [],
+	contacts: [
+		{
+			id: 'c1' as Id,
+			householdId,
+			kind: 'vet',
+			name: 'Paws Vet Clinic',
+			phone: '011 555 0123',
+			updatedBy: sam.id,
+			version: 2,
+			createdAt: at,
+			updatedAt: at
+		}
+	],
+	weights: [
+		{
+			id: 'w1' as Id,
+			householdId,
+			dogId: dog.id,
+			date: '2026-11-20' as PlainDate,
+			grams: 12_400,
+			recordedBy: alex.id,
+			updatedBy: alex.id,
+			version: 1,
+			createdAt: at,
+			updatedAt: at
+		}
+	],
+	healthNotes: [
+		{
+			id: 'n1' as Id,
+			householdId,
+			dogId: dog.id,
+			date: '2026-11-21' as PlainDate,
+			text: 'Limping on the back left leg.',
+			recordedBy: sam.id,
+			updatedBy: sam.id,
+			version: 1,
+			createdAt: at,
+			updatedAt: at
+		}
+	]
 };
 
 async function setup() {
@@ -226,9 +268,17 @@ describe('the household export (D46)', () => {
 					id: dog.id,
 					name: 'Biscuit',
 					birth: { date: '2026-06-01', precision: 'month' },
+					healthInfo: 'Allergic to chicken.',
 					photo: 'photos/d1.webp',
 					archivedAt: null
 				}
+			],
+			contacts: [
+				{ id: 'c1', kind: 'vet', name: 'Paws Vet Clinic', phone: '011 555 0123', email: null }
+			],
+			weights: [{ id: 'w1', dogId: dog.id, date: '2026-11-20', kg: 12.4, note: null }],
+			healthNotes: [
+				{ id: 'n1', dogId: dog.id, date: '2026-11-21', text: 'Limping on the back left leg.' }
 			],
 			sessionLogs: [
 				{ id: log.id, outcome: 'not_assessed', caregiverId: 'u-gone', deletedAt: at.toISOString() }

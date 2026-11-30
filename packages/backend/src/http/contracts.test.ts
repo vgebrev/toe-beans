@@ -4,6 +4,7 @@
 import {
 	CareCategory,
 	CareLead,
+	ContactKind,
 	EmotionalState,
 	Environment,
 	EventCategory,
@@ -23,11 +24,21 @@ import {
 	RESPONSE_MAX,
 	TRIGGER_MAX
 } from '../domain/behaviour-event.js';
+import { HEALTH_NOTE_MAX, WEIGHT_NOTE_MAX } from '../domain/care-record.js';
 import { CARE_CATEGORIES, CARE_NOTES_MAX, CARE_TITLE_MAX } from '../domain/care-task.js';
+import {
+	CONTACT_ADDRESS_MAX,
+	CONTACT_EMAIL_MAX,
+	CONTACT_KINDS,
+	CONTACT_NAME_MAX,
+	CONTACT_NOTES_MAX,
+	CONTACT_PHONE_MAX
+} from '../domain/contact.js';
 import { CUE_LABEL_MAX, CUE_NOTES_MAX, CUE_TEXT_MAX } from '../domain/cue.js';
 import {
 	DOG_NAME_MAX,
 	DOG_NOTES_MAX,
+	HEALTH_INFO_MAX,
 	type DatePrecision as DomainPrecision
 } from '../domain/dog.js';
 import { SKILL_AREAS } from '../domain/exercise.js';
@@ -50,6 +61,14 @@ describe('contracts and the domain', () => {
 		expect(limits).toEqual({
 			dogName: DOG_NAME_MAX,
 			dogNotes: DOG_NOTES_MAX,
+			healthInfo: HEALTH_INFO_MAX,
+			contactName: CONTACT_NAME_MAX,
+			contactPhone: CONTACT_PHONE_MAX,
+			contactEmail: CONTACT_EMAIL_MAX,
+			contactAddress: CONTACT_ADDRESS_MAX,
+			contactNotes: CONTACT_NOTES_MAX,
+			weightNote: WEIGHT_NOTE_MAX,
+			healthNote: HEALTH_NOTE_MAX,
 			cueLabel: CUE_LABEL_MAX,
 			cueText: CUE_TEXT_MAX,
 			cueNotes: CUE_NOTES_MAX,
@@ -76,6 +95,7 @@ describe('contracts and the domain', () => {
 		expect(Environment.options).toEqual(ENVIRONMENTS);
 		expect(EventCategory.options).toEqual(EVENT_CATEGORIES);
 		expect(CareCategory.options).toEqual(CARE_CATEGORIES);
+		expect(ContactKind.options).toEqual(CONTACT_KINDS);
 		expect(SkillArea.options).toEqual(SKILL_AREAS);
 		expect(TrainingLead.options.map((o) => o.value)).toEqual(TRAINING_LEADS);
 		expect(CareLead.options.map((o) => o.value)).toEqual(CARE_LEADS);

@@ -31,6 +31,8 @@
 	const dogs = $derived(data.dogs ?? []);
 	const current = $derived(dogs.filter((d) => !d.archived));
 	const selectedDog = $derived(active.among(current));
+	/** Whose health and weight the link opens: the switcher's dog, or the only one. */
+	const recordsDog = $derived(selectedDog ?? (current.length === 1 ? current[0] : undefined));
 	const dogOf = (dogId: string): Dog | undefined => dogs.find((d) => d.id === dogId);
 	const mine = (list: readonly CareTask[]) =>
 		list.filter((t) => !selectedDog || t.dogId === selectedDog.id);
@@ -151,6 +153,29 @@
 			<Icon name="add" />
 			Add care task
 		</Button>
+
+		<!-- The dog's care records and the household's contacts (D51) are a tap from here. -->
+		<nav aria-label="Care records" class="-mt-2 flex flex-wrap gap-x-4">
+			{#if recordsDog}
+				<!-- Resolved, with the section's anchor after it. -->
+				<!-- eslint-disable svelte/no-navigation-without-resolve -->
+				<a
+					href={resolve('/(app)/dogs/[id]', { id: recordsDog.id }) + '#health-heading'}
+					class="flex min-h-12 items-center gap-2 font-bold text-primary"
+				>
+					<Icon name="health-note" size={20} />
+					{recordsDog.name}'s health and weight
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{/if}
+			<a
+				href={resolve('/(app)/contacts')}
+				class="flex min-h-12 items-center gap-2 font-bold text-primary"
+			>
+				<Icon name="contacts" size={20} />
+				Vet and contacts
+			</a>
+		</nav>
 
 		{#if !data.care}
 			<p role="alert" class="rounded-2xl border border-border bg-soft px-4 py-3">

@@ -12,6 +12,14 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- Each dog's profile now keeps its care records. *Health* holds what a vet or a sitter should
+  know (allergies, medication, the microchip number) and dated notes on what happened when.
+  *Weight* tracks weigh-ins in kg and shows how the latest compares with the one before. *Vet*
+  shows your vet's number with a button to call, and *Directions* opens their address in your
+  maps app. Contacts, your vet, groomer, daycare, kennel, walker and anyone else who helps with
+  your dogs, are your household's and live under More → *Contacts*. Care links to them, and
+  they're in your household's download.
+
 - Your household can add its own exercises for training the library doesn't have. Search for
   it when you log or schedule training, and if nothing matches, add it with just a name; add
   how you do it later. Your own exercises are planned, logged, reminded and filtered like the

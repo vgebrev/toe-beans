@@ -7,6 +7,8 @@ import { createDogs } from '../application/dogs/dogs.js';
 import { createExercises } from '../application/exercises/exercises.js';
 import { createBehaviourEvents } from '../application/journal/behaviour-events.js';
 import { createCareTasks } from '../application/care/care-tasks.js';
+import { createContacts } from '../application/care/contacts.js';
+import { createHealthNotes, createWeights } from '../application/care/dog-records.js';
 import { createHistory } from '../application/history/history.js';
 import { createHouseholdExport } from '../application/household/export.js';
 import { createHouseholds } from '../application/household/household.js';
@@ -21,6 +23,13 @@ import { createAccountHttp, type AccountHttp } from './account.js';
 import { createBehaviourEventsHttp, type BehaviourEventsHttp } from './behaviour-events.js';
 import { CALLBACK_PATH, createAuthHttp, type AuthHttp } from './auth.js';
 import { createCareTasksHttp, type CareTasksHttp } from './care-tasks.js';
+import {
+	createContactsHttp,
+	createHealthNotesHttp,
+	createWeightsHttp,
+	type ContactsHttp,
+	type DogRecordsHttp
+} from './care-records.js';
 import { createCuesHttp, type CuesHttp } from './cues.js';
 import { createDogsHttp, type DogsHttp } from './dogs.js';
 import { createEdgeHttp, type EdgeHttp } from './edge.js';
@@ -54,6 +63,10 @@ export interface Http {
 	sessionLogs: SessionLogsHttp;
 	behaviourEvents: BehaviourEventsHttp;
 	careTasks: CareTasksHttp;
+	/** The household's contacts, and each dog's weights and health notes (D51). */
+	contacts: ContactsHttp;
+	weights: DogRecordsHttp;
+	healthNotes: DogRecordsHttp;
 	today: TodayHttp;
 	history: HistoryHttp;
 	reminders: RemindersHttp;
@@ -119,6 +132,9 @@ export function createHttp(
 		sessionLogs: createSessionLogsHttp(sessionLogs),
 		behaviourEvents: createBehaviourEventsHttp(behaviourEvents),
 		careTasks: createCareTasksHttp(careTasks, ports.clock),
+		contacts: createContactsHttp(createContacts(ports)),
+		weights: createWeightsHttp(createWeights(ports)),
+		healthNotes: createHealthNotesHttp(createHealthNotes(ports)),
 		today: createTodayHttp(createToday(ports, { planner, sessionLogs, careTasks })),
 		history: createHistoryHttp(
 			createHistory(ports, { sessionLogs, behaviourEvents, careTasks }),

@@ -1,9 +1,9 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.56 (draft for iteration)
+**Version:** 0.57 (draft for iteration)
 **Date:** 29 November 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.66
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.67
 
 **Changes in 0.7:** the logo landed (S0.9). The mark is now a **TB monogram** with four toe beans above it and a heart-shaped bean in the B, from the AI-assisted design board (Monogram Iteration B), replacing the placeholder paw. It was traced from the board and cleaned up rather than redrawn by hand; the variants are the brown-on-cream mark, a cream-on-brown app-icon tile (favicon and maskable) and a white badge. The wordmark uses Fredoka Bold to match the board (§6.4 Logo).
 
@@ -93,6 +93,8 @@
 
 **Changes in 0.56:** §5.2: keeping unsent drafts across an app kill (the P1 decision, backlog P1-F) dropped with the owner. Forms keep what's entered across a failed save, which NFR-04 asks for; the few with text worth keeping don't justify reopening sheets after a reload or holding household notes on the device.
 
+**Changes in 0.57:** care records and contacts (backlog P1-D, architecture 1.67 D51, FR-15), agreed with the owner: §4.5's dog profile gains *Health* (the dog's health info and its latest dated notes), *Weight* (the latest, how it changed, the latest few) and *Vet* (the household's vets with *Call*), each with its full list a tap away; More gains *Contacts* (§2.1, §2.3); Care links to the switcher's dog's records and the contacts (J6). Sheets on pages without the Add menu say what they saved in a snackbar of their own (§5.2).
+
 **Changes in 0.54:** a household's own exercises as built (backlog P1-J, architecture 1.65 D49): J4 and §4.6 say what changed from the plan. The add sheet's skill area is the phone's own select, not a filter button, as a sheet on a sheet is what §5.1 avoids. A clashing name offers *Choose “…” instead* in the picker and links to the exercise on the Library. History's exercise filter lists archived ones too. A session cancelled with its exercise can't go back in the plan until the exercise is brought back.
 
 **Changes in 0.12:** S3 built. J1 step 4 as built: *Take photo* or *Gallery*, then a framing square with the circle overlay (drag, pinch, a zoom slider and arrow keys), and birth date as *I know the date* or *Approximate* with months old. J2 names the dogs. §2.2: the switcher shows on Today, Plan, History and Care, with name chips. §5.1 gains two rules from using it: one confirm button per context (a sheet is its own context), and a control is never disabled without the reason on screen; the photo moved into its own sheet in J1 to follow the first, and the household, name and email-invite buttons stopped greying out for missing input to follow the second. §4.5: editing is its own page and the overflow sheet holds *Edit details* and *Archive*; the Recent sections wait for their slices. The dog accent palette is defined (§6.4), and More gains *Dogs* (§2.1). The custom dog icon read as a monkey, so it's replaced by Phosphor's *Dog*, the documented fallback library (§6.4).
@@ -145,7 +147,7 @@ This document covers user journeys, information architecture, screen layouts and
 | **Plan** | Week view of planned sessions; schedule, reschedule, skip, cancel | FR-05 |
 | **History** | Combined timeline of session logs, behaviour events and done care tasks, with filters | FR-08, FR-09, FR-10 |
 | **Care** | Upcoming and past care tasks per dog | FR-10 |
-| **More** | Dogs, Exercise library, Cue dictionary, Household & invites, Notifications, Your data (*added in 0.47*), Account | FR-01–04, FR-12, FR-16 |
+| **More** | Dogs, Contacts (*added in 0.57*), Exercise library, Cue dictionary, Household & invites, Notifications, Your data (*added in 0.47*), Account | FR-01–04, FR-12, FR-15, FR-16 |
 
 A **floating "+" button** on Today, Plan, History and Care opens a chooser: *Log training*, *Record event*, *Add care task*, *Schedule session*. *Changed in 0.28:* the page's own record comes first: *Schedule session* on Plan, *Add care task* on Care, *Log training* on Today and History; the rest keep that order.
 
@@ -176,6 +178,8 @@ A **floating "+" button** on Today, Plan, History and Care opens a chooser: *Log
 /library, /library/:exerciseId
 /cues
 /dogs, /dogs/new, /dogs/:id
+/dogs/:id/weights, /dogs/:id/health   a dog's weights and health notes (0.57)
+/contacts               the household's vets and other contacts (0.57)
 /household
 /settings/notifications
 /join/:token            invitation acceptance
@@ -250,6 +254,8 @@ Care → **+ Add**. Dog, category, title (pre-filled from the category, e.g. "Va
 - **Mark complete** asks for the completion date (defaults to today). Reschedule and complete both re-plan reminders automatically. No user action is needed and the UI says nothing about it.
 - The detail view shows the change history.
 - *As built (S11, architecture D30):* Care (`/care`) has the switcher, an **Add care task** button, then *Overdue (n)* in the attention colour, *Coming up* soonest first, and *Done and cancelled (n)*, folded. *Changed in 0.33:* *Coming up* holds the next 7 days, as Today's does, and tasks further off (a vaccination planned a year on) wait under *Later (n)*, folded, between it and *Done and cancelled*. A card shows the category's icon, the dog's avatar and name, the title and the day (*Today*, *Tomorrow*, "Tue 17 Nov", with the time); *Overdue*, *Done* or *Cancelled* at its end. Tasks of an archived dog aren't listed (they wait for the dog; the archive sheet says so). **Add care task** (`/care/new`, from Care or the "+"): *Dog* chips when there's more than one, *What kind of care* as six chips with icons (*Vaccination*, *Parasite prevention*, *Vet appointment*, *Puppy school*, *Sterilisation consult*, *Other*), *Title* filled in from the kind until the person types their own (*Other* asks for one), *Date*, *Time (optional)* in 5-minute steps and *Notes (optional)*. Saved, Care says "Added Vaccination for Miso, Tue 17 Nov at 09:30." The task page (`/care/:id`) shows the dog, what, when (*Overdue* when its day has gone), the day it was done, notes, who changed it last, and *History* newest first ("Moved from Tue 17 Nov to Thu 19 Nov at 14:00", "Marked done, on Wed 18 Nov", with who and when). Upcoming: **Mark done** opens a sheet with *Done on* (today, never ahead) and *Plan the next one?* (*Not now*, *In a month*, *In 3 months*, *In a year*, *Pick a date*; *changed in 0.45* to *Not now*, *Tomorrow*, *Next week*, *In a month*, *In a year*, *Pick a date*, where *Tomorrow* is the day after today and the rest count from *Done on*), which says what it will add; then "Done. The next one is planned for 18 Dec." and *See the next one*. *Change* is the form on its own page (the dog can be corrected to another current one); *Cancel…* confirms in a sheet. Done or cancelled ones offer *Not done after all* / *Put it back*. A cancelled task's page starts with "This care task was cancelled." and *Go to Today*, as a reminder's tap lands there. A change made elsewhere meanwhile saves nothing and offers *See their version*.
+
+- *Changed in 0.57:* under *Add care task*, two links: *Rosie's health and weight* (the switcher's dog, or the only one, to the profile's *Health* section) and *Vet and contacts* (D51).
 
 ### J7 — Enable reminders (scenario 4)
 
@@ -384,6 +390,8 @@ The header shows a week strip (Mon–Sun) with dots for days that have sessions,
 - Sections: *Recent training*, *Recent events*, *Upcoming care*, each with "See all" linking to the filtered view.
 - Archive is in the overflow menu, with confirmation.
 - *As built (S3):* *Change photo* opens the same photo sheet as J1, whose one button is *Save photo*; the profile then says "Photo changed." *Edit details* is its own page (`/dogs/:id/edit`), the J1 form without the photo. The overflow button opens a sheet with *Edit details* and *Archive*, which turns into the confirmation naming the dog; since S6 it also says the dog's planned sessions are cancelled (they stay on Plan as *Cancelled*) and that bringing the dog back restores those still ahead. An archived dog's profile says so at the top with *Bring back*; it's listed under *Archived* on More → Dogs. A change made elsewhere meanwhile saves nothing: the edit page offers *See their version*, and the sheets close and say so above the reloaded profile (§5.2). The *Recent training*, *Recent events* and *Upcoming care* sections arrive with their slices.
+- *Added in 0.57 (P1-D, architecture D51, FR-15):* under *Edit details*, three sections. **Health**: a soft card *Health info* with the dog's standing text as typed (or "Allergies, conditions, medication, the microchip number, insurance: what a vet or a sitter should know.") and *Add health info* / *Edit health info*, a sheet with one field saved against the dog's ETag; then *Health notes*, the latest three as cards (the day, the text clamped to three lines, who wrote it), *See all n health notes* past three, and *Add a health note* (a sheet: *Day*, today by default and never ahead, and *Note*). **Weight**: the latest in large type with its day and, when there's one before, "up 0.6 kg since Tue 17 Nov"; the latest three as rows (kg, the day, the change from the one before, the note); *See all n weights* past three; *Add weight* (a sheet: *Weight (kg)*, which takes "12.4", "12,4" or "12.4 kg", *Day* and *Note (optional)*, like "at the vet"). No chart (P2). **Vet**: the household's vets as cards with the name, the kind, *Call 011 555 0123* (`tel:`), *Email* and, with an address, *Directions* (the phone's maps app: `geo:` on Android, Google Maps elsewhere), an edit button opening the contact's sheet; with none, *Add your vet*, which opens the contact sheet as a vet; then *All contacts*. A card opens its record's sheet, where *Delete this weight* (or note, or contact) turns into the confirmation naming it ("Delete the weight from Tue 17 Nov?"); a change made elsewhere offers *See their version* and *Overwrite with mine* (§5.2). Saved, a snackbar above the bottom bar says what (*Added 12.4 kg for Rosie, Sun 29 Nov.*), since the page may be scrolled well down. An archived dog's records show without their add and edit-info buttons.
+- *Added in 0.57:* **`/dogs/:id/weights`** and **`/dogs/:id/health`** ("Rosie's weight", "Rosie's health notes"), back to the dog: the add button first (§5.1), then every entry newest first under a count heading with the sort button (§5.6, `weights` and `health-notes`), each opening its sheet. **`/contacts`** (More → *Contacts*, "Your vet and others who help"): *Add a contact*, then every contact as a card with its address and notes, by kind (vets first, then grooming, daycare, boarding, walkers, other), each by name. The contact sheet: *What kind* as six chips with icons (*Vet*, *Grooming*, *Daycare*, *Boarding*, *Walker*, *Other*), *Name* ("The practice or the person, like “Paws Vet Clinic, Dr Naidoo”."), *Phone*, *Email*, *Address* and *Notes* ("Opening hours, an account number, who to ask for."), all but the name optional.
 
 ### 4.6 Library and cues
 

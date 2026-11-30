@@ -6,6 +6,11 @@ import type {
 	UserRepository
 } from './auth-repositories.js';
 import type { BehaviourEventRepository } from './behaviour-event-repository.js';
+import type {
+	ContactRepository,
+	HealthNoteRepository,
+	WeightRepository
+} from './care-record-repositories.js';
 import type { CareTaskRepository } from './care-task-repository.js';
 import type { Clock } from './clock.js';
 import type { CueRepository } from './cue-repository.js';
@@ -48,6 +53,14 @@ export type {
 	BehaviourEventRepository,
 	NewBehaviourEvent
 } from './behaviour-event-repository.js';
+export type {
+	ContactChanges,
+	ContactRepository,
+	DogRecordRepository,
+	HealthNoteRepository,
+	NewContact,
+	WeightRepository
+} from './care-record-repositories.js';
 export type {
 	CareTaskChanges,
 	CareTaskRepository,
@@ -180,6 +193,12 @@ export interface Ports {
 	behaviourEvents: BehaviourEventRepository;
 	/** Dog-specific care tasks: vaccinations, vet visits and the like (FR-10). */
 	careTasks: CareTaskRepository;
+	/** The household's vets and other contacts (FR-15, D51). */
+	contacts: ContactRepository;
+	/** Each dog's weight entries (FR-15). */
+	weights: WeightRepository;
+	/** Each dog's dated health notes (FR-15). */
+	healthNotes: HealthNoteRepository;
 	/** Browsers people turned reminders on in (FR-12). */
 	pushDevices: PushDeviceRepository;
 	/** What each person wants reminding of. */

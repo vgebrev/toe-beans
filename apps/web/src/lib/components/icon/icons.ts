@@ -79,7 +79,17 @@ import {
 	TextItalicIcon,
 	LeftToRightListBulletIcon,
 	LeftToRightListNumberIcon,
-	ViewIcon
+	ViewIcon,
+	BedIcon,
+	MapsLocation01Icon,
+	ScissorIcon,
+	Sun01Icon,
+	CallIcon,
+	ContactBookIcon,
+	Location01Icon,
+	Mail01Icon,
+	MedicalFileIcon,
+	WeightScaleIcon
 } from '@hugeicons/core-free-icons';
 
 /**
@@ -184,7 +194,18 @@ export const icons = {
 	'event-other': NoteIcon,
 	// The care calendar (ui.md J6): each category, the rest reusing the pets and care icons
 	'care-puppy-school': Mortarboard02Icon,
-	'care-sterilisation': Hospital01Icon
+	'care-sterilisation': Hospital01Icon,
+	// Care records and contacts (ui.md §4.5, D51)
+	contacts: ContactBookIcon,
+	grooming: ScissorIcon,
+	daycare: Sun01Icon,
+	boarding: BedIcon,
+	call: CallIcon,
+	email: Mail01Icon,
+	address: Location01Icon,
+	directions: MapsLocation01Icon,
+	weight: WeightScaleIcon,
+	'health-note': MedicalFileIcon
 } satisfies Record<string, IconSvgElement>;
 
 export type IconName = keyof typeof icons;

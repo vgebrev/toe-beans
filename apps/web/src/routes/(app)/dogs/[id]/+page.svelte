@@ -1,15 +1,18 @@
 <script lang="ts">
 	// A dog's profile (ui.md §4.5): the photo large, with Change photo, then name, age, time since
 	// adoption and notes. Edit and Archive are in the overflow sheet; archiving is confirmed there
-	// (§5.3) and can be undone. The Recent training, events and care sections arrive with S5–S10.
+	// (§5.3) and can be undone. Under the details, the dog's care records: health, weight and vet
+	// (D51).
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Dog } from '@toe-beans/contracts';
+	import DogCareRecords from '#lib/components/care/DogCareRecords.svelte';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
 	import DogPhotoSheet from '#lib/components/dogs/DogPhotoSheet.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
+	import Snackbar from '#lib/components/shell/Snackbar.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
 	import { createApiClient } from '#lib/api-client/index.js';
@@ -24,6 +27,8 @@
 
 	type Status = 'idle' | 'working' | 'failed' | 'conflict';
 	let notice = $state<string | null>(null);
+	/** What a care record's sheet saved, seen wherever the page is scrolled to. */
+	let snack = $state<string | null>(null);
 
 	let photoOpen = $state(false);
 
@@ -171,6 +176,18 @@
 			Edit details
 		</Button>
 
+		<DogCareRecords
+			{dog}
+			weights={data.weights}
+			healthNotes={data.healthNotes}
+			contacts={data.contacts}
+			{today}
+			onfinished={async (message) => {
+				snack = message;
+				await invalidateAll();
+			}}
+		/>
+
 		<DogPhotoSheet
 			bind:open={photoOpen}
 			title="Change photo"
@@ -240,3 +257,5 @@
 		</Sheet.Root>
 	{/if}
 </div>
+
+<Snackbar bind:message={snack} />

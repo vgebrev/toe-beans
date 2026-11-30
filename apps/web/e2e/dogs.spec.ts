@@ -143,9 +143,10 @@ test('a back link leads where the person came from', async ({ page, baseURL }) =
 
 	// The one dog, opened from Care's switcher, leads back to Care, not Dogs.
 	await page.goto('/care');
+	// The switcher's avatar, not the link to her health and weight under *Add care task*.
 	await page
 		.getByRole('main')
-		.getByRole('link', { name: new RegExp(rosie!.name) })
+		.getByRole('link', { name: new RegExp(`^${rosie!.name}$`) })
 		.click();
 	await expect(page).toHaveURL(new RegExp(`/dogs/${rosie!.id}$`));
 	await expect(back('Care')).toBeVisible();

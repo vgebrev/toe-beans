@@ -43,6 +43,7 @@ export interface DogInput {
 	birth?: { date: string; precision: DatePrecision } | null | undefined;
 	adoptionDate?: string | null | undefined;
 	notes?: string | null | undefined;
+	healthInfo?: string | null | undefined;
 }
 
 /** A dog's photo, found and checked, but not opened until the caller needs the bytes. */
@@ -143,13 +144,14 @@ export function createDogs(
 			input: { details: DogInput; photo: Uint8Array | null }
 		): Promise<Result<Dog, ValidationError | RateLimitedError>> {
 			const now = clock.now();
-			const { name = '', birth, adoptionDate, notes } = input.details;
+			const { name = '', birth, adoptionDate, notes, healthInfo } = input.details;
 			const details = cleanDogDetails(
 				{
 					name,
 					birth: orUndefined(birth),
 					adoptionDate: orUndefined(adoptionDate),
-					notes: orUndefined(notes)
+					notes: orUndefined(notes),
+					healthInfo: orUndefined(healthInfo)
 				},
 				now
 			);
@@ -210,14 +212,15 @@ export function createDogs(
 					name: input.details.name ?? dog.name,
 					birth: pick('birth', dog.birth),
 					adoptionDate: pick('adoptionDate', dog.adoptionDate),
-					notes: pick('notes', dog.notes)
+					notes: pick('notes', dog.notes),
+					healthInfo: pick('healthInfo', dog.healthInfo)
 				},
 				now
 			);
 			if (!details.ok) return details;
-			const { name, birth, adoptionDate, notes } = details.value;
+			const { name, birth, adoptionDate, notes, healthInfo } = details.value;
 			// Each key is set even when undefined, which is what removes a cleared field.
-			const changes: DogChanges = { name, birth, adoptionDate, notes };
+			const changes: DogChanges = { name, birth, adoptionDate, notes, healthInfo };
 			if (input.archived !== undefined) {
 				changes.archivedAt = input.archived ? (dog.archivedAt ?? now) : undefined;
 			}

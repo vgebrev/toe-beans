@@ -1,8 +1,8 @@
 # Toe Beans — Data inventory
 
-**Version:** 0.11 (draft)
-**Date:** 25 November 2026
-**Inputs:** `docs/requirements.md` v1.1, `docs/architecture.md` v1.58, `docs/runbooks/accounts.md`
+**Version:** 0.12 (draft)
+**Date:** 29 November 2026
+**Inputs:** `docs/requirements.md` v1.1, `docs/architecture.md` v1.67, `docs/runbooks/accounts.md`
 
 **Changes in 0.1:** first draft for backlog S16.1. Lists the personal data Toe Beans holds, where it is, why, and how long it's kept, worked out from the code and the accounts inventory. It's the source for the privacy policy (S16.2) and for deletion (S16.5). §6 lists the open points those slices have to settle.
 
@@ -25,6 +25,8 @@
 **Changes in 0.10:** §4, Cloudflare (backlog S19.3): its Web Analytics and Real User Measurements are off, so no beacon reports page views or timings; browsers send Cloudflare Network Error Logging reports for requests that fail, as Cloudflare asks of every site it serves. The privacy policy (0.8) says so.
 
 **Changes in 0.11:** §3 gains the household's export (backlog S19.7, architecture D46): made as it's downloaded and never kept by Toe Beans.
+
+**Changes in 0.12:** §2 gains `contacts`, `weights` and `healthNotes`, and the dog's health info (backlog P1-D, architecture D51). A contact can name someone outside the household (a vet, a sitter) with their number and email, entered by the household; the privacy policy (0.10) says so.
 
 This file is public. It describes kinds of data and where they are, never values. It isn't legal
 advice. The owner has it read with the policy before other households join (backlog S16).
@@ -49,7 +51,9 @@ that household's members can reach it (NFR-01, NFR-02).
 | `users` | Email, display name, avatar URL (from Google), the provider's subject IDs, when each was linked, and which version of the terms they accepted (confirming they're 18 or older) and when | The person. Fellow members see the name and avatar | Sign-in, linking Google and email sign-ins by verified email, showing who did what | Until the person deletes their account (D38). Leaving a household doesn't remove it |
 | `households` | Household name, time zone, members (user ID, role, joined date) | Members | Sharing dogs between caregivers; reminders in local time | While it has members. The last to leave deactivates it (D18); it's deleted with everything in it when its only member deletes it or their account, or 30 days after it was deactivated (D38) |
 | `invitations` | The invitee's email (email invitations only), who invited, expiry and use. The token is stored only as a hash | The household's members | Inviting a caregiver (FR-02) | 7 days to use, then removed 30 days after it expires (TTL) |
-| `dogs` | Name, birth date, adoption date, notes, the photo's ID | Household | The dog's profile | Until its household is deleted (D38). Archiving keeps it |
+| `dogs` | Name, birth date, adoption date, notes, health info (allergies, medication, microchip, insurance, as typed), the photo's ID | Household | The dog's profile | Until its household is deleted (D38). Archiving keeps it |
+| `weights`, `healthNotes` | A dog's weights by day, and dated health notes, with who recorded and who changed each | Household | Care records (FR-15) | Until deleted, or with the household |
+| `contacts` | Names, phone numbers, emails, addresses and notes for a household's vets and others who help, who changed each last. Can name people outside the household, given by the household | Household | Reaching the vet and others from any member's phone (FR-15) | Until deleted, or with the household |
 | `sessionLogs`, `behaviourEvents` | What was practised or happened, when, notes, emotional state, environment, who recorded it and who changed it last | Household | Training history and reports (FR-05–FR-09) | Until deleted. A deleted entry is purged 30 days later (TTL) |
 | `plannedSessions`, `trainingPlans` | Planned times, who planned them | Household | Planning and reminders (FR-04, FR-12) | Until deleted |
 | `careTasks` | Care titles, dates, notes, history of changes and who made them | Household | Care tracking and reminders (FR-10, FR-11) | Until deleted. History is capped per task |

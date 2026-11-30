@@ -7,7 +7,9 @@
 // fields that only drive the app (versions, the planner's horizon, a dog's accent colour).
 import type { BehaviourEvent } from '../../domain/behaviour-event.js';
 import { todayIn } from '../../domain/calendar.js';
+import type { HealthNote, WeightEntry } from '../../domain/care-record.js';
 import type { CareTask } from '../../domain/care-task.js';
+import type { Contact } from '../../domain/contact.js';
 import type { Cue } from '../../domain/cue.js';
 import { photoKey, type Dog } from '../../domain/dog.js';
 import type { HouseholdExercise } from '../../domain/household-exercise.js';
@@ -52,6 +54,7 @@ const dogOf = (dog: Dog) => ({
 	birth: dog.birth ?? null,
 	adoptionDate: dog.adoptionDate ?? null,
 	notes: dog.notes ?? null,
+	healthInfo: dog.healthInfo ?? null,
 	photo: photoPath(dog),
 	archivedAt: dog.archivedAt ?? null,
 	createdAt: dog.createdAt,
@@ -161,6 +164,42 @@ const careTaskOf = (task: CareTask) => ({
 	updatedAt: task.updatedAt
 });
 
+const contactOf = (contact: Contact) => ({
+	id: contact.id,
+	kind: contact.kind,
+	name: contact.name,
+	phone: contact.phone ?? null,
+	email: contact.email ?? null,
+	address: contact.address ?? null,
+	notes: contact.notes ?? null,
+	updatedBy: contact.updatedBy,
+	createdAt: contact.createdAt,
+	updatedAt: contact.updatedAt
+});
+
+const weightOf = (weight: WeightEntry) => ({
+	id: weight.id,
+	dogId: weight.dogId,
+	date: weight.date,
+	kg: weight.grams / 1000,
+	note: weight.note ?? null,
+	recordedBy: weight.recordedBy,
+	updatedBy: weight.updatedBy,
+	createdAt: weight.createdAt,
+	updatedAt: weight.updatedAt
+});
+
+const healthNoteOf = (note: HealthNote) => ({
+	id: note.id,
+	dogId: note.dogId,
+	date: note.date,
+	text: note.text,
+	recordedBy: note.recordedBy,
+	updatedBy: note.updatedBy,
+	createdAt: note.createdAt,
+	updatedAt: note.updatedAt
+});
+
 const reminderSettingsOf = (pref: ReminderPreference) => ({
 	memberId: pref.userId,
 	training: pref.training,
@@ -176,13 +215,15 @@ const readme = (householdName: string, exportedOn: string) =>
 
 household.json holds every record of the household, in JSON:
 - household: its name, time zone and members, with their names, emails and roles
-- dogs, with each one's photo in the photos folder
+- dogs, with each one's photo in the photos folder and its health info
 - cues: the cue dictionary
 - householdExercises: the exercises your household added itself
 - trainingPlans (repeating plans) and plannedSessions
 - sessionLogs: training sessions as they were logged
 - behaviourEvents: the journal
 - careTasks, each with its history of changes
+- contacts: your vets and anyone else you saved
+- weights and healthNotes: each dog's weigh-ins (in kg) and dated health notes
 - reminderSettings: what each member chose to be reminded of
 - exercises: the title of each exercise the records name, from the library or
   your household's own
@@ -278,6 +319,9 @@ export function createHouseholdExport({
 				sessionLogs: new LazyList(records.sessionLogs, sessionLogOf),
 				behaviourEvents: new LazyList(records.behaviourEvents, behaviourEventOf),
 				careTasks: new LazyList(records.careTasks, careTaskOf),
+				contacts: records.contacts.map(contactOf),
+				weights: new LazyList(records.weights, weightOf),
+				healthNotes: new LazyList(records.healthNotes, healthNoteOf),
 				reminderSettings: prefs.map(reminderSettingsOf),
 				exercises: exerciseIds.map((id) => ({
 					id,

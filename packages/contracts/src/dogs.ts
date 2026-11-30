@@ -14,6 +14,8 @@ export const Dog = z.object({
 	birth: BirthDate.optional(),
 	adoptionDate: z.iso.date().optional(),
 	notes: z.string().optional(),
+	/** What stays true about its health: allergies, medication, microchip (D51). */
+	healthInfo: z.string().optional(),
 	/** An index into the accent palette (ui.md §5.5). */
 	accent: z.number().int().min(0),
 	archived: z.boolean(),
@@ -36,7 +38,8 @@ export const CreateDog = z.strictObject({
 	name: z.string().max(500),
 	birth: z.strictObject({ date: z.string().max(20), precision: DatePrecision }).nullish(),
 	adoptionDate: z.string().max(20).nullish(),
-	notes: z.string().max(10_000).nullish()
+	notes: z.string().max(10_000).nullish(),
+	healthInfo: z.string().max(10_000).nullish()
 });
 export type CreateDog = z.infer<typeof CreateDog>;
 
