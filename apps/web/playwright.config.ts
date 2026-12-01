@@ -118,7 +118,11 @@ export default defineConfig({
 			BODY_SIZE_LIMIT: '11M',
 			// Reminders go to the stand-in push service, and only when a test runs the tick.
 			VAPID_PUBLIC_KEY: vapid.getPublicKey().toString('base64url'),
-			VAPID_PRIVATE_KEY: vapid.getPrivateKey().toString('base64url'),
+			// Padded to 32 bytes: Node drops the private key's leading zero bytes, so about one run
+			// in 256 got a 42-character key the config refuses (web-push issue #295).
+			VAPID_PRIVATE_KEY: Buffer.from(vapid.getPrivateKey('hex').padStart(64, '0'), 'hex').toString(
+				'base64url'
+			),
 			PUSH_SERVICE_ORIGINS: PUSH_SERVICE_ORIGIN,
 			WORKER_MODE: 'http',
 			TICK_SECRET,
