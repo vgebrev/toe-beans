@@ -39,7 +39,14 @@ export const Goal = z.object({
 	),
 	/** The dog's latest logs of the exercise, newest first: a guide, never a score (FR-14). */
 	recent: z.array(
-		z.object({ id: z.string(), practisedAt: z.iso.datetime(), outcome: Outcome, by: z.string() })
+		z.object({
+			id: z.string(),
+			practisedAt: z.iso.datetime(),
+			outcome: Outcome,
+			by: z.string(),
+			/** The log's note, FR-14's recent progress notes beside the skill (D53). */
+			notes: z.string().optional()
+		})
 	),
 	updatedAt: z.iso.datetime(),
 	etag: z.string()

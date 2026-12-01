@@ -9,9 +9,11 @@
 		outcome: Outcome;
 		/** The short label, for cards. */
 		short?: boolean;
+		/** How many logs had it, for a dog's last 7 days (D53): "3 successful", short as shown. */
+		count?: number;
 	}
 
-	let { outcome, short = false }: Props = $props();
+	let { outcome, short = false, count }: Props = $props();
 	const label = $derived(outcomeLabels[outcome]);
 	const tones: Record<Outcome, string> = {
 		successful: 'bg-success text-success-foreground',
@@ -28,7 +30,13 @@
 	]}
 >
 	<Icon name={label.icon} size={16} />
-	{#if short && label.short !== label.full}
+	{#if count !== undefined && label.short !== label.full}
+		<span aria-hidden="true">{count} {label.short.toLowerCase()}</span><span class="sr-only"
+			>{count} {label.full.toLowerCase()}</span
+		>
+	{:else if count !== undefined}
+		{count} {label.full.toLowerCase()}
+	{:else if short && label.short !== label.full}
 		<span aria-hidden="true">{label.short}</span><span class="sr-only">{label.full}</span>
 	{:else}
 		{label.full}

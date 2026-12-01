@@ -1,8 +1,8 @@
 <script lang="ts">
 	// A dog's profile (ui.md §4.5): the photo large, with Change photo, then name, age, time since
 	// adoption and notes. Edit and Archive are in the overflow sheet; archiving is confirmed there
-	// (§5.3) and can be undone. Under the details, the dog's training goals (D52), then its care
-	// records: health, weight and vet (D51).
+	// (§5.3) and can be undone. Under the details, the dog's last 7 days (D53), its training goals
+	// (D52), then its care records: health, weight and vet (D51).
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Dog } from '@toe-beans/contracts';
@@ -10,6 +10,7 @@
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
 	import DogPhotoSheet from '#lib/components/dogs/DogPhotoSheet.svelte';
 	import DogGoals from '#lib/components/goals/DogGoals.svelte';
+	import DogLastSevenDays from '#lib/components/progress/DogLastSevenDays.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
@@ -177,6 +178,7 @@
 			Edit details
 		</Button>
 
+		<DogLastSevenDays {dog} summary={data.lastSevenDays} />
 		<DogGoals
 			{dog}
 			goals={data.goals}

@@ -15,6 +15,7 @@ import { createHouseholdExport } from '../application/household/export.js';
 import { createHouseholds } from '../application/household/household.js';
 import { createInvitations } from '../application/household/invitations.js';
 import { createPlanner } from '../application/planner/planner.js';
+import { createProgress } from '../application/progress/progress.js';
 import type { Ports } from '../application/ports/index.js';
 import type { ReminderTick, TickAuthenticator } from '../application/ports/tick.js';
 import { createReminderSettings } from '../application/reminders/reminders.js';
@@ -42,6 +43,7 @@ import { createHistoryHttp, type HistoryHttp } from './history.js';
 import { createHouseholdHttp, type HouseholdHttp } from './household.js';
 import { createHouseholdExportHttp, type HouseholdExportHttp } from './household-export.js';
 import { createPlannerHttp, type PlannerHttp } from './planner.js';
+import { createProgressHttp, type ProgressHttp } from './progress.js';
 import { createRemindersHttp, type RemindersHttp } from './reminders.js';
 import { createSessionLogsHttp, type SessionLogsHttp } from './session-logs.js';
 import { createTodayHttp, type TodayHttp } from './today.js';
@@ -71,6 +73,8 @@ export interface Http {
 	healthNotes: DogRecordsHttp;
 	/** Each dog's training goals (D52). */
 	goals: GoalsHttp;
+	/** Each dog's last 7 days (D53). */
+	progress: ProgressHttp;
 	today: TodayHttp;
 	history: HistoryHttp;
 	reminders: RemindersHttp;
@@ -140,6 +144,7 @@ export function createHttp(
 		weights: createWeightsHttp(createWeights(ports)),
 		healthNotes: createHealthNotesHttp(createHealthNotes(ports)),
 		goals: createGoalsHttp(createGoals(ports)),
+		progress: createProgressHttp(createProgress(ports)),
 		today: createTodayHttp(createToday(ports, { planner, sessionLogs, careTasks })),
 		history: createHistoryHttp(
 			createHistory(ports, { sessionLogs, behaviourEvents, careTasks }),

@@ -1,9 +1,9 @@
 <script lang="ts">
 	// A training goal's page (ui.md §4.5, D52, FR-11): the stage as three steps, where, and
-	// *Update*; then the dog's latest practice of the exercise as rows, a guide and never a score
-	// (FR-14), and the goal's history, newest first. The overflow ends it (*Achieved* once
-	// reliable, *Set aside*) or deletes it, confirmed; an ended goal has *Work on it again*. An
-	// archived dog's or exercise's goal says so and has no actions.
+	// *Update*; then the dog's latest practice of the exercise as rows with their notes (D53), a
+	// guide and never a score (FR-14), and the goal's history, newest first. The overflow ends it
+	// (*Achieved* once reliable, *Set aside*) or deletes it, confirmed; an ended goal has *Work on it
+	// again*. An archived dog's or exercise's goal says so and has no actions.
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Goal } from '@toe-beans/contracts';
@@ -212,9 +212,12 @@
 								href={resolve('/(app)/logs/[id]', { id: log.id })}
 								class="flex min-h-12 items-center justify-between gap-3 rounded-2xl border border-border px-4 py-2"
 							>
-								<span class="flex flex-col">
+								<span class="flex min-w-0 flex-col">
 									<span class="font-bold">{dayName(dayOf(log.practisedAt, timeZone), today)}</span>
 									<span class="text-sm text-muted-foreground">by {log.by}</span>
+									{#if log.notes}
+										<span class="line-clamp-2 break-words whitespace-pre-line">{log.notes}</span>
+									{/if}
 								</span>
 								<OutcomeBadge outcome={log.outcome} short />
 							</a>

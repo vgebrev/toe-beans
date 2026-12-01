@@ -62,7 +62,8 @@ export const goalDto = ({
 		id: l.id,
 		practisedAt: l.practisedAt.toISOString(),
 		outcome: l.outcome,
-		by: name(l.caregiverId)
+		by: name(l.caregiverId),
+		...(l.notes && { notes: l.notes })
 	})),
 	updatedAt: goal.updatedAt.toISOString(),
 	etag: etag(goal.version)

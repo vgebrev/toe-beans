@@ -55,7 +55,8 @@ async function setup() {
 		caregiverId: 'u' as Id,
 		updatedBy: 'u' as Id,
 		practisedAt: at,
-		outcome: 'not_assessed'
+		outcome: 'not_assessed',
+		notes: 'Came from the gate'
 	});
 	const http = createGoalsHttp(
 		createGoals({
@@ -95,7 +96,14 @@ describe('goals http', () => {
 				stage: 'introduced',
 				context: 'in the kitchen',
 				history: [{ event: 'started', by: 'Sam', stage: 'introduced', context: 'in the kitchen' }],
-				recent: [{ outcome: 'not_assessed', by: 'Sam', practisedAt: at.toISOString() }],
+				recent: [
+					{
+						outcome: 'not_assessed',
+						by: 'Sam',
+						practisedAt: at.toISOString(),
+						notes: 'Came from the gate'
+					}
+				],
 				etag: '"1"'
 			}
 		});

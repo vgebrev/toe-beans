@@ -12,6 +12,14 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- *Last 7 days* on each dog's profile: how many days you practised and how many sessions, how the
+  plan went (done, skipped, missed), how each practice went, and any events like accidents or
+  barking. How often you practised and how it went are kept apart, and *Not assessed* is counted
+  as itself, never as a success. *See these days in History* shows the entries behind it.
+
+- A goal's *Recent practice* now shows each practice's note, so what you or another caregiver
+  wrote about it sits beside the skill.
+
 - Training goals. On a dog's profile, *Set a goal* for any exercise, the library's or your own, and
   note how far along it is (*Introduced*, *Developing* or *Reliable*) and where, like "in the
   kitchen, no distractions". You decide the stage: the goal shows the last few practices to help,
