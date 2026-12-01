@@ -10,6 +10,10 @@ export type IconSvgElement = readonly (readonly [
 
 import {
 	Add01Icon,
+	ArrowUpRight01Icon,
+	Award01Icon,
+	Flag02Icon,
+	PauseCircleIcon,
 	Hospital01Icon,
 	Mortarboard02Icon,
 	CheckmarkCircle02Icon,
@@ -205,7 +209,12 @@ export const icons = {
 	address: Location01Icon,
 	directions: MapsLocation01Icon,
 	weight: WeightScaleIcon,
-	'health-note': MedicalFileIcon
+	'health-note': MedicalFileIcon,
+	// Training goals (ui.md §4.5, D52)
+	goal: Flag02Icon,
+	'goal-achieved': Award01Icon,
+	'goal-set-aside': PauseCircleIcon,
+	'move-on': ArrowUpRight01Icon
 } satisfies Record<string, IconSvgElement>;
 
 export type IconName = keyof typeof icons;

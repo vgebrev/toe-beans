@@ -10,6 +10,7 @@ import type { HouseholdExercise } from '../../domain/household-exercise.js';
 import type { Id } from '../../domain/id.js';
 import type { PlannedSession, TrainingPlan } from '../../domain/planner.js';
 import type { SessionLog } from '../../domain/session-log.js';
+import type { TrainingGoal } from '../../domain/training-goal.js';
 
 /** Every record of these kinds the household holds, deleted ones still kept included. */
 export interface HouseholdRecordSet {
@@ -24,6 +25,7 @@ export interface HouseholdRecordSet {
 	contacts: Contact[];
 	weights: WeightEntry[];
 	healthNotes: HealthNote[];
+	goals: TrainingGoal[];
 }
 
 /**

@@ -1,19 +1,24 @@
-// One dog's profile (ui.md §4.5), with its care records and the household's contacts (D51).
+// One dog's profile (ui.md §4.5), with its training goals and the exercises to set one for (D52),
+// its care records and the household's contacts (D51).
 // Another household's dog is the same 404 as a missing one (§4.4).
-import { Contacts, Dog, HealthNotes, Weights } from '@toe-beans/contracts';
+import { Contacts, Dog, Exercises, Goals, HealthNotes, Weights } from '@toe-beans/contracts';
 import { found } from '#lib/api-client/found.js';
 import { createApiClient } from '#lib/api-client/index.js';
 
 export async function load({ fetch, params }) {
 	const api = createApiClient(fetch);
-	const [dog, weights, notes, contacts] = await Promise.all([
+	const [dog, goals, exercises, weights, notes, contacts] = await Promise.all([
 		api.get(`/dogs/${params.id}`, Dog),
+		api.get(`/dogs/${params.id}/goals`, Goals),
+		api.get('/exercises', Exercises),
 		api.get(`/dogs/${params.id}/weights`, Weights),
 		api.get(`/dogs/${params.id}/health-notes`, HealthNotes),
 		api.get('/contacts', Contacts)
 	]);
 	return {
 		dog: found(dog),
+		goals: goals.ok ? goals.data.goals : null,
+		exercises: exercises.ok ? exercises.data : null,
 		weights: weights.ok ? weights.data.weights : null,
 		healthNotes: notes.ok ? notes.data.healthNotes : null,
 		contacts: contacts.ok ? contacts.data.contacts : null

@@ -18,6 +18,7 @@ import type { PlannedSession, TrainingPlan } from '../../domain/planner.js';
 import type { ReminderPreference } from '../../domain/reminders.js';
 import { err, ok, type Result } from '../../domain/result.js';
 import type { SessionLog } from '../../domain/session-log.js';
+import type { TrainingGoal } from '../../domain/training-goal.js';
 import type { User } from '../../domain/user.js';
 import type { MemberContext } from '../auth/auth.js';
 import { forbidden, notFound, type ForbiddenError, type NotFoundError } from '../errors.js';
@@ -200,6 +201,26 @@ const healthNoteOf = (note: HealthNote) => ({
 	updatedAt: note.updatedAt
 });
 
+const goalOf = (goal: TrainingGoal) => ({
+	id: goal.id,
+	dogId: goal.dogId,
+	exerciseId: goal.exerciseId,
+	stage: goal.stage,
+	context: goal.context ?? null,
+	ended: goal.ended ?? null,
+	history: goal.history.map((h) => ({
+		at: h.at,
+		by: h.by,
+		event: h.event,
+		stage: h.stage,
+		context: h.context ?? null
+	})),
+	createdBy: goal.createdBy,
+	updatedBy: goal.updatedBy,
+	createdAt: goal.createdAt,
+	updatedAt: goal.updatedAt
+});
+
 const reminderSettingsOf = (pref: ReminderPreference) => ({
 	memberId: pref.userId,
 	training: pref.training,
@@ -224,6 +245,8 @@ household.json holds every record of the household, in JSON:
 - careTasks, each with its history of changes
 - contacts: your vets and anyone else you saved
 - weights and healthNotes: each dog's weigh-ins (in kg) and dated health notes
+- goals: each dog's training goals, with their stage, where they're worked on
+  and every change to them
 - reminderSettings: what each member chose to be reminded of
 - exercises: the title of each exercise the records name, from the library or
   your household's own
@@ -290,9 +313,12 @@ export function createHouseholdExport({
 			const exportedOn = todayIn(now, household.timeZone);
 			const exerciseIds = [
 				...new Set(
-					[...records.trainingPlans, ...records.plannedSessions, ...records.sessionLogs].map(
-						(r) => r.exerciseId
-					)
+					[
+						...records.trainingPlans,
+						...records.plannedSessions,
+						...records.sessionLogs,
+						...records.goals
+					].map((r) => r.exerciseId)
 				)
 			].sort();
 			const ownTitles = new Map<string, string>(
@@ -322,6 +348,7 @@ export function createHouseholdExport({
 				contacts: records.contacts.map(contactOf),
 				weights: new LazyList(records.weights, weightOf),
 				healthNotes: new LazyList(records.healthNotes, healthNoteOf),
+				goals: records.goals.map(goalOf),
 				reminderSettings: prefs.map(reminderSettingsOf),
 				exercises: exerciseIds.map((id) => ({
 					id,

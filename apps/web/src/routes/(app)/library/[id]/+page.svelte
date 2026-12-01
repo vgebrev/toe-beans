@@ -3,14 +3,16 @@
 	// puppy struggles* (anchored, so the Quick log's stressed tip can link to it, §4.3), safety
 	// notes and further reading. One of the household's own (architecture D49) shows what the
 	// household wrote, marked as theirs rather than reviewed content (NFR-14), with who added and
-	// last changed it, *Edit*, and *Delete* or, once used, *Archive*. Schedule and Log practice
-	// (the quick log, ad hoc, §4.2) sit at the bottom, unless it's archived.
+	// last changed it, *Edit*, and *Delete* or, once used, *Archive*. *Progress* shows each current
+	// dog's goal for it (D52). Schedule and Log practice (the quick log, ad hoc, §4.2) sit at the
+	// bottom, unless it's archived.
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { OwnExercise, type SessionLog } from '@toe-beans/contracts';
 	import OwnExerciseRemoveSheet from '#lib/components/exercises/OwnExerciseRemoveSheet.svelte';
 	import OwnExerciseSheet from '#lib/components/exercises/OwnExerciseSheet.svelte';
+	import ExerciseProgress from '#lib/components/goals/ExerciseProgress.svelte';
 	import { createApiClient, problemStatus } from '#lib/api-client/index.js';
 	import { editedWhen } from '#lib/cues/edited.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
@@ -96,19 +98,24 @@
 	>
 		<!-- The query names the exercise; the route is resolved. -->
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
+		<!-- At large text the labels wrap rather than push the page wide (ui.md §7). -->
 		<div class={['grid gap-3', currentDogs.length > 0 && 'grid-cols-2']}>
 			<a
 				href={`${resolve('/(app)/plan/new')}?exercise=${encodeURIComponent(id)}`}
 				class={buttonVariants({
 					variant: currentDogs.length > 0 ? 'outline' : 'default',
-					class: 'w-full'
+					class: 'h-auto min-h-12 w-full min-w-0 py-2 whitespace-normal'
 				})}
 			>
 				<Icon name="schedule" />
 				Schedule
 			</a>
 			{#if currentDogs.length > 0}
-				<Button class="w-full" aria-haspopup="dialog" onclick={openLog}>
+				<Button
+					class="h-auto min-h-12 w-full min-w-0 py-2 whitespace-normal"
+					aria-haspopup="dialog"
+					onclick={openLog}
+				>
 					<Icon name="log" />
 					Log practice
 				</Button>
@@ -184,6 +191,8 @@
 		</ul>
 		<p class="text-muted-foreground">Added by your household, not from the reviewed library.</p>
 
+		<ExerciseProgress exercise={own} dogs={currentDogs} goals={data.goals} onfinished={changed} />
+
 		{#if own.notes}
 			<section aria-labelledby="how" class="flex flex-col gap-1">
 				<h2 id="how" class="text-lg font-extrabold">How you do it</h2>
@@ -221,6 +230,9 @@
 	{:else if library}
 		{@const exercise = library}
 		<div aria-live="polite" class="empty:hidden">
+			{#if notice}
+				<p class="rounded-2xl bg-soft px-4 py-3">{notice}</p>
+			{/if}
 			{#if logged}
 				<p class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-soft px-4 py-3">
 					<span>
@@ -249,6 +261,8 @@
 				</li>
 			{/if}
 		</ul>
+
+		<ExerciseProgress {exercise} dogs={currentDogs} goals={data.goals} onfinished={changed} />
 
 		<section aria-labelledby="goal" class="flex flex-col gap-1">
 			<h2 id="goal" class="text-lg font-extrabold">Goal</h2>

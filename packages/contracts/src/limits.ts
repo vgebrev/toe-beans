@@ -21,6 +21,8 @@ export const limits = {
 	/** A household's own exercise (D49). */
 	exerciseTitle: 80,
 	exerciseNotes: 2000,
+	/** Where a training goal is worked on (D52). */
+	goalContext: 120,
 	careTitle: 80,
 	careNotes: 2000,
 	eventTrigger: 200,

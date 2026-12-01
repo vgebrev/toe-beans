@@ -147,6 +147,25 @@ const records: HouseholdRecordSet = {
 			createdAt: at,
 			updatedAt: at
 		}
+	],
+	goals: [
+		{
+			id: 'g1' as Id,
+			householdId,
+			dogId: dog.id,
+			exerciseId: 'name-game',
+			stage: 'developing',
+			context: 'in the garden',
+			history: [
+				{ at, by: sam.id, event: 'started', stage: 'reliable', context: 'in the kitchen' },
+				{ at, by: alex.id, event: 'changed', stage: 'developing', context: 'in the garden' }
+			],
+			createdBy: sam.id,
+			updatedBy: alex.id,
+			version: 2,
+			createdAt: at,
+			updatedAt: at
+		}
 	]
 };
 
@@ -295,8 +314,23 @@ describe('the household export (D46)', () => {
 					updatedBy: alex.id
 				}
 			],
+			goals: [
+				{
+					id: 'g1',
+					dogId: dog.id,
+					exerciseId: 'name-game',
+					stage: 'developing',
+					context: 'in the garden',
+					ended: null,
+					history: [
+						{ by: sam.id, event: 'started', stage: 'reliable', context: 'in the kitchen' },
+						{ by: alex.id, event: 'changed', stage: 'developing', context: 'in the garden' }
+					]
+				}
+			],
 			exercises: [
 				{ id: ownExercise.id, title: 'Stop at the kerb' },
+				{ id: 'name-game', title: null },
 				{ id: 'recall-basics', title: 'Recall basics' }
 			]
 		});

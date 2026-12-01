@@ -18,6 +18,7 @@ import { pushDeviceExpiry } from './0016-push-device-expiry.js';
 import { listOrderIndexes } from './0017-list-order.js';
 import { householdExerciseIndexes } from './0018-household-exercises.js';
 import { careRecordIndexes } from './0019-care-records.js';
+import { goalIndexes } from './0020-goals.js';
 import type { Migration } from './runner.js';
 
 export const migrations: readonly Migration[] = [
@@ -39,7 +40,8 @@ export const migrations: readonly Migration[] = [
 	pushDeviceExpiry,
 	listOrderIndexes,
 	householdExerciseIndexes,
-	careRecordIndexes
+	careRecordIndexes,
+	goalIndexes
 ];
 
 export { migrate, type Migration } from './runner.js';

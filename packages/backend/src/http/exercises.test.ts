@@ -10,6 +10,7 @@ import { memoryDogs } from '../testing/dogs.js';
 import { memoryHouseholdExercises } from '../testing/household-exercises.js';
 import { silentLogger } from '../testing/logger.js';
 import { memoryPlannedSessions, memoryTrainingPlans } from '../testing/planner.js';
+import { memoryGoals } from '../testing/goals.js';
 import { memorySessionLogs } from '../testing/session-logs.js';
 import { directUnitOfWork, memoryUsers } from '../testing/auth.js';
 import { memberViewer, noHousehold } from '../testing/viewers.js';
@@ -80,6 +81,7 @@ async function setup() {
 		plans: memoryTrainingPlans(now),
 		plannedSessions: memoryPlannedSessions(now),
 		sessionLogs: memorySessionLogs(now),
+		goals: memoryGoals(now),
 		dogs,
 		users,
 		uow: directUnitOfWork,
@@ -247,6 +249,27 @@ describe('exercises http', () => {
 			status: 204
 		});
 		expect((await http.get(viewer, { id: own.id })).status).toBe(404);
+	});
+
+	it('archives rather than deletes one a goal names (D52)', async () => {
+		const { http, ports, dog, add } = await setup();
+		const own = await add();
+		await ports.goals.insert({
+			id: 'g1' as Id,
+			householdId: 'h1' as Id,
+			dogId: dog.id,
+			exerciseId: own.id,
+			stage: 'introduced',
+			history: [],
+			createdBy: 'u' as Id,
+			updatedBy: 'u' as Id
+		});
+		expect((await http.get(viewer, { id: own.id })).body).toMatchObject({
+			usage: { logs: 0, planned: 0, used: true }
+		});
+		expect(await http.remove(viewer, { id: own.id, ifMatch: own.etag })).toMatchObject({
+			status: 409
+		});
 	});
 
 	it('archives one that’s been planned instead, cancelling its sessions, and brings it back', async () => {

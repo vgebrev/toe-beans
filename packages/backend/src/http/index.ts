@@ -9,6 +9,7 @@ import { createBehaviourEvents } from '../application/journal/behaviour-events.j
 import { createCareTasks } from '../application/care/care-tasks.js';
 import { createContacts } from '../application/care/contacts.js';
 import { createHealthNotes, createWeights } from '../application/care/dog-records.js';
+import { createGoals } from '../application/goals/goals.js';
 import { createHistory } from '../application/history/history.js';
 import { createHouseholdExport } from '../application/household/export.js';
 import { createHouseholds } from '../application/household/household.js';
@@ -35,6 +36,7 @@ import { createDogsHttp, type DogsHttp } from './dogs.js';
 import { createEdgeHttp, type EdgeHttp } from './edge.js';
 import { createErrorRelayHttp, type ErrorRelayHttp } from './error-relay.js';
 import { createExercisesHttp, type ExercisesHttp } from './exercises.js';
+import { createGoalsHttp, type GoalsHttp } from './goals.js';
 import { createHealthHttp, type HealthHttp } from './health.js';
 import { createHistoryHttp, type HistoryHttp } from './history.js';
 import { createHouseholdHttp, type HouseholdHttp } from './household.js';
@@ -67,6 +69,8 @@ export interface Http {
 	contacts: ContactsHttp;
 	weights: DogRecordsHttp;
 	healthNotes: DogRecordsHttp;
+	/** Each dog's training goals (D52). */
+	goals: GoalsHttp;
 	today: TodayHttp;
 	history: HistoryHttp;
 	reminders: RemindersHttp;
@@ -135,6 +139,7 @@ export function createHttp(
 		contacts: createContactsHttp(createContacts(ports)),
 		weights: createWeightsHttp(createWeights(ports)),
 		healthNotes: createHealthNotesHttp(createHealthNotes(ports)),
+		goals: createGoalsHttp(createGoals(ports)),
 		today: createTodayHttp(createToday(ports, { planner, sessionLogs, careTasks })),
 		history: createHistoryHttp(
 			createHistory(ports, { sessionLogs, behaviourEvents, careTasks }),

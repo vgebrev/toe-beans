@@ -1,14 +1,15 @@
 <script lang="ts">
 	// A dog's profile (ui.md §4.5): the photo large, with Change photo, then name, age, time since
 	// adoption and notes. Edit and Archive are in the overflow sheet; archiving is confirmed there
-	// (§5.3) and can be undone. Under the details, the dog's care records: health, weight and vet
-	// (D51).
+	// (§5.3) and can be undone. Under the details, the dog's training goals (D52), then its care
+	// records: health, weight and vet (D51).
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { Dog } from '@toe-beans/contracts';
 	import DogCareRecords from '#lib/components/care/DogCareRecords.svelte';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
 	import DogPhotoSheet from '#lib/components/dogs/DogPhotoSheet.svelte';
+	import DogGoals from '#lib/components/goals/DogGoals.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
@@ -175,6 +176,17 @@
 			<Icon name="edit" />
 			Edit details
 		</Button>
+
+		<DogGoals
+			{dog}
+			goals={data.goals}
+			exercises={data.exercises}
+			timeZone={data.household.timeZone}
+			onfinished={async (message) => {
+				snack = message;
+				await invalidateAll();
+			}}
+		/>
 
 		<DogCareRecords
 			{dog}

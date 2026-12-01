@@ -12,6 +12,14 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- Training goals. On a dog's profile, *Set a goal* for any exercise, the library's or your own, and
+  note how far along it is (*Introduced*, *Developing* or *Reliable*) and where, like "in the
+  kitchen, no distractions". You decide the stage: the goal shows the last few practices to help,
+  but never moves it for you. Once it's reliable, *Move on to somewhere new* starts the next place,
+  and the goal's history keeps where it was reliable before. Mark a goal achieved or set it aside,
+  and pick it up again any time. Each exercise's page shows every dog's progress on it. Goals are
+  in your household's download.
+
 - Each dog's profile now keeps its care records. *Health* holds what a vet or a sitter should
   know (allergies, medication, the microchip number) and dated notes on what happened when.
   *Weight* tracks weigh-ins in kg and shows how the latest compares with the one before. *Vet*
@@ -39,6 +47,11 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 - The page about Toe Beans now says it works in any modern browser, and best in Chrome on
   Android, rather than that it's made for Chrome on Android.
+
+### Fixed
+
+- With large text, an exercise's page no longer scrolls sideways: *Schedule* and *Log practice*
+  wrap onto two lines instead.
 
 ## 1.4.2 - 2026-11-26
 

@@ -46,6 +46,7 @@ import {
 import { mongoSessionLogs } from './infrastructure/persistence/session-log-collection.js';
 import { mongoBehaviourEvents } from './infrastructure/persistence/behaviour-event-collection.js';
 import { mongoCareTasks } from './infrastructure/persistence/care-task-collection.js';
+import { mongoGoals } from './infrastructure/persistence/goal-collection.js';
 import {
 	mongoPushDevices,
 	mongoReminderPreferences,
@@ -182,6 +183,7 @@ export async function createBackend(
 		contacts: overrides.contacts ?? mongoContacts(mongo.db, clock),
 		weights: overrides.weights ?? mongoWeights(mongo.db, clock),
 		healthNotes: overrides.healthNotes ?? mongoHealthNotes(mongo.db, clock),
+		goals: overrides.goals ?? mongoGoals(mongo.db, clock),
 		pushDevices: overrides.pushDevices ?? mongoPushDevices(mongo.db, clock),
 		reminderPreferences: overrides.reminderPreferences ?? mongoReminderPreferences(mongo.db),
 		reminders: overrides.reminders ?? mongoReminders(mongo.db, clock),

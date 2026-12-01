@@ -21,6 +21,7 @@ import {
 import { CARE_TASKS, toTask, type CareDoc } from './care-task-collection.js';
 import { CUES, toCue, type CueDoc } from './cue-collection.js';
 import { DOGS, toDog, type DogDoc } from './dog-collection.js';
+import { GOALS, toGoal, type GoalDoc } from './goal-collection.js';
 import { HOUSEHOLDS, INVITATIONS } from './household-collections.js';
 import {
 	HOUSEHOLD_EXERCISES,
@@ -56,7 +57,8 @@ export const EXPORTED_COLLECTIONS = [
 	CARE_TASKS,
 	CONTACTS,
 	WEIGHTS,
-	HEALTH_NOTES
+	HEALTH_NOTES,
+	GOALS
 ] as const;
 
 /**
@@ -96,7 +98,8 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 				tasks,
 				contacts,
 				weights,
-				healthNotes
+				healthNotes,
+				goals
 			] = await Promise.all([
 				all<DogDoc>(DOGS, householdId),
 				all<CueDoc>(CUES, householdId),
@@ -108,7 +111,8 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 				all<CareDoc>(CARE_TASKS, householdId),
 				all<ContactDoc>(CONTACTS, householdId),
 				all<WeightDoc>(WEIGHTS, householdId),
-				all<HealthNoteDoc>(HEALTH_NOTES, householdId)
+				all<HealthNoteDoc>(HEALTH_NOTES, householdId),
+				all<GoalDoc>(GOALS, householdId)
 			]);
 			return {
 				dogs: dogs.map(toDog),
@@ -121,7 +125,8 @@ export function mongoHouseholdRecords(db: Db): HouseholdRecords {
 				careTasks: tasks.map(toTask),
 				contacts: contacts.map(toContact),
 				weights: weights.map(toWeight),
-				healthNotes: healthNotes.map(toHealthNote)
+				healthNotes: healthNotes.map(toHealthNote),
+				goals: goals.map(toGoal)
 			};
 		}
 	};

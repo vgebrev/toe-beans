@@ -38,7 +38,10 @@ export interface ExerciseUsage {
 	logs: number;
 	/** Sessions still planned, which archiving cancels. */
 	planned: number;
-	/** Anything at all names it: a series, a session, or a log, deleted ones not yet purged too. */
+	/**
+	 * Anything at all names it: a series, a session, a goal (D52), or a log, deleted ones not yet
+	 * purged too.
+	 */
 	used: boolean;
 }
 
@@ -70,6 +73,7 @@ export function createExercises(
 		plans,
 		plannedSessions,
 		sessionLogs,
+		goals,
 		users,
 		uow,
 		clock,
@@ -82,6 +86,7 @@ export function createExercises(
 		| 'plans'
 		| 'plannedSessions'
 		| 'sessionLogs'
+		| 'goals'
 		| 'users'
 		| 'uow'
 		| 'clock'
@@ -118,10 +123,11 @@ export function createExercises(
 		const series = await plans.countForExercise(ctx.householdId, id);
 		const sessions = await plannedSessions.countForExercise(ctx.householdId, id);
 		const logs = await sessionLogs.countForExercise(ctx.householdId, id);
+		const goalCount = await goals.countForExercise(ctx.householdId, id);
 		return {
 			logs: logs.live,
 			planned: sessions.planned,
-			used: series + sessions.total + logs.live + logs.deleted > 0
+			used: series + sessions.total + logs.live + logs.deleted + goalCount > 0
 		};
 	}
 
@@ -247,7 +253,9 @@ export function createExercises(
 			const removed = await uow.run<void, ConflictError | WriteFailure>(async () => {
 				if ((await usage(ctx, id)).used) {
 					return err(
-						conflictError('This exercise has been planned or logged, so archive it instead.')
+						conflictError(
+							'This exercise has been planned, logged or made a goal, so archive it instead.'
+						)
 					);
 				}
 				return own.delete(ctx.householdId, id, input.expectedVersion);

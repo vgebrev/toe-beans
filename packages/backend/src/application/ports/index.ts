@@ -18,6 +18,7 @@ import type { DogRepository, PhotoProcessor, PhotoStore } from './dog-ports.js';
 import type { EmailSender } from './email-sender.js';
 import type { ErrorRelay, ErrorReporter } from './error-reporter.js';
 import type { ExerciseLibrary } from './exercise-library.js';
+import type { GoalRepository } from './goal-repository.js';
 import type { HouseholdExerciseRepository } from './household-exercise-repository.js';
 import type {
 	HouseholdData,
@@ -53,6 +54,7 @@ export type {
 	BehaviourEventRepository,
 	NewBehaviourEvent
 } from './behaviour-event-repository.js';
+export type { GoalRepository, NewGoal } from './goal-repository.js';
 export type {
 	ContactChanges,
 	ContactRepository,
@@ -189,6 +191,8 @@ export interface Ports {
 	plannedSessions: PlannedSessionRepository;
 	/** Practised sessions, planned or not (FR-07). */
 	sessionLogs: SessionLogRepository;
+	/** Each dog's training goals (FR-11, D52). */
+	goals: GoalRepository;
 	/** Notable moments with a dog, outside training (FR-08). */
 	behaviourEvents: BehaviourEventRepository;
 	/** Dog-specific care tasks: vaccinations, vet visits and the like (FR-10). */

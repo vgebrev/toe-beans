@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Removing one of the household's own exercises (ui.md §4.6, §5.3, architecture D49): one that
-	// nothing has planned or logged is deleted, confirmed by name; once used it's archived instead,
+	// nothing has planned, logged or made a goal of (D52) is deleted, confirmed by name; once used it's archived instead,
 	// and the sheet says what that keeps and what it ends. A change made meanwhile stops it.
 	import type { OwnExercise } from '@toe-beans/contracts';
 	import Icon from '#lib/components/icon/Icon.svelte';
@@ -82,7 +82,8 @@
 			</Sheet.Title>
 			<Sheet.Description class="text-base">
 				{#if deleting}
-					Nothing has planned or logged it, so it goes for everyone in your household.
+					Nothing has planned, logged or made a goal of it, so it goes for everyone in your
+					household.
 				{:else}
 					{consequences} It leaves the picker and the library, and you can bring it back.
 				{/if}
@@ -103,7 +104,7 @@
 			>
 				<p>
 					{status === 'used'
-						? 'Someone planned or logged it a moment ago, so it can only be archived now.'
+						? 'Someone planned, logged or set a goal for it a moment ago, so it can only be archived now.'
 						: `Someone changed it a moment ago, so it wasn't ${deleting ? 'deleted' : 'archived'}.`}
 				</p>
 				<Button type="button" variant="outline" onclick={reload}>See the latest</Button>

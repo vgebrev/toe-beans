@@ -13,6 +13,7 @@ import { err, ok } from '../../domain/result.js';
 import type { SessionLog } from '../../domain/session-log.js';
 import { HouseholdCollection, type Stored } from './household-collection.js';
 import { timelineFilter, timelineSort } from './timeline-filter.js';
+import { currentSession } from './unit-of-work.js';
 
 export const SESSION_LOGS = 'sessionLogs';
 
@@ -79,6 +80,31 @@ export function mongoSessionLogs(db: Db, clock: Clock): SessionLogRepository {
 			const liveCount = await logs.count(householdId, { exerciseId, ...live });
 			const deletedCount = await logs.count(householdId, { exerciseId, ...deleted });
 			return { live: liveCount, deleted: deletedCount };
+		},
+		async recentForDog(householdId, dogId, exerciseIds, perExercise) {
+			if (exerciseIds.length === 0) return [];
+			// HouseholdCollection has no aggregate, so the household is matched here, first. On
+			// migration 0020's (householdId, dogId, exerciseId, practisedAt) index.
+			const groups = await db
+				.collection<LogDoc>(SESSION_LOGS)
+				.aggregate<{ logs: LogDoc[] }>(
+					[
+						{
+							$match: { householdId, dogId, exerciseId: { $in: [...exerciseIds] }, ...live }
+						},
+						{ $sort: { practisedAt: -1, _id: -1 } },
+						{
+							$group: { _id: '$exerciseId', logs: { $firstN: { input: '$$ROOT', n: perExercise } } }
+						}
+					],
+					{ session: currentSession() }
+				)
+				.toArray();
+			return groups
+				.flatMap((g) => g.logs.map(toLog))
+				.sort(
+					(a, b) => b.practisedAt.getTime() - a.practisedAt.getTime() || b.id.localeCompare(a.id)
+				);
 		},
 		async update(householdId, id, expectedVersion, changes) {
 			const updated = await logs.update(householdId, id, expectedVersion, changes, live);

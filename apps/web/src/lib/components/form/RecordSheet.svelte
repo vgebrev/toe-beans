@@ -110,7 +110,8 @@
 	async function failed(error: ApiError) {
 		if (error.kind === 'problem') {
 			const { status: code, errors: fields, detail, title: problemTitle } = error.problem;
-			if (code === 400) {
+			// 409: the save clashes with what's there, such as a goal the dog already has (D52).
+			if (code === 400 || code === 409) {
 				if (!fields || !showFieldErrors(fields)) message = detail ?? problemTitle;
 				status = 'idle';
 				return;

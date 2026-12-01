@@ -33,6 +33,8 @@
 		archived?: boolean;
 		/** A new own exercise, before it's chosen, so the page can list it too. */
 		onadded?: (exercise: OwnExerciseSummary) => void;
+		/** A line about some exercises, by ID, such as a goal's stage on the dog profile (D52). */
+		notes?: ReadonlyMap<string, string>;
 	}
 
 	let {
@@ -45,7 +47,8 @@
 		title = 'Choose an exercise',
 		addable = false,
 		archived = false,
-		onadded
+		onadded,
+		notes
 	}: Props = $props();
 
 	let query = $state('');
@@ -88,6 +91,12 @@
 
 {#snippet heading(id: string, text: string)}
 	<h3 {id} class="text-sm font-extrabold tracking-wide text-muted-foreground uppercase">{text}</h3>
+{/snippet}
+
+{#snippet note(id: string)}
+	{#if notes?.has(id)}
+		<span class="text-sm font-bold text-primary">{notes.get(id)}</span>
+	{/if}
 {/snippet}
 
 {#snippet chosenMark(id: string)}
@@ -175,6 +184,7 @@
 													.join(' · ')}
 											</span>
 										{/if}
+										{@render note(exercise.id)}
 									</span>
 									{@render chosenMark(exercise.id)}
 								</button>
@@ -198,6 +208,7 @@
 									<span class="flex min-w-0 flex-1 flex-col gap-1">
 										<span class="font-bold">{exercise.title}</span>
 										<span class="line-clamp-2 text-sm text-muted-foreground">{exercise.goal}</span>
+										{@render note(exercise.id)}
 									</span>
 									<span class="shrink-0 rounded-full bg-soft px-3 py-0.5 text-sm font-bold"
 										>{exercise.suggestedDurationMin} min</span
