@@ -19,6 +19,30 @@ the safety gate and versioning are in `docs/architecture.md` §3.8.
 | `sources` | yes | at least one `{ title, url, kind: article \| video }`, `https` only. Shown as *Further reading*. |
 | `reviewedBy`, `reviewedAt` | to ship | set together by the human reviewer (`reviewedAt` as `YYYY-MM-DD`) |
 | `reviewedTerms` | no | flagged terms the reviewer read in context and kept (below) |
+| `plan` | no | its place in the starter plan (below); left out, it's never suggested |
+
+## The starter plan
+
+The starter plan (architecture D54, FR-13) suggests exercises and care prompts for each dog. It's
+suggestions, never a programme, and tells people their puppy school's or trainer's plan comes
+first. An exercise joins it with a `plan` block:
+
+| Field | Required | Notes |
+|---|---|---|
+| `fromWeeks` | yes | the youngest age, in weeks, it's suggested at; there's no upper age |
+| `after` | no | ids of exercises the dog should have started first (a goal or a log) |
+| `early` | no | `true` to list it first while the dog is under 16 weeks |
+| `why` | yes | one line, up to 300 characters, shown with the suggestion |
+| `reviewedBy`, `reviewedAt` | to suggest in prod | who checked the placement, and when |
+
+Care prompts are files in `checkpoints/`, named after their `id`: `title`, `category` (a care
+category: `vaccination`, `parasite_prevention`, `vet_appointment`, `puppy_school`,
+`sterilisation_consult` or `other`), `fromWeeks`, optional `untilWeeks`, `text` (what to ask the
+vet, never a date), `sources`, and `reviewedBy`/`reviewedAt`.
+
+Placement and prompts are reviewed apart from the exercise's text, by a trainer or behaviourist
+where possible. Until they are, a local server offers them marked *Draft* and prod leaves them
+out; the gate doesn't fail on them.
 
 ## Writing
 

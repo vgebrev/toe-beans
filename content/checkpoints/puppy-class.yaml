@@ -1,0 +1,12 @@
+id: puppy-class
+title: A puppy class
+category: puppy_school
+fromWeeks: 7
+untilWeeks: 20
+text: >-
+  A reward-based puppy class while your puppy is most open to new people, dogs and places. Many
+  classes take puppies a week after their first vaccination; ask your vet.
+sources:
+  - title: Position Statement on Puppy Socialization (AVSAB)
+    url: https://avsab.org/resources/position-statements/
+    kind: article

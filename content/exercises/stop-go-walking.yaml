@@ -60,3 +60,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-25
+plan:
+  fromWeeks: 12
+  after: [loose-lead-first-steps]
+  why: >-
+    For real walks, once loose-lead first steps go well at home.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

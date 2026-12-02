@@ -1,0 +1,11 @@
+id: sterilisation-talk
+title: Talk about sterilisation
+category: sterilisation_consult
+fromWeeks: 16
+text: >-
+  Ask your vet whether and when to sterilise your dog. The advice depends on breed, size, sex and
+  health, so there's no single right age.
+sources:
+  - title: Neutering your pet (PDSA)
+    url: https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/all-pets/neutering-your-pet
+    kind: article

@@ -1,8 +1,8 @@
 # Toe Beans — Data inventory
 
-**Version:** 0.13 (draft)
-**Date:** 30 November 2026
-**Inputs:** `docs/requirements.md` v1.1, `docs/architecture.md` v1.68, `docs/runbooks/accounts.md`
+**Version:** 0.14 (draft)
+**Date:** 1 December 2026
+**Inputs:** `docs/requirements.md` v1.1, `docs/architecture.md` v1.70, `docs/runbooks/accounts.md`
 
 **Changes in 0.1:** first draft for backlog S16.1. Lists the personal data Toe Beans holds, where it is, why, and how long it's kept, worked out from the code and the accounts inventory. It's the source for the privacy policy (S16.2) and for deletion (S16.5). §6 lists the open points those slices have to settle.
 
@@ -29,6 +29,8 @@
 **Changes in 0.12:** §2 gains `contacts`, `weights` and `healthNotes`, and the dog's health info (backlog P1-D, architecture D51). A contact can name someone outside the household (a vet, a sitter) with their number and email, entered by the household; the privacy policy (0.10) says so.
 
 **Changes in 0.13:** §2 gains `goals` (backlog P1-A, architecture D52): each dog's training goals, with a stage, where they're worked on as typed, and a history of who changed what and when. Household data like the training records; the privacy policy's *Training and care records* already covers it, so it doesn't change.
+
+**Changes in 0.14:** §2 gains `suggestionDismissals` (backlog P1-B, architecture D54): which starter plan suggestions a household dismissed for each dog. It names no one and records nothing done, so it holds no personal data, isn't in the export, and the privacy policy doesn't change.
 
 This file is public. It describes kinds of data and where they are, never values. It isn't legal
 advice. The owner has it read with the policy before other households join (backlog S16).
@@ -58,6 +60,7 @@ that household's members can reach it (NFR-01, NFR-02).
 | `contacts` | Names, phone numbers, emails, addresses and notes for a household's vets and others who help, who changed each last. Can name people outside the household, given by the household | Household | Reaching the vet and others from any member's phone (FR-15) | Until deleted, or with the household |
 | `sessionLogs`, `behaviourEvents` | What was practised or happened, when, notes, emotional state, environment, who recorded it and who changed it last | Household | Training history and reports (FR-05–FR-09) | Until deleted. A deleted entry is purged 30 days later (TTL) |
 | `goals` | A dog's training goals: the exercise, its stage, where it's worked on (as typed), how it ended, and a history of each change with who made it | Household | Training goals (FR-11) | Until deleted, or with the household. History is capped per goal |
+| `suggestionDismissals` | None: a dog's ID and which starter plan suggestion (an exercise or care prompt from the app's content) was dismissed for it | Household | Not suggesting it again (FR-13) | Until someone chooses *Suggest again*, or with the household |
 | `plannedSessions`, `trainingPlans` | Planned times, who planned them | Household | Planning and reminders (FR-04, FR-12) | Until deleted |
 | `careTasks` | Care titles, dates, notes, history of changes and who made them | Household | Care tracking and reminders (FR-10, FR-11) | Until deleted. History is capped per task |
 | `cues` | Cue words and notes | Household | The shared cue dictionary | Until deleted |

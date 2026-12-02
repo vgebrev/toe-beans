@@ -19,6 +19,7 @@ import { listOrderIndexes } from './0017-list-order.js';
 import { householdExerciseIndexes } from './0018-household-exercises.js';
 import { careRecordIndexes } from './0019-care-records.js';
 import { goalIndexes } from './0020-goals.js';
+import { suggestionDismissalIndexes } from './0021-suggestion-dismissals.js';
 import type { Migration } from './runner.js';
 
 export const migrations: readonly Migration[] = [
@@ -41,7 +42,8 @@ export const migrations: readonly Migration[] = [
 	listOrderIndexes,
 	householdExerciseIndexes,
 	careRecordIndexes,
-	goalIndexes
+	goalIndexes,
+	suggestionDismissalIndexes
 ];
 
 export { migrate, type Migration } from './runner.js';

@@ -12,7 +12,7 @@ const today = () =>
 
 test('health info, a health note and weights from the dog profile', async ({ page, baseURL }) => {
 	const [rosie] = await ownHousehold(page, baseURL!);
-	await page.goto(`/dogs/${rosie!.id}`);
+	await page.goto(`/dogs/${rosie!.id}?tab=care`);
 
 	// What stays true about her health.
 	await page.getByRole('button', { name: 'Add health info' }).click();
@@ -91,7 +91,7 @@ test('the weights page lists them all, newest first, and turns round', async ({
 		});
 		expect(response.status()).toBe(201);
 	}
-	await page.goto(`/dogs/${rosie!.id}`);
+	await page.goto(`/dogs/${rosie!.id}?tab=care`);
 	await page.getByRole('link', { name: 'See all 4 weights' }).click();
 	await expect(page).toHaveURL(`/dogs/${rosie!.id}/weights`);
 	const rows = page.getByRole('list', { name: 'Weights' }).getByRole('listitem');
@@ -105,8 +105,8 @@ test('the weights page lists them all, newest first, and turns round', async ({
 
 test('contacts from More, and the vet on the dog profile with Call', async ({ page, baseURL }) => {
 	const [rosie] = await ownHousehold(page, baseURL!);
-	await page.goto(`/dogs/${rosie!.id}`);
-	const vet = page.getByRole('region', { name: 'Vet' });
+	await page.goto(`/dogs/${rosie!.id}?tab=care`);
+	const vet = page.getByRole('region', { name: 'Vet', exact: true });
 	await vet.getByRole('button', { name: 'Add your vet' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Add a contact' });
 	await expect(sheet.getByRole('radio', { name: 'Vet', exact: true })).toBeChecked();
@@ -158,9 +158,13 @@ test('contacts from More, and the vet on the dog profile with Call', async ({ pa
 	await add.getByLabel('Name').fill('Clip Joint');
 	await add.getByRole('button', { name: 'Add contact' }).click();
 	await expect(add).toBeHidden();
-	await page.goto(`/dogs/${rosie!.id}`);
-	await expect(page.getByRole('region', { name: 'Vet' })).toContainText('Paws Vet Clinic');
-	await expect(page.getByRole('region', { name: 'Vet' })).not.toContainText('Clip Joint');
+	await page.goto(`/dogs/${rosie!.id}?tab=care`);
+	await expect(page.getByRole('region', { name: 'Vet', exact: true })).toContainText(
+		'Paws Vet Clinic'
+	);
+	await expect(page.getByRole('region', { name: 'Vet', exact: true })).not.toContainText(
+		'Clip Joint'
+	);
 });
 
 test('a weight changed elsewhere is never overwritten without asking', async ({
@@ -173,7 +177,7 @@ test('a weight changed elsewhere is never overwritten without asking', async ({
 		data: JSON.stringify({ date: today(), kg: 10 })
 	});
 	const weight = (await created.json()) as { id: string; etag: string };
-	await page.goto(`/dogs/${rosie!.id}`);
+	await page.goto(`/dogs/${rosie!.id}?tab=care`);
 	await page.getByRole('button', { name: /^10 kg/ }).click();
 	const sheet = page.getByRole('dialog', { name: "Rosie's weight" });
 	await sheet.getByLabel('Weight (kg)').fill('10.5');

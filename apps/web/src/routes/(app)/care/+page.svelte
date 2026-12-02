@@ -160,7 +160,7 @@
 				<!-- Resolved, with the section's anchor after it. -->
 				<!-- eslint-disable svelte/no-navigation-without-resolve -->
 				<a
-					href={resolve('/(app)/dogs/[id]', { id: recordsDog.id }) + '#health-heading'}
+					href={resolve('/(app)/dogs/[id]', { id: recordsDog.id }) + '?tab=care#health-heading'}
 					class="flex min-h-12 items-center gap-2 font-bold text-primary"
 				>
 					<Icon name="health-note" size={20} />

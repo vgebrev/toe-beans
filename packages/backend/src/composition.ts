@@ -16,6 +16,7 @@ import {
 } from './infrastructure/error-reporting/sentry.js';
 import {
 	findContentDirectory,
+	loadCheckpoints,
 	loadExerciseLibrary
 } from './infrastructure/content/exercise-files.js';
 import { createEmailSender } from './infrastructure/email/index.js';
@@ -47,6 +48,7 @@ import { mongoSessionLogs } from './infrastructure/persistence/session-log-colle
 import { mongoBehaviourEvents } from './infrastructure/persistence/behaviour-event-collection.js';
 import { mongoCareTasks } from './infrastructure/persistence/care-task-collection.js';
 import { mongoGoals } from './infrastructure/persistence/goal-collection.js';
+import { mongoSuggestionDismissals } from './infrastructure/persistence/suggestion-dismissal-collection.js';
 import {
 	mongoPushDevices,
 	mongoReminderPreferences,
@@ -105,13 +107,12 @@ export async function createBackend(
 
 	// Before Mongo: a bad library is the cheaper failure to find (architecture §3.8).
 	let exercises;
+	let checkpoints;
 	try {
-		exercises =
-			overrides.exercises ??
-			(await loadExerciseLibrary(config.contentDir ?? findContentDirectory(), {
-				strict: config.appEnv === 'prod',
-				logger
-			}));
+		const contentDir = config.contentDir ?? findContentDirectory();
+		const content = { strict: config.appEnv === 'prod', logger };
+		exercises = overrides.exercises ?? (await loadExerciseLibrary(contentDir, content));
+		checkpoints = overrides.checkpoints ?? (await loadCheckpoints(contentDir, content));
 	} catch (err) {
 		logger.error('could not load the exercise library', { err });
 		throw err;
@@ -184,6 +185,9 @@ export async function createBackend(
 		weights: overrides.weights ?? mongoWeights(mongo.db, clock),
 		healthNotes: overrides.healthNotes ?? mongoHealthNotes(mongo.db, clock),
 		goals: overrides.goals ?? mongoGoals(mongo.db, clock),
+		checkpoints,
+		suggestionDismissals:
+			overrides.suggestionDismissals ?? mongoSuggestionDismissals(mongo.db, clock),
 		pushDevices: overrides.pushDevices ?? mongoPushDevices(mongo.db, clock),
 		reminderPreferences: overrides.reminderPreferences ?? mongoReminderPreferences(mongo.db),
 		reminders: overrides.reminders ?? mongoReminders(mongo.db, clock),

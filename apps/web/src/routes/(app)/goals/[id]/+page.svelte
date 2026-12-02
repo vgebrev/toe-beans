@@ -263,9 +263,10 @@
 				dog={goal.dog}
 				exercise={{ id: goal.exercise.id, title: goal.exercise.title ?? 'Exercise' }}
 				onfinished={async (message) => {
-					snack = message;
 					notice = null;
+					// Saved is said once the page shows it, so Update reopens on the saved goal.
 					await invalidateAll();
+					snack = message;
 				}}
 			/>
 		{/key}

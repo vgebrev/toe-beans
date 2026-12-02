@@ -37,3 +37,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-25
+plan:
+  fromWeeks: 8
+  why: >-
+    Start indoors or in the garden, so the lead is familiar before walks begin. Ask your vet when
+    walks in public places are safe.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

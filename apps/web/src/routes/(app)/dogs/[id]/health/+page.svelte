@@ -38,7 +38,10 @@
 
 <PageHeader title="{data.dog?.name ?? 'Dog'}'s health notes">
 	{#if data.dog}
-		<BackLink href={resolve('/(app)/dogs/[id]', { id: data.dog.id })} label={data.dog.name} />
+		<BackLink
+			href={resolve('/(app)/dogs/[id]', { id: data.dog.id }) + '?tab=care'}
+			label={data.dog.name}
+		/>
 	{/if}
 </PageHeader>
 

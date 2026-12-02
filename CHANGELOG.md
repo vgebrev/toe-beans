@@ -12,6 +12,17 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- *Ideas to start with* on each dog's profile: a few exercises suited to your dog's age and what
+  they've already started, each with why it's suggested now, and things to ask your vet about,
+  never with a date. *Set a goal* takes one up, *Add to care* opens a care task with the date
+  left for you, and *Dismiss* sets one aside (you can bring it back). These are ideas, not a
+  programme: if your puppy school or trainer has a plan, follow theirs. Suggestions appear as
+  each is checked by a trainer.
+
+- Two exercises from puppy school in the library, under *Settling*: *Leave it*, turning away from
+  a treat in your hand or on the floor, and *Calm earns a reward*, where your puppy works out that
+  being calm, not staring at the treat in your hand, is what pays.
+
 - *Last 7 days* on each dog's profile: how many days you practised and how many sessions, how the
   plan went (done, skipped, missed), how each practice went, and any events like accidents or
   barking. How often you practised and how it went are kept apart, and *Not assessed* is counted
@@ -47,6 +58,9 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
   list remembers its own choice on your phone.
 
 ### Changed
+
+- A tidier dog profile: a smaller photo beside the age, and *Training* and *Care* tabs instead
+  of one long page. *Change photo* is in the ⋯ menu with *Edit details*, or tap the photo.
 
 - Lists follow one rule everywhere: what's coming up runs soonest first, and what's done runs
   newest first. On Today, *Done* and *Skipped* now show the most recent first.

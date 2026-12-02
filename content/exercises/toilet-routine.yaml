@@ -41,3 +41,11 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-09
+plan:
+  fromWeeks: 8
+  early: true
+  why: >-
+    Start the day your puppy comes home. Young puppies need to go often, and every success outside
+    counts.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

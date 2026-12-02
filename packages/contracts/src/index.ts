@@ -17,6 +17,7 @@ export * from './care-tasks.js';
 export * from './care-records.js';
 export * from './goals.js';
 export * from './progress.js';
+export * from './starter-plan.js';
 export * from './today.js';
 export * from './reminders.js';
 export * from './error-reports.js';

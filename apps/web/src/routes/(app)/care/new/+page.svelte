@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Add care task (ui.md J6, FR-10, scenario 7): for one dog, starting with the switcher's.
-	// Saved, it lands on Care, which says what was added.
+	// Add care task (ui.md J6, FR-10, scenario 7): for one dog, starting with the switcher's, or
+	// the one a starter plan prompt came from (D54) with its kind and title. Saved, it lands on
+	// Care, which says what was added.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { CareTask } from '@toe-beans/contracts';
@@ -8,7 +9,7 @@
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
 	import { createApiClient } from '#lib/api-client/index.js';
-	import { careBody, careOutcomeOf, type CareValues } from '#lib/care/form.js';
+	import { careBody, careOutcomeOf, defaultTitle, type CareValues } from '#lib/care/form.js';
 	import { duePhrase } from '#lib/care/labels.js';
 	import { getActiveDog } from '#lib/dogs/active-dog.svelte.js';
 	import type { PageProps } from './$types';
@@ -20,9 +21,12 @@
 	const dogs = $derived((data.dogs ?? []).filter((d) => !d.archived));
 
 	const initial = $derived<CareValues>({
-		dogId: active.among(dogs)?.id ?? (dogs.length === 1 ? dogs[0]!.id : ''),
-		category: null,
-		title: '',
+		dogId:
+			dogs.find((d) => d.id === data.dogId)?.id ??
+			active.among(dogs)?.id ??
+			(dogs.length === 1 ? dogs[0]!.id : ''),
+		category: data.category,
+		title: data.title || defaultTitle(data.category),
 		dueDate: data.date,
 		dueTime: '',
 		notes: ''

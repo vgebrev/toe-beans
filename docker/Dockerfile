@@ -42,6 +42,8 @@ COPY --from=build /out/node_modules ./node_modules
 COPY --from=build /repo/apps/web/build ./build
 # The exercise library, read at startup (architecture §3.8); found as /app/content/exercises.
 COPY --from=build /repo/content/exercises ./content/exercises
+# The starter plan's care prompts (architecture D54), beside it as /app/content/checkpoints.
+COPY --from=build /repo/content/checkpoints ./content/checkpoints
 # The image's built-in unprivileged user. Files stay root-owned, so the app can't modify itself.
 USER node
 EXPOSE 8080

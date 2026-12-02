@@ -67,6 +67,36 @@ describe('libraryProblems', () => {
 		expect(libraryProblems(fullLibrary())).toEqual([]);
 	});
 
+	it('refuses a starter plan that names a missing or untagged exercise, or loops (D54)', () => {
+		const plan = (after: string[]) => ({ fromWeeks: 8, after, early: false, why: 'Why.' });
+		const [a, b, c, d, ...rest] = fullLibrary();
+		expect(
+			libraryProblems([
+				{ ...a!, plan: plan(['nope']) },
+				{ ...b!, plan: plan([c!.id]) },
+				{ ...c!, plan: plan([b!.id]) },
+				{ ...d!, plan: plan([rest[0]!.id]) },
+				...rest
+			])
+		).toEqual([
+			'ex-name-recognition: plan.after names "nope", which isn\'t in the library',
+			'ex-greetings: plan.after names "ex-settling", which has no plan',
+			'ex-recall: plan.after leads back to itself',
+			'ex-toileting: plan.after leads back to itself'
+		]);
+	});
+
+	it('reads the plan’s why for flagged terms', () => {
+		const [first, ...rest] = fullLibrary();
+		const tagged = {
+			...first!,
+			plan: { fromWeeks: 8, after: [], early: false, why: 'Never scold.' }
+		};
+		expect(libraryProblems([tagged, ...rest])).toEqual([
+			expect.stringContaining('"scold" in plan.why')
+		]);
+	});
+
 	it('refuses an exercise nobody has reviewed', () => {
 		const [first, ...rest] = fullLibrary();
 		const draft = without(first!, 'review');

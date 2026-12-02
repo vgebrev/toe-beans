@@ -1,0 +1,59 @@
+id: calm-earns-a-reward
+contentVersion: 1
+title: Calm earns a reward
+skillArea: settling
+goal: >-
+  Your puppy works out for themselves that being calm, not staring at the treat, is what earns a
+  reward. Self-control they choose, without a cue.
+setup: >-
+  A quiet room, at a time your puppy isn't overexcited or very hungry. Sit on the floor with your
+  puppy: being calm at their level doesn't wind them up, and you're still the one who decides when
+  the reward comes. Have a plain treat to hold and a few others to reward with, out of reach.
+steps:
+  - >-
+    Hold the plain treat in a closed hand, at your side or on your knee. Don't say anything or give
+    a cue: let your puppy puzzle it out.
+  - >-
+    Your puppy may nudge, lick, paw, bark, stare at your hand or offer a sit or a down. Wait quietly
+    and keep your hand still and closed. None of these earns a reward yet.
+  - >-
+    Watch for calm: your puppy turns their body away from the hand, sighs, softens, or lies down and
+    relaxes rather than watching the treat. Then say "Yes" quietly and reward calmly with a
+    different treat, a gentle stroke or quiet praise. Never give the treat in your hand: that one is
+    never the reward.
+  - >-
+    Repeat, waiting a little longer each time for a calmer, more settled puppy before you reward.
+  - >-
+    Later, once your puppy settles quickly, say a word such as "Settle" just as they begin to relax.
+    Add it to your cue dictionary so everyone uses the same one.
+suggestedDurationMin: 3
+successCriteria: >-
+  Your puppy relaxes within a minute or so of seeing the treat in your hand, without being asked,
+  and stays calm for a few seconds before you reward.
+ifStruggling: |-
+  Reward smaller signs of calm at first: a moment looking away from your hand, or weight shifting
+  back. Then ask a little more.
+
+  Keep your own movements slow and your voice low; excitement from you makes it harder for them.
+
+  If your puppy is too wound up to settle at all, stop and try again after a rest, a walk or some
+  play. Puppies need a lot of sleep and struggle with this when over-tired.
+sources:
+  - title: Impulse Control (Dog Resource Guide)
+    url: https://www.edmontonhumanesociety.com/wp-content/uploads/2024/05/2023-UPDATED-canine-impulse-control-EHS-Resources.pdf
+    kind: article
+  - title: Train your dog to settle
+    url: https://www.dogstrust.org.uk/help-advice/training/settle-training
+    kind: article
+  - title: Teaching Calm – Settle and Relaxation Training
+    url: https://hsmo.org/portfolio-item/teaching-calm-settle-and-relaxation-training/
+    kind: article
+reviewedBy: veli
+reviewedAt: 2026-12-02
+plan:
+  fromWeeks: 8
+  after: [settle-on-a-mat]
+  why: >-
+    Builds on settling on a mat: your puppy learns that calm pays, even with a treat right there.
+  reviewedBy: veli
+  reviewedAt: 2026-12-02

@@ -60,7 +60,8 @@ test('adding a dog: framed photo first, then the details, then its profile', asy
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rosie');
 	await expect(page.getByText('Scared of the hoover.')).toBeVisible();
 	await expect(page.getByText(/^Adopted \d+ (weeks?|months?) ago$/)).toBeVisible();
-	await expect.poll(() => loaded(page, 'img[src*="size=large"]')).toBe(true);
+	// The profile's 96 px photo is the 256 px thumbnail, sharp at the phones' ~2.8× density.
+	await expect.poll(() => loaded(page, 'main img[src*="size=thumb"]')).toBe(true);
 	// One dog: the switcher is just its avatar, which opens the profile.
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Rosie' }).click();
@@ -103,7 +104,7 @@ test('changing the photo, editing and archiving, from the profile', async ({ pag
 	await page.goto(`/dogs/${dog.id}`);
 	await expect(page.getByText(/^about \d+ months$/)).toBeVisible();
 
-	await page.getByRole('button', { name: 'Change photo' }).click();
+	await page.getByRole('button', { name: "Change Rosie's photo" }).click();
 	const sheet = page.getByRole('dialog', { name: 'Change photo' });
 	await sheet.getByLabel('Gallery').setInputFiles(await photoFile(['#4B7520', '#A13A86']));
 	await expect(sheet.getByRole('application', { name: /Photo framing/ })).toBeVisible();
@@ -116,6 +117,7 @@ test('changing the photo, editing and archiving, from the profile', async ({ pag
 	// The old photo's URL now serves the new photo, so a stale link never shows a deleted one.
 	expect((await page.request.get(dog.photo.large)).status()).toBe(200);
 
+	await page.getByRole('button', { name: 'More for Rosie' }).click();
 	await page.getByRole('link', { name: 'Edit details' }).click();
 	await expect(page.getByLabel('Months old')).toHaveValue(/^\d+$/);
 	await page.getByLabel('Name', { exact: true }).fill('Rosie Posie');
@@ -152,6 +154,7 @@ test('a back link leads where the person came from', async ({ page, baseURL }) =
 	await expect(back('Care')).toBeVisible();
 
 	// Still so after changing the details: the form isn't somewhere to go back to.
+	await page.getByRole('button', { name: `More for ${rosie!.name}` }).click();
 	await page.getByRole('link', { name: 'Edit details' }).click();
 	await expect(back(rosie!.name)).toBeVisible();
 	await page.getByRole('button', { name: 'Save' }).click();
@@ -308,4 +311,45 @@ test('a page with dog photos breaks no CSP rule (architecture §7)', async ({ pa
 	expect(await page.evaluate(() => (window as { cspViolations?: string[] }).cspViolations)).toEqual(
 		[]
 	);
+});
+
+test('the profile’s Training and Care tabs, kept in the address (ui.md §4.5)', async ({
+	page,
+	baseURL
+}) => {
+	const [rosie] = await ownHousehold(page, baseURL!);
+	await page.goto('/dogs');
+	await page.goto(`/dogs/${rosie!.id}`);
+	const tabs = page.getByRole('tablist', { name: "Rosie's profile" });
+	const training = tabs.getByRole('tab', { name: 'Training' });
+	const care = tabs.getByRole('tab', { name: 'Care' });
+	await expect(training).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByRole('region', { name: 'Training goals' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Weight' })).toBeHidden();
+
+	await care.click();
+	await expect(page).toHaveURL(new RegExp(`/dogs/${rosie!.id}\\?tab=care$`));
+	await expect(page.getByRole('region', { name: 'Weight' })).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Training goals' })).toBeHidden();
+
+	// The arrow keys move between tabs, and each switch is a step Back retraces.
+	await care.press('ArrowLeft');
+	await expect(training).toBeFocused();
+	await expect(training).toHaveAttribute('aria-selected', 'true');
+	await page.goBack();
+	await expect(page).toHaveURL(new RegExp(`/dogs/${rosie!.id}\\?tab=care$`));
+	await expect(care).toHaveAttribute('aria-selected', 'true');
+	await expect(page.getByRole('region', { name: 'Weight' })).toBeVisible();
+	await page.goBack();
+	await expect(training).toHaveAttribute('aria-selected', 'true');
+	await page.goBack();
+	await expect(page).toHaveURL(/\/dogs$/);
+
+	// Care's link to the dog's records opens on the Care tab.
+	await page.goto('/care');
+	await page
+		.getByRole('main')
+		.getByRole('link', { name: /health and weight/i })
+		.click();
+	await expect(care).toHaveAttribute('aria-selected', 'true');
 });

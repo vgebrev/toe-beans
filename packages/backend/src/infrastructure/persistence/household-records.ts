@@ -22,6 +22,7 @@ import { CARE_TASKS, toTask, type CareDoc } from './care-task-collection.js';
 import { CUES, toCue, type CueDoc } from './cue-collection.js';
 import { DOGS, toDog, type DogDoc } from './dog-collection.js';
 import { GOALS, toGoal, type GoalDoc } from './goal-collection.js';
+import { SUGGESTION_DISMISSALS } from './suggestion-dismissal-collection.js';
 import { HOUSEHOLDS, INVITATIONS } from './household-collections.js';
 import {
 	HOUSEHOLD_EXERCISES,
@@ -75,6 +76,8 @@ export const COLLECTIONS_LEFT_OUT: Readonly<Record<string, string>> = {
 	[INVITATIONS]: "tokens, and the emails of people who aren't members",
 	[PUSH_DEVICES]: 'push endpoints and keys: secrets',
 	[REMINDERS]: 'the send ledger: how the app works, not what the household recorded',
+	[SUGGESTION_DISMISSALS]:
+		'starter plan suggestions set aside (D54): a setting of the app, naming no one and recording nothing done',
 	_migrations: 'the schema, not data',
 	_locks: 'the schema, not data'
 };

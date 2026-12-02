@@ -17,8 +17,9 @@ import type { CueRepository } from './cue-repository.js';
 import type { DogRepository, PhotoProcessor, PhotoStore } from './dog-ports.js';
 import type { EmailSender } from './email-sender.js';
 import type { ErrorRelay, ErrorReporter } from './error-reporter.js';
-import type { ExerciseLibrary } from './exercise-library.js';
+import type { CareCheckpoints, ExerciseLibrary } from './exercise-library.js';
 import type { GoalRepository } from './goal-repository.js';
+import type { SuggestionDismissalRepository } from './suggestion-dismissal-repository.js';
 import type { HouseholdExerciseRepository } from './household-exercise-repository.js';
 import type {
 	HouseholdData,
@@ -84,7 +85,8 @@ export type {
 } from './dog-ports.js';
 export type { EmailFailure, EmailMessage, EmailSender } from './email-sender.js';
 export type { ErrorRelay, ErrorRelayOutcome, ErrorReporter } from './error-reporter.js';
-export type { ExerciseLibrary } from './exercise-library.js';
+export type { CareCheckpoints, ExerciseLibrary } from './exercise-library.js';
+export type { SuggestionDismissalRepository } from './suggestion-dismissal-repository.js';
 export type {
 	HouseholdExerciseChanges,
 	HouseholdExerciseRepository,
@@ -193,6 +195,10 @@ export interface Ports {
 	sessionLogs: SessionLogRepository;
 	/** Each dog's training goals (FR-11, D52). */
 	goals: GoalRepository;
+	/** The starter plan's care prompts (FR-13, D54). */
+	checkpoints: CareCheckpoints;
+	/** Starter plan suggestions dismissed for each dog (FR-13, D54). */
+	suggestionDismissals: SuggestionDismissalRepository;
 	/** Notable moments with a dog, outside training (FR-08). */
 	behaviourEvents: BehaviourEventRepository;
 	/** Dog-specific care tasks: vaccinations, vet visits and the like (FR-10). */
