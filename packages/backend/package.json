@@ -10,13 +10,13 @@
 		"check": "tsc"
 	},
 	"dependencies": {
-		"@sentry/node": "^11.14.0",
+		"@sentry/node": "^11.17.0",
 		"@toe-beans/contracts": "workspace:*",
 		"aws4fetch": "^1.0.20",
 		"fflate": "^0.8.3",
-		"jose": "^6.2.14",
-		"mongodb": "^7.8.0",
-		"openid-client": "~6.8.8",
+		"jose": "^6.2.18",
+		"mongodb": "^7.9.1",
+		"openid-client": "~6.9.1",
 		"pino": "^10.4.0",
 		"sharp": "^0.35.5",
 		"web-push": "^3.6.7",
@@ -26,6 +26,6 @@
 	"devDependencies": {
 		"@types/node": "^24.19.2",
 		"@types/web-push": "^3.6.4",
-		"testcontainers": "^12.2.1"
+		"testcontainers": "^12.2.2"
 	}
 }
