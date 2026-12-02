@@ -6,6 +6,7 @@
 	// the latest version (§5.2).
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { page } from '$app/state';
 	import { PlannedSession } from '@toe-beans/contracts';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
@@ -105,6 +106,7 @@
 		if (!result.ok) return failed(result.error, 'cancelled');
 		sheetOpen = false;
 		status = 'idle';
+		await closeSheets();
 		// The route is resolved; the query picks the week and day.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(planHref(session.date), {

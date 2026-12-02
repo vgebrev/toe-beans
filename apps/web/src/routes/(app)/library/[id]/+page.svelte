@@ -9,6 +9,7 @@
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { OwnExercise, type SessionLog } from '@toe-beans/contracts';
 	import OwnExerciseRemoveSheet from '#lib/components/exercises/OwnExerciseRemoveSheet.svelte';
 	import OwnExerciseSheet from '#lib/components/exercises/OwnExerciseSheet.svelte';
@@ -392,6 +393,7 @@
 			exercise={own}
 			onfinished={async (outcome, message) => {
 				if (outcome === 'deleted') {
+					await closeSheets();
 					await goto(resolve('/(app)/library'));
 					return;
 				}

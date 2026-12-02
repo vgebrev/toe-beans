@@ -9,6 +9,7 @@
 	// meanwhile; *Undo* puts the entry back in place.
 	import { onMount, untrack } from 'svelte';
 	import { beforeNavigate, goto, replaceState } from '$app/navigation';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
 	import {
@@ -65,10 +66,14 @@
 		const query = filterQuery(withFilters(filters, change));
 		return resolve('/(app)/history') + (query ? `?${query}` : '');
 	};
-	// The route is resolved in href; the query holds the filters.
-	const show = (change: Partial<HistoryFilters>) =>
+	// The route is resolved in href; the query holds the filters. A filter's sheet leaves the
+	// history first, so the new filters replace the page's own entry (ui.md §5.7).
+	const show = async (change: Partial<HistoryFilters>) => {
+		const to = href(change);
+		await closeSheets();
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(href(change), { replace: true, reset: false });
+		await goto(to, { replace: true, reset: false });
+	};
 
 	const order = sectionOrder('history', 'past');
 	/** What's asked for, the dog and an order other than newest included; also the kept list's key. */

@@ -63,6 +63,9 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Changed
 
+- The phone's Back button now closes an open menu, filter or form sheet and keeps you on the
+  page, instead of leaving it. Press Back again to leave the page as before.
+
 - A tidier dog profile: a smaller photo beside the age, and *Training* and *Care* tabs instead
   of one long page. *Change photo* is in the ⋯ menu with *Edit details*, or tap the photo.
 

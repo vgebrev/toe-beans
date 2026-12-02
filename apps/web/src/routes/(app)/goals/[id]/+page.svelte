@@ -6,6 +6,7 @@
 	// again*. An archived dog's or exercise's goal says so and has no actions.
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { Goal } from '@toe-beans/contracts';
 	import GoalSheet from '#lib/components/goals/GoalSheet.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
@@ -99,6 +100,8 @@
 		const code = result.ok ? 204 : problemStatus(result.error);
 		if (code === 204 || code === 404) {
 			menuOpen = false;
+			// The menu's entry goes first, so the dog's page replaces the deleted goal's.
+			await closeSheets();
 			await goto(resolve('/(app)/dogs/[id]', { id: goal.dog.id }), { replaceState: true });
 			return;
 		}

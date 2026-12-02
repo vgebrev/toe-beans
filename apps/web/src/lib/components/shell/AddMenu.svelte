@@ -112,19 +112,21 @@
 		if (add === null) return;
 		const url = new URL(page.url.href);
 		url.searchParams.delete('add');
-		// The same page, so there's no route to resolve.
+		// The same page, so there's no route to resolve. The sheet opens once the address has lost
+		// `?add`, so its history step (ui.md §5.7) keeps the address without it.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		replaceState(url, page.state);
-		if (!dogs || current.length === 0) return;
-		if (add === 'event') {
-			round++;
-			eventOpen = true;
-		} else if (add === 'log') {
-			// Opened from the home screen, a failure shows in the chooser, with the other choices.
-			void logTraining().then(() => {
-				if (loadFailed) chooserOpen = true;
-			});
-		}
+		void replaceState(url, page.state).then(() => {
+			if (!dogs || current.length === 0) return;
+			if (add === 'event') {
+				round++;
+				eventOpen = true;
+			} else if (add === 'log') {
+				// Opened from the home screen, a failure shows in the chooser, with the other choices.
+				void logTraining().then(() => {
+					if (loadFailed) chooserOpen = true;
+				});
+			}
+		});
 	});
 
 	async function pick(exercise: Pickable) {

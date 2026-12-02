@@ -1,9 +1,9 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.61 (draft for iteration)
+**Version:** 0.62 (draft for iteration)
 **Date:** 2 December 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.71
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.72
 
 **Changes in 0.7:** the logo landed (S0.9). The mark is now a **TB monogram** with four toe beans above it and a heart-shaped bean in the B, from the AI-assisted design board (Monogram Iteration B), replacing the placeholder paw. It was traced from the board and cleaned up rather than redrawn by hand; the variants are the brown-on-cream mark, a cream-on-brown app-icon tile (favicon and maskable) and a white badge. The wordmark uses Fredoka Bold to match the board (§6.4 Logo).
 
@@ -102,6 +102,8 @@
 **Changes in 0.60:** the age-aware starter plan (backlog P1-B, architecture 1.70 D54, FR-13): §4.5's dog profile gains *Ideas to start with*, after *Training goals*: up to three suggested exercises with why each is suggested now, *Set a goal* and *Dismiss*, the rest folded; care prompts to ask the vet about, with *Add to care* and no date; and what's dismissed, folded, with *Suggest again*. It says the household's puppy school or trainer comes first. J6's Add care task can arrive with the dog, kind and title filled in. The profile had grown long, so it's reorganised (the owner's choice of three layouts): a compact header (the photo at 96 px beside the age and time since adoption, the notes clamped to three lines), *Change photo* in the overflow sheet beside *Edit details*, and two tabs kept in the address, *Training* (last 7 days, goals, exercise ideas) and *Care* (health, weight, vet, and the prompts to ask the vet about).
 
 **Changes in 0.61:** quiet hours (backlog P1-H, architecture 1.71 D55, FR-12): J7's *What to remind you of* gains *Quiet hours*, a switch with *From* and *To* times, after *Care tasks*, and a line saying what they do.
+
+**Changes in 0.62:** Back follows the person's steps (backlog P1-K, architecture 1.72 D56, NFR-03), agreed with the owner: new §5.7. The phone's Back closes an open sheet (the *Add* menu, a filter, an overflow menu, a form sheet) and the page stays; a sheet leading to the next is one step; Back on a sheet with something typed in it does what its × does; a reload opens the page without the sheet; sheets don't join the back-link trail (§2.1).
 
 **Changes in 0.54:** a household's own exercises as built (backlog P1-J, architecture 1.65 D49): J4 and §4.6 say what changed from the plan. The add sheet's skill area is the phone's own select, not a filter button, as a sheet on a sheet is what §5.1 avoids. A clashing name offers *Choose “…” instead* in the picker and links to the exercise on the Library. History's exercise filter lists archived ones too. A session cancelled with its exercise can't go back in the plan until the exercise is brought back.
 
@@ -546,6 +548,18 @@ All deletes, archives, invite revocations and "turn off reminders" go through a 
 - **The sort button.** At the right end of a section's header, `sortEarliest` (earliest at the top) or `sortLatest` showing the order now, 20 px in the muted colour, with a 48 px target that reaches past the header rather than making it taller. Its label is the order a tap switches to: *Show newest first* / *Show oldest first* for what's past, *Show latest first* / *Show soonest first* for what's ahead, with the section's name where a page has several (*Show oldest first: Done*). On a folded section it sits beside the summary, not inside it, and works while folded. History's sits at the end of the filter row. It shows once a section has two or more items.
 - **Kept on the device.** Per section (`toe-beans:order:<section>` in `localStorage`), like the theme, never on the server or in the URL. A section back on the rule's order forgets its choice. No cookie: the server can't see the choice, so it sends the rule's order, and the inline script in `app.html` that applies the theme also shows each kept list reversed (`flex-direction: column-reverse` on its `data-list`) and its button's other icon before the first paint. Once the app's code has loaded it puts the list itself in that order, in the same frame, and the styles stand down (`data-orders-live` on `<html>`). There's no second fetch and nothing visibly changes; pages opened in the app start in the device's order. Only the button's spoken label waits for the code.
 - **Where it's sorted.** A list that arrives whole is put in order on the page. A paged list (History, Care's *Done and cancelled*) asks the API for its order (`order=oldest`), so the database sorts it and *Load more* carries on the same way, never reversed in the browser. Care's *Done and cancelled* loads when it's opened, for the switcher's dog, 30 at a time.
+
+### 5.7 Back (0.62)
+
+The phone's Back undoes the last thing the person opened on the page before it leaves the page (backlog P1-K).
+
+- **A sheet is a step.** Opening any bottom sheet (the *Add* menu, a filter, an overflow menu, a confirmation, a form sheet such as the quick log) adds a step to the history without changing the address. Back closes the sheet and the page stays as it was, scrolled where it was, with focus back on the button that opened it. Closing it any other way (×, a tap outside, Escape, saving, a choice) takes the step away too, so the next Back leaves the page as before.
+- **Typed text.** Back on a sheet with something typed in it does what its × does: the sheet closes, and as each sheet starts afresh when opened, what was typed goes. No *Discard?* prompt (owner, 2 Dec). A failed save still keeps the sheet open with everything in it (§5.2), until the person closes it.
+- **One step per chain.** A sheet that leads to the next (*Add* → *Log training* → the exercise picker → the quick log; *Dates* → *Choose dates*) takes the place of the one before, so Back from any of them is back on the page. Where a sheet does open over another that stays open, Back closes the top one.
+- **Leaving from a sheet.** A link or choice in a sheet that opens another page (*Edit details*, *Add care task*) leaves the sheet's step behind; Back from that page returns to the page with the sheet closed, and the old step is passed over. A choice that replaces the page (History's exercise and date filters, deleting a goal) replaces it, not the sheet's step, so filters still don't pile up in Back.
+- **A reload** opens the page without the sheet: the step is kept only while the app is open.
+- **Tabs** are already steps, kept in the address (the dog profile's *Training* and *Care*, §4.5); folded sections (`<details>`) aren't steps.
+- **The back-link trail** (§2.1) is about pages: a sheet's step never joins it.
 
 ---
 
