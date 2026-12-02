@@ -27,12 +27,14 @@
 				onclick={() => onopen?.(note)}
 			>
 				<span class="flex items-center justify-between gap-3">
-					<span class="text-sm font-bold">{formatDate(note.date, undefined, undefined, today)}</span
-					>
+					<span class="text-sm font-bold">
+						{formatDate(note.date, undefined, undefined, today)}
+					</span>
 					<Icon name="edit" size={20} class="shrink-0 text-muted-foreground" />
 				</span>
-				<span class={['break-words whitespace-pre-line', clamp && 'line-clamp-3']}>{note.text}</span
-				>
+				<span class={['break-words whitespace-pre-line', clamp && 'line-clamp-3']}>
+					{note.text}
+				</span>
 				<span class="text-sm text-muted-foreground">
 					{note.recordedBy === note.updatedBy
 						? `By ${note.recordedBy}`

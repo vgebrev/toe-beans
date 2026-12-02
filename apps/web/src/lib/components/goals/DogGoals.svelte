@@ -69,9 +69,9 @@
 		class="flex items-center gap-3 rounded-2xl border border-border px-4 py-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
 	>
 		<span class="flex min-w-0 flex-1 flex-col gap-1">
-			<span class="font-bold break-words"
-				>{goal.exercise.title ?? 'An exercise no longer listed'}</span
-			>
+			<span class="font-bold break-words">
+				{goal.exercise.title ?? 'An exercise no longer listed'}
+			</span>
 			<span><GoalStageBadge stage={goal.stage} ended={goal.ended} /></span>
 			{#if goal.context}<span class="break-words">{goal.context}</span>{/if}
 			{#if !goal.ended}

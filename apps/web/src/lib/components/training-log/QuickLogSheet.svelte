@@ -441,8 +441,10 @@
 							<a
 								class="font-bold text-primary underline"
 								href={`${resolve('/(app)/library/[id]', { id: exercise.id })}#if-struggling`}
-								target="_blank">If your puppy struggles</a
-							>.
+								target="_blank"
+							>
+								If your puppy struggles
+							</a>.
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{/if}
 					</p>

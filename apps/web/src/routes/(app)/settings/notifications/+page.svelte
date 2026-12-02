@@ -506,8 +506,10 @@
 				{/if}
 				<p aria-live="polite" class="text-sm empty:hidden">
 					{#if saving === 'saving'}Saving…{:else if saving === 'saved'}Saved.{:else if saving === 'failed'}<span
-							role="alert">Couldn't save — check your connection, then try again.</span
-						>{/if}
+							role="alert"
+						>
+							Couldn't save — check your connection, then try again.
+						</span>{/if}
 				</p>
 			</section>
 
@@ -643,9 +645,9 @@
 	<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 		{#if sheet}
 			<Sheet.Header class="p-0 pr-12 text-left">
-				<Sheet.Title class="font-display text-xl font-semibold"
-					>Remove {sheet.here ? 'this device' : sheet.label}?</Sheet.Title
-				>
+				<Sheet.Title class="font-display text-xl font-semibold">
+					Remove {sheet.here ? 'this device' : sheet.label}?
+				</Sheet.Title>
 				<Sheet.Description class="text-base">
 					{sheet.here
 						? 'It stops getting reminders, like turning off Push notifications. Turn them on again to bring it back.'

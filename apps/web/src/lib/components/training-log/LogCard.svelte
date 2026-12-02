@@ -19,9 +19,9 @@
 	href={resolve('/(app)/logs/[id]', { id: log.id })}
 	class="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
 >
-	<span class="w-12 shrink-0 font-bold tabular-nums"
-		><span class="sr-only">Done at </span>{log.time}</span
-	>
+	<span class="w-12 shrink-0 font-bold tabular-nums">
+		<span class="sr-only">Done at </span>{log.time}
+	</span>
 	{#if dog}
 		<DogAvatar {dog} size={36} />
 	{/if}

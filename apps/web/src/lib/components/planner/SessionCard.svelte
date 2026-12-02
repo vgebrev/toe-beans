@@ -34,8 +34,9 @@
 	{#if session.status !== 'planned'}
 		<span
 			class="{placement} shrink-0 rounded-full border border-border px-3 py-0.5 text-sm font-bold"
-			>{statusLabels[session.status]}</span
 		>
+			{statusLabels[session.status]}
+		</span>
 	{:else if overdue}
 		<span class="{placement} shrink-0 text-sm font-bold text-warn">Missed</span>
 	{/if}
@@ -51,9 +52,9 @@
 			{session.exercise.title}
 		</span>
 		<span class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-			<span class="hidden font-bold text-foreground tabular-nums @max-[18rem]:inline"
-				>{session.time}</span
-			>
+			<span class="hidden font-bold text-foreground tabular-nums @max-[18rem]:inline">
+				{session.time}
+			</span>
 			<span>{dogNameOf(dog)}</span>
 			{#if day}<span class="font-bold text-warn">{day}</span>{/if}
 			{#if session.plan}

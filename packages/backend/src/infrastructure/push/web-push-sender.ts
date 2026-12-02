@@ -2,7 +2,7 @@
 // payload (RFC 8291) and signs the VAPID JWT; the request itself is a plain fetch, so it has a
 // timeout and tests can point it at a local push service. Urgency is always `high`: reminders are
 // time-bound, and Android demotes `normal` ones on a sleeping phone (§6.4).
-import webpush from 'web-push';
+import { generateRequestDetails, generateVAPIDKeys } from 'web-push';
 import type { PushSender } from '../../application/ports/index.js';
 
 export interface VapidKeys {
@@ -24,7 +24,7 @@ export function webPushSender({ vapid, fetch = globalThis.fetch }: WebPushOption
 		publicKey: vapid.publicKey,
 		async send(device, payload, { ttlSeconds }) {
 			try {
-				const request = webpush.generateRequestDetails(
+				const request = generateRequestDetails(
 					{ endpoint: device.endpoint, keys: device.keys },
 					JSON.stringify(payload),
 					{
@@ -56,4 +56,4 @@ export function webPushSender({ vapid, fetch = globalThis.fetch }: WebPushOption
 
 /** A fresh key pair, for a local run that has none configured (`pnpm vapid` writes lasting ones). */
 export const generateVapidKeys = (): Pick<VapidKeys, 'publicKey' | 'privateKey'> =>
-	webpush.generateVAPIDKeys();
+	generateVAPIDKeys();

@@ -284,8 +284,9 @@
 				href={resolve('/(app)/history')}
 				data-sveltekit-replacestate
 				class="flex min-h-12 items-center self-center font-bold text-primary underline"
-				>Clear filters</a
 			>
+				Clear filters
+			</a>
 		{:else}
 			<EmptyState
 				icon="history"

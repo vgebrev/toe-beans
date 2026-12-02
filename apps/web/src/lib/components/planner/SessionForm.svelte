@@ -283,8 +283,10 @@
 								'flex min-h-12 items-center justify-center rounded-full border text-sm font-bold',
 								values.days.includes(i + 1) ? on : 'border-border'
 							]}
-							onclick={() => toggleDay(i + 1)}>{name}</button
+							onclick={() => toggleDay(i + 1)}
 						>
+							{name}
+						</button>
 					{/each}
 				</div>
 				{@render error('days')}

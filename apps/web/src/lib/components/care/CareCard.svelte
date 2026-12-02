@@ -34,13 +34,15 @@
 	{:else if task.status === 'completed'}
 		<span
 			class="{placement} shrink-0 rounded-full border border-border px-3 py-0.5 text-sm font-bold"
-			>Done</span
 		>
+			Done
+		</span>
 	{:else if task.status === 'cancelled'}
 		<span
 			class="{placement} shrink-0 rounded-full border border-border px-3 py-0.5 text-sm font-bold"
-			>Cancelled</span
 		>
+			Cancelled
+		</span>
 	{/if}
 {/snippet}
 

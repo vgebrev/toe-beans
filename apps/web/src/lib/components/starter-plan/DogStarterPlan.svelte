@@ -111,8 +111,10 @@
 	<li class="flex flex-col gap-2 rounded-2xl border border-border px-4 py-3">
 		<a
 			href={resolve('/(app)/library/[id]', { id: e.id })}
-			class="font-bold break-words text-primary underline">{e.title}</a
+			class="font-bold break-words text-primary underline"
 		>
+			{e.title}
+		</a>
 		<p>{e.why}</p>
 		{#if e.early || e.draft}
 			<ul class="flex flex-wrap gap-2" aria-label="About this suggestion">
@@ -189,8 +191,10 @@
 				<p class="text-muted-foreground">
 					<a
 						href={resolve('/(app)/dogs/[id]/edit', { id: dog.id })}
-						class="font-bold text-primary underline">Add {dog.name}'s birth date</a
-					> to fit these to their age.
+						class="font-bold text-primary underline"
+					>
+						Add {dog.name}'s birth date
+					</a> to fit these to their age.
 				</p>
 			{/if}
 			{#if plan.exercises.length === 0}

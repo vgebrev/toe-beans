@@ -78,9 +78,9 @@
 				<span class="flex flex-wrap gap-2 text-sm font-bold">
 					<span class="rounded-full bg-soft px-3 py-0.5">{exercise.suggestedDurationMin} min</span>
 					{#if exercise.draft}
-						<span class="rounded-full border border-border px-3 py-0.5 text-muted-foreground"
-							>Draft</span
-						>
+						<span class="rounded-full border border-border px-3 py-0.5 text-muted-foreground">
+							Draft
+						</span>
 					{/if}
 				</span>
 			</span>
@@ -98,16 +98,16 @@
 			<span class="flex min-w-0 flex-1 flex-col gap-1">
 				<span class="font-bold break-words">{exercise.title}</span>
 				{#if exercise.notes}
-					<span class="line-clamp-2 text-sm text-muted-foreground"
-						>{notesSummary(exercise.notes)}</span
-					>
+					<span class="line-clamp-2 text-sm text-muted-foreground">
+						{notesSummary(exercise.notes)}
+					</span>
 				{/if}
 				<span class="flex flex-wrap gap-2 text-sm font-bold">
 					<span class="rounded-full bg-soft px-3 py-0.5 text-primary">Your household's</span>
 					{#if exercise.archived}
-						<span class="rounded-full border border-border px-3 py-0.5 text-muted-foreground"
-							>Archived</span
-						>
+						<span class="rounded-full border border-border px-3 py-0.5 text-muted-foreground">
+							Archived
+						</span>
 					{/if}
 				</span>
 			</span>
@@ -152,8 +152,10 @@
 							<span>Added “{added.title}”.</span>
 							<a
 								href={resolve('/(app)/library/[id]', { id: added.id })}
-								class="flex min-h-12 items-center font-bold text-primary underline">Open it</a
+								class="flex min-h-12 items-center font-bold text-primary underline"
 							>
+								Open it
+							</a>
 						</p>
 					{/if}
 				</div>

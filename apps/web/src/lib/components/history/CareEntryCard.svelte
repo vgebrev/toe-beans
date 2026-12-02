@@ -21,9 +21,11 @@
 
 <!-- At large text (ui.md §7) the badge moves under the title, as on Care's cards. -->
 {#snippet done(placement: string)}
-	<span class="{placement} shrink-0 rounded-full border border-border px-3 py-0.5 text-sm font-bold"
-		>Done</span
+	<span
+		class="{placement} shrink-0 rounded-full border border-border px-3 py-0.5 text-sm font-bold"
 	>
+		Done
+	</span>
 {/snippet}
 
 <a

@@ -170,9 +170,9 @@
 									<span class="flex min-w-0 flex-1 flex-col gap-1">
 										<span class="font-bold">{exercise.title}</span>
 										{#if exercise.notes}
-											<span class="line-clamp-2 text-sm text-muted-foreground"
-												>{notesSummary(exercise.notes)}</span
-											>
+											<span class="line-clamp-2 text-sm text-muted-foreground">
+												{notesSummary(exercise.notes)}
+											</span>
 										{/if}
 										{#if exercise.skillArea || exercise.archived}
 											<span class="text-sm text-muted-foreground">
@@ -210,9 +210,9 @@
 										<span class="line-clamp-2 text-sm text-muted-foreground">{exercise.goal}</span>
 										{@render note(exercise.id)}
 									</span>
-									<span class="shrink-0 rounded-full bg-soft px-3 py-0.5 text-sm font-bold"
-										>{exercise.suggestedDurationMin} min</span
-									>
+									<span class="shrink-0 rounded-full bg-soft px-3 py-0.5 text-sm font-bold">
+										{exercise.suggestedDurationMin} min
+									</span>
 									{@render chosenMark(exercise.id)}
 								</button>
 							</li>
@@ -232,8 +232,9 @@
 						onclick={() => add(query)}
 					>
 						<Icon name="add" class="shrink-0 text-primary" />
-						<span class="min-w-0 flex-1 break-words">Add “{query.trim()}” as your own exercise</span
-						>
+						<span class="min-w-0 flex-1 break-words">
+							Add “{query.trim()}” as your own exercise
+						</span>
 					</button>
 				{:else}
 					<button

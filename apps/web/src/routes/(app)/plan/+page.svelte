@@ -110,9 +110,9 @@
 					{weekRange(data.monday, undefined, data.today)}
 				</h2>
 				{#if !thisWeek}
-					<a href={resolve('/(app)/plan')} class="text-sm font-bold text-primary underline"
-						>Back to this week</a
-					>
+					<a href={resolve('/(app)/plan')} class="text-sm font-bold text-primary underline">
+						Back to this week
+					</a>
 				{/if}
 			</div>
 			{#if data.monday < lastMonday}

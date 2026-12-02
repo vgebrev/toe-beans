@@ -22,9 +22,9 @@
 	href={resolve('/(app)/events/[id]', { id: event.id })}
 	class="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3"
 >
-	<span class="w-12 shrink-0 font-bold tabular-nums"
-		><span class="sr-only">At </span>{event.time}</span
-	>
+	<span class="w-12 shrink-0 font-bold tabular-nums">
+		<span class="sr-only">At </span>{event.time}
+	</span>
 	{#if dog}
 		<DogAvatar {dog} size={36} />
 	{/if}

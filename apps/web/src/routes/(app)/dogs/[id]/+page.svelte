@@ -331,8 +331,9 @@
 			<Sheet.Content side="bottom" class="mx-auto max-w-xl px-4 pt-6 pb-4">
 				{#if confirming}
 					<Sheet.Header class="p-0 pr-12 text-left">
-						<Sheet.Title class="font-display text-xl font-semibold">Archive {dog.name}?</Sheet.Title
-						>
+						<Sheet.Title class="font-display text-xl font-semibold">
+							Archive {dog.name}?
+						</Sheet.Title>
 						<Sheet.Description class="text-base">
 							{dog.name}'s training, events and care stay in History. Their planned sessions are
 							cancelled, and their care tasks set aside with no reminders. They leave the dog

@@ -155,8 +155,10 @@
 					</span>
 					<a
 						href={resolve('/(app)/logs/[id]', { id: logged.id })}
-						class="flex min-h-12 items-center font-bold text-primary underline">See the log</a
+						class="flex min-h-12 items-center font-bold text-primary underline"
 					>
+						See the log
+					</a>
 				</p>
 			{/if}
 		</div>
@@ -203,9 +205,9 @@
 
 		<p class="text-sm text-muted-foreground">
 			Added by {own.createdBy}{#if own.updatedAt !== own.createdAt}
-				· Last edited by {own.updatedBy}{#if now}, <time datetime={own.updatedAt}
-						>{editedWhen(own.updatedAt, now, data.household.timeZone)}</time
-					>{/if}{/if}
+				· Last edited by {own.updatedBy}{#if now}, <time datetime={own.updatedAt}>
+						{editedWhen(own.updatedAt, now, data.household.timeZone)}
+					</time>{/if}{/if}
 		</p>
 
 		<div class="flex flex-wrap gap-2">
@@ -243,8 +245,10 @@
 					</span>
 					<a
 						href={resolve('/(app)/logs/[id]', { id: logged.id })}
-						class="flex min-h-12 items-center font-bold text-primary underline">See the log</a
+						class="flex min-h-12 items-center font-bold text-primary underline"
 					>
+						See the log
+					</a>
 				</p>
 			{/if}
 		</div>
@@ -338,11 +342,11 @@
 							<Icon name={source.kind} />
 							<span class="flex min-w-0 flex-1 flex-col">
 								<span>{source.title}</span>
-								<span class="text-sm font-normal text-muted-foreground"
-									>{source.kind === 'video' ? 'Video' : 'Article'} · {new URL(
+								<span class="text-sm font-normal text-muted-foreground">
+									{source.kind === 'video' ? 'Video' : 'Article'} · {new URL(
 										source.url
-									).hostname.replace(/^www\./, '')}</span
-								>
+									).hostname.replace(/^www\./, '')}
+								</span>
 							</span>
 							<Icon name="external" label="opens in a new tab" />
 						</a>

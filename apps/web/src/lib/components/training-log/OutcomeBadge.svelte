@@ -31,9 +31,10 @@
 >
 	<Icon name={label.icon} size={16} />
 	{#if count !== undefined && label.short !== label.full}
-		<span aria-hidden="true">{count} {label.short.toLowerCase()}</span><span class="sr-only"
-			>{count} {label.full.toLowerCase()}</span
-		>
+		<span aria-hidden="true">{count} {label.short.toLowerCase()}</span><span class="sr-only">
+			{count}
+			{label.full.toLowerCase()}
+		</span>
 	{:else if count !== undefined}
 		{count} {label.full.toLowerCase()}
 	{:else if short && label.short !== label.full}

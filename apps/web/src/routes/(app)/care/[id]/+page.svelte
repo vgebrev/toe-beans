@@ -303,9 +303,9 @@
 		<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 			{#if sheet === 'complete'}
 				<Sheet.Header class="p-0 pr-12 text-left">
-					<Sheet.Title class="font-display text-xl font-semibold"
-						>Mark {task.title} done</Sheet.Title
-					>
+					<Sheet.Title class="font-display text-xl font-semibold">
+						Mark {task.title} done
+					</Sheet.Title>
 					<Sheet.Description class="text-base">
 						For {dog?.name ?? 'your dog'}. It stays on Care with its history.
 					</Sheet.Description>

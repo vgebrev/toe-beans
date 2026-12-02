@@ -287,19 +287,19 @@
 		<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 			{#if sheet === 'change' && session.plan}
 				<Sheet.Header class="p-0 pr-12 text-left">
-					<Sheet.Title class="font-display text-xl font-semibold"
-						>Change which sessions?</Sheet.Title
-					>
+					<Sheet.Title class="font-display text-xl font-semibold">
+						Change which sessions?
+					</Sheet.Title>
 					<Sheet.Description class="text-base">
 						It's part of a repeating plan: {repeatSummary(session.plan)}.
 					</Sheet.Description>
 				</Sheet.Header>
-				<a href={editHref('this')} class={buttonVariants({ variant: 'outline' })}
-					>This session only</a
-				>
-				<a href={editHref('following')} class={buttonVariants({ variant: 'outline' })}
-					>This and following</a
-				>
+				<a href={editHref('this')} class={buttonVariants({ variant: 'outline' })}>
+					This session only
+				</a>
+				<a href={editHref('following')} class={buttonVariants({ variant: 'outline' })}>
+					This and following
+				</a>
 			{:else if sheet === 'cancel'}
 				<Sheet.Header class="p-0 pr-12 text-left">
 					<Sheet.Title class="font-display text-xl font-semibold">

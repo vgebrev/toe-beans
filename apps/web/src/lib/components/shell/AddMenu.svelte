@@ -184,16 +184,18 @@
 			>
 				<span class="flex-1 py-2">{snack.text}</span>
 				{#if snack.action}
-					<Button variant="ghost" class="px-2 font-bold text-primary" onclick={snack.action.run}
-						>{snack.action.label}</Button
-					>
+					<Button variant="ghost" class="px-2 font-bold text-primary" onclick={snack.action.run}>
+						{snack.action.label}
+					</Button>
 				{:else if snack.href}
 					<!-- snack.href was resolved when it was set. -->
 					<!-- eslint-disable svelte/no-navigation-without-resolve -->
 					<a
 						href={snack.href}
-						class="flex min-h-12 items-center px-2 font-bold text-primary underline">{snack.link}</a
+						class="flex min-h-12 items-center px-2 font-bold text-primary underline"
 					>
+						{snack.link}
+					</a>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				{/if}
 				<Button variant="ghost" size="icon" aria-label="Dismiss" onclick={() => (snack = null)}>
@@ -247,9 +249,9 @@
 								<Icon name="vaccination" size={24} class="text-primary" />
 								<span class="flex flex-1 flex-col">
 									Add care task
-									<span class="text-sm font-normal text-muted-foreground"
-										>A vaccination, deworming, a vet visit…</span
-									>
+									<span class="text-sm font-normal text-muted-foreground">
+										A vaccination, deworming, a vet visit…
+									</span>
 								</span>
 							</a>
 						</li>
@@ -261,8 +263,9 @@
 								<Icon name="schedule" size={24} class="text-primary" />
 								<span class="flex flex-1 flex-col">
 									Schedule session
-									<span class="text-sm font-normal text-muted-foreground">Plan one or a repeat</span
-									>
+									<span class="text-sm font-normal text-muted-foreground">
+										Plan one or a repeat
+									</span>
 								</span>
 							</a>
 						</li>
