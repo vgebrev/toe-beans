@@ -11,10 +11,11 @@ function show({ value, start, end }: { value: string; start: number; end: number
 /** Reads a selection marked with `[` `]`, or a caret with `|`. */
 function at(marked: string): [string, number, number] {
 	const caret = marked.indexOf('|');
-	if (caret !== -1) return [marked.replace('|', ''), caret, caret];
+	if (caret !== -1) return [marked.slice(0, caret) + marked.slice(caret + 1), caret, caret];
 	const start = marked.indexOf('[');
-	const end = marked.indexOf(']') - 1;
-	return [marked.replace('[', '').replace(']', ''), start, end];
+	const close = marked.indexOf(']');
+	const value = marked.slice(0, start) + marked.slice(start + 1, close) + marked.slice(close + 1);
+	return [value, start, close - 1];
 }
 
 describe('toggleWrap', () => {

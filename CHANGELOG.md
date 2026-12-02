@@ -5,8 +5,8 @@ whole repo (architecture D40). Add a line under **Unreleased** when a change lan
 `### Added`, `### Changed`, `### Fixed`, `### Removed` or `### Security`. `pnpm release` turns
 Unreleased into the next version, and the deploy publishes that section as the GitHub Release
 (`docs/runbooks/releasing.md`). Versions follow [SemVer](https://semver.org): a major for a
-change people must act on (signing in again, a lost setting), a minor for new features, a patch
-for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the release.
+change people must act on (signing in again, a lost setting) or a large set of new features at
+once (a phase, like 2.0.0), a minor for new features, a patch for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the release.
 
 ## Unreleased
 
@@ -77,7 +77,9 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
   older tasks no longer drop off after the last 100.
 
 - The page about Toe Beans now says it works in any modern browser, and best in Chrome on
-  Android, rather than that it's made for Chrome on Android.
+  Android, rather than that it's made for Chrome on Android. It also mentions goals, the last
+  week, ideas for your puppy's age, your own exercises and care records, and its pictures of the
+  app are up to date.
 
 ### Fixed
 

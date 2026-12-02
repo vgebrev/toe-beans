@@ -1,9 +1,9 @@
 # Toe Beans — UI and Interaction Design
 
-**Version:** 0.62 (draft for iteration)
+**Version:** 0.63 (draft for iteration)
 **Date:** 2 December 2026
 **Status:** Proposed. Review-round decisions in §8 are accepted.
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.72
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.73
 
 **Changes in 0.7:** the logo landed (S0.9). The mark is now a **TB monogram** with four toe beans above it and a heart-shaped bean in the B, from the AI-assisted design board (Monogram Iteration B), replacing the placeholder paw. It was traced from the board and cleaned up rather than redrawn by hand; the variants are the brown-on-cream mark, a cream-on-brown app-icon tile (favicon and maskable) and a white badge. The wordmark uses Fredoka Bold to match the board (§6.4 Logo).
 
@@ -104,6 +104,8 @@
 **Changes in 0.61:** quiet hours (backlog P1-H, architecture 1.71 D55, FR-12): J7's *What to remind you of* gains *Quiet hours*, a switch with *From* and *To* times, after *Care tasks*, and a line saying what they do.
 
 **Changes in 0.62:** Back follows the person's steps (backlog P1-K, architecture 1.72 D56, NFR-03), agreed with the owner: new §5.7. The phone's Back closes an open sheet (the *Add* menu, a filter, an overflow menu, a form sheet) and the page stays; a sheet leading to the next is one step; Back on a sheet with something typed in it does what its × does; a reload opens the page without the sheet; sheets don't join the back-link trail (§2.1).
+
+**Changes in 0.63:** §4.9, the landing page brought up to P1 for 2.0.0: *Track* names training goals and the last week, *Discover* the age-aware ideas and the household's own exercises, and *Everyone on the same page* each dog's care records. Its screenshots retaken after P1-I's sort buttons.
 
 **Changes in 0.54:** a household's own exercises as built (backlog P1-J, architecture 1.65 D49): J4 and §4.6 say what changed from the plan. The add sheet's skill area is the phone's own select, not a filter button, as a sheet on a sheet is what §5.1 avoids. A clashing name offers *Choose “…” instead* in the picker and links to the exercise on the Library. History's exercise filter lists archived ones too. A session cancelled with its exercise can't go back in the plan until the exercise is brought back.
 
@@ -469,7 +471,7 @@ On More as **Household & invites**, showing the household's name; the page keeps
 
 - **Header:** the mark and wordmark, and *Sign in*. On a wide screen, *How it works* and *For your household* jump down the page.
 - **Hero:** "Raise your puppy together." and a line on what it's for, then *Get started, it's free* and *I already have an account*, both to sign-in (the provider's page offers sign-up), and "Works in any modern browser, and best in Chrome on Android". Beside it on a wide screen, below it on a phone, Today in a phone frame.
-- **Plan, track, discover:** the pillars of requirements §1, a card each with its name over its question (*0.50*).
+- **Plan, track, discover:** the pillars of requirements §1, a card each with its name over its question (*0.50*). *Track* mentions training goals and the last week, and *Discover* the ideas for the puppy's age and the household's own exercises (*0.63*).
 - **Practice isn't a test:** principle 4 in a line, the four outcome badges exactly as the app draws them, and the *Log practice* sheet with *Not assessed* chosen.
 - **Made for the whole household:** shared by invitation, reminders that arrive with the app closed, kind training, private and free (no ads, tracking or analytics; the household's data can be downloaded).
 - **Closing:** "Ready when your puppy is" and *Get started*.

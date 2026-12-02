@@ -20,7 +20,7 @@ describe('notesHtml', () => {
 		const html = notesHtml(
 			'<script>alert(1)</script>\n\nA <img src=x onerror="alert(1)"> treat <b>here</b>'
 		);
-		expect(html).not.toMatch(/<script|<img|<b>/);
+		expect(html).not.toMatch(/<script|<img|<b>/i);
 		expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
 		expect(html).toContain('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
 	});

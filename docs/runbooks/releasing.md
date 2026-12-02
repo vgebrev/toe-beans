@@ -6,7 +6,7 @@ notes, and each deploy to prod tags `vX.Y.Z` and publishes a GitHub Release. Thi
 
 | | |
 |---|---|
-| Version | SemVer, `X.Y.Z` or a candidate `X.Y.Z-rc.N`. Major: people must act (sign in again, a lost setting). Minor: new features. Patch: fixes |
+| Version | SemVer, `X.Y.Z` or a candidate `X.Y.Z-rc.N`. Major: people must act (sign in again, a lost setting), or a large set of new features lands at once (a phase, like P1 in 2.0.0). Minor: new features. Patch: fixes |
 | Notes | `CHANGELOG.md`, under *Unreleased*, one line per change people would notice, as it lands |
 | Tool | `pnpm release` (`tools/release`) |
 | Gate | CI's *Version and release notes* job: on a PR into main, a version above every tag, with notes |
