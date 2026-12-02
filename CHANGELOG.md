@@ -10,6 +10,8 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-02
+
 ### Added
 
 - *Quiet hours* in Settings → Notifications: choose a time, overnight for example, when you get

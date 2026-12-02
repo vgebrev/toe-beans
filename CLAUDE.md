@@ -16,7 +16,7 @@ Run from the repo root (Node ≥ 24, pnpm 10):
 - `pnpm check`: type-check every package (`tsc`, and `svelte-check` for `apps/web`)
 - `pnpm test`: all Vitest unit tests. One file: `pnpm test packages/backend/src/domain/result.test.ts`; by name: `pnpm test -t 'narrows on ok'`
 - `pnpm seed:household [email]`: a household with two busy years of records (`packages/backend/test/big-household.ts`) in the dev database, owned by a new user with that email (an example.com one by default); signing in with the email links to it. Never against prod. It runs the TypeScript straight through Node (`packages/backend/scripts/ts-imports.mjs`)
-- `pnpm content:check`: the exercise library gate (architecture §3.8) on `content/exercises/`; also part of `pnpm test`. `content/README.md` is the authoring guide
+- `pnpm content:check`: the content gate (architecture §3.8) on `content/exercises/` and the starter plan's care prompts in `content/checkpoints/`; also part of `pnpm test`. `content/README.md` is the authoring guide
 - `pnpm test:integration`: `*.integration.test.ts` against MongoDB in Docker (Testcontainers; needs Docker running)
 - `pnpm test:e2e`: Playwright (`apps/web/e2e`) against the production build on emulated Galaxy S23 FE and Redmi Note 12 Pro. Needs Mongo and the mock provider like `pnpm dev` (database `toe-beans-e2e`; it always signs in through the mock, whatever `.env` says) and Chromium (`pnpm --filter @toe-beans/web exec playwright install chromium`). One project: `pnpm test:e2e --project=galaxy-s23-fe` (keep the `=` when a file or `-g` follows)
 - `pnpm build`: production build of `apps/web` (adapter-node, output in `apps/web/build`)
@@ -61,6 +61,9 @@ These are fixed at the product level. Don't deviate without a recorded scope cha
 - Optional session context: emotional state (`Relaxed/confident | Uncertain | Stressed/overwhelmed`), environment, duration and notes. No repetition or success-per-attempt counters in the MVP.
 - Skipped or cancelled planned sessions don't count as completed. Rescheduling a session must also update its pending reminders.
 - **Training exercises are a curated, read-only starter library** (`content/exercises`), and a household can add **its own** (requirements 1.3, architecture D49): household data in Mongo, never shared beyond it, never shown as reviewed content, read with the library through one catalogue. The shared **cue dictionary** is editable.
+- **Training goals (D52):** one per dog and exercise. Caregivers set the stage; recent outcomes are shown as a guide and never move it. Each change is appended to the goal's history.
+- **The starter plan (D54)** suggests, never prescribes: no sequence beyond "start this first", no dates on care prompts, and prod shows only plan tags and care prompts with a review (`reviewedBy`/`reviewedAt`).
+- **Quiet hours (D55)** are per person: a training reminder due inside them is dropped, a care reminder held to their end.
 - Invitations come as email invites or shareable links. Links must expire or be revocable, and invitees must authenticate before joining.
 - Conflicting edits must not silently overwrite data (NFR-13). Live real-time UI updates aren't required.
 - Content must favour reward-based, gradual-exposure training and avoid punitive techniques. Care milestones are configurable and are not medical prescriptions (NFR-14).
