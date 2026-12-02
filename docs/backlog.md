@@ -1,6 +1,6 @@
 # Toe Beans — Backlog
 
-**Version:** 0.129 (draft for iteration)
+**Version:** 0.130 (draft for iteration)
 **Date:** 2 December 2026
 **Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.72, `docs/ui.md` v0.62
 
@@ -238,6 +238,8 @@
 
 **Changes in 0.129:** P1-K agreed with the owner and built (architecture 1.72 D56, ui.md 0.62 §5.7): the phone's Back closes an open sheet and the page stays. Tried on a phone by the owner, so P1-K is done. Inputs moved to architecture 1.72 and ui 0.62.
 
+**Changes in 0.130:** P1-B's six care prompts (`content/checkpoints/`) approved by the owner (D54), so prod suggests them on each dog's *Care* tab. Dependency refresh before 2.0.0 (Dependabot #36–#38), no change to the plan.
+
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
 **Changes in 0.50:** S15.1 gains (j), a banner offering *Refresh* once a new version is deployed (ui 0.34 §5.2), from the owner. Built and covered by an e2e check; it can only be seen across a real deploy, so the owner tries it on prod after the next one. Inputs moved to ui 0.34.
@@ -431,8 +433,9 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | 2026-12-02 | P1-B's plan tags reviewed by the owner, and two exercises added from puppy school, *Leave it* and *Calm earns a reward*. Tried on a phone by the owner, so P1-B is done; the care prompts stay hidden on prod until reviewed. Next: P1-H. |
 | 2026-12-02 | P1-H agreed with the owner (D55) and built: *Quiet hours* on Settings → Notifications. Tried by the owner on a phone and desktop Chrome, so P1-H is done. |
 | 2026-12-02 | P1-K agreed with the owner (D56, ui.md §5.7) and built: the phone's Back closes an open sheet and the page stays. Tried on a phone by the owner, so P1-K is done. |
+| 2026-12-02 | P1-B's care prompts approved by the owner, so *To ask your vet about* shows on prod. Dependencies refreshed for 2.0.0: web-push 4 (named imports), tailwind-variants 4 and 25 minor updates. |
 
-**Next up:** the rest of P1 to plan. P1-B's care prompts go to the vet and behaviourist for review; each shows on prod once its `reviewedBy` is set.
+**Next up:** the rest of P1 to plan.
 
 ---
 

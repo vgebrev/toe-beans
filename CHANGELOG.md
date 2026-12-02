@@ -21,7 +21,7 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
   never with a date. *Set a goal* takes one up, *Add to care* opens a care task with the date
   left for you, and *Dismiss* sets one aside (you can bring it back). These are ideas, not a
   programme: if your puppy school or trainer has a plan, follow theirs. Suggestions appear as
-  each is checked by a trainer.
+  each is checked.
 
 - Two exercises from puppy school in the library, under *Settling*: *Leave it*, turning away from
   a treat in your hand or on the floor, and *Calm earns a reward*, where your puppy works out that
