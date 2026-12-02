@@ -46,7 +46,8 @@ export const sessionDto = (
 		exercise: {
 			id: session.exerciseId,
 			title: exercise?.title ?? session.exerciseId,
-			...(exercise && { minutes: exercise.suggestedDurationMin })
+			...(exercise?.minutes !== undefined && { minutes: exercise.minutes }),
+			...(exercise?.own && { own: true as const })
 		},
 		scheduledAt: session.scheduledAt.toISOString(),
 		date,

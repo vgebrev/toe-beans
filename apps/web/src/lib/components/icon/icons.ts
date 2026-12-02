@@ -10,6 +10,10 @@ export type IconSvgElement = readonly (readonly [
 
 import {
 	Add01Icon,
+	ArrowUpRight01Icon,
+	Award01Icon,
+	Flag02Icon,
+	PauseCircleIcon,
 	Hospital01Icon,
 	Mortarboard02Icon,
 	CheckmarkCircle02Icon,
@@ -72,7 +76,24 @@ import {
 	Video01Icon,
 	WalkingIcon,
 	WifiDisconnected01Icon,
-	Refresh01Icon
+	Refresh01Icon,
+	SortByDown02Icon,
+	SortByUp02Icon,
+	TextBoldIcon,
+	TextItalicIcon,
+	LeftToRightListBulletIcon,
+	LeftToRightListNumberIcon,
+	ViewIcon,
+	BedIcon,
+	MapsLocation01Icon,
+	ScissorIcon,
+	Sun01Icon,
+	CallIcon,
+	ContactBookIcon,
+	Location01Icon,
+	Mail01Icon,
+	MedicalFileIcon,
+	WeightScaleIcon
 } from '@hugeicons/core-free-icons';
 
 /**
@@ -104,6 +125,9 @@ export const icons = {
 	back: ArrowLeft01Icon,
 	forward: ArrowRight01Icon,
 	expand: ArrowDown01Icon,
+	// A list's order (ui.md §5.1): time running down the list, earliest at the top, or up it.
+	sortEarliest: SortByDown02Icon,
+	sortLatest: SortByUp02Icon,
 	close: Cancel01Icon,
 	done: Tick02Icon,
 	overflow: MoreVerticalIcon,
@@ -150,6 +174,12 @@ export const icons = {
 	skip: NextIcon,
 	restore: ArrowTurnBackwardIcon,
 	search: Search01Icon,
+	// The notes toolbar (ui.md §4.6): light Markdown for how a household does its own exercise
+	bold: TextBoldIcon,
+	italic: TextItalicIcon,
+	bullets: LeftToRightListBulletIcon,
+	numbers: LeftToRightListNumberIcon,
+	preview: ViewIcon,
 	// The quick log (ui.md §4.2) and outcome badges (§6.4): an icon beside every label
 	log: TaskDone01Icon,
 	minus: MinusSignIcon,
@@ -168,7 +198,23 @@ export const icons = {
 	'event-other': NoteIcon,
 	// The care calendar (ui.md J6): each category, the rest reusing the pets and care icons
 	'care-puppy-school': Mortarboard02Icon,
-	'care-sterilisation': Hospital01Icon
+	'care-sterilisation': Hospital01Icon,
+	// Care records and contacts (ui.md §4.5, D51)
+	contacts: ContactBookIcon,
+	grooming: ScissorIcon,
+	daycare: Sun01Icon,
+	boarding: BedIcon,
+	call: CallIcon,
+	email: Mail01Icon,
+	address: Location01Icon,
+	directions: MapsLocation01Icon,
+	weight: WeightScaleIcon,
+	'health-note': MedicalFileIcon,
+	// Training goals (ui.md §4.5, D52)
+	goal: Flag02Icon,
+	'goal-achieved': Award01Icon,
+	'goal-set-aside': PauseCircleIcon,
+	'move-on': ArrowUpRight01Icon
 } satisfies Record<string, IconSvgElement>;
 
 export type IconName = keyof typeof icons;

@@ -21,6 +21,8 @@ declare global {
 			notice?: string;
 			/** A log or event just deleted, for History's *Undo* (ui.md J8). */
 			deleted?: import('#lib/history/deleted.js').Deleted;
+			/** The sheets open in this history entry, the top one last, so Back closes them (ui.md §5.7). */
+			sheets?: string[];
 		}
 		// interface Platform {}
 	}

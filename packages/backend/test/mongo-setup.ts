@@ -16,6 +16,10 @@ const IMAGE = process.env.MONGO_TEST_IMAGE ?? 'mongodb/mongodb-atlas-local:8.0';
 export default async function setup(project: TestProject) {
 	const container = await new GenericContainer(IMAGE)
 		.withExposedPorts(27017)
+		// Each test file has its own database, and each collection and index is a file to
+		// WiredTiger. Docker's default open-file limit ran out as migrations added indexes, and
+		// mongod aborts on "Too many open files".
+		.withUlimits({ nofile: { soft: 64_000, hard: 64_000 } })
 		// The image's own health check polls every 30 s; poll faster so the run starts sooner.
 		.withHealthCheck({
 			test: ['CMD', '/usr/local/bin/runner', 'healthcheck'],

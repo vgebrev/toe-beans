@@ -146,6 +146,17 @@
 			<Icon name="forward" class="text-muted-foreground" />
 		</a>
 		<a
+			href={resolve('/(app)/contacts')}
+			class="flex min-h-12 items-center gap-3 rounded-2xl border border-border px-4 py-3"
+		>
+			<Icon name="contacts" class="text-primary" />
+			<span class="flex min-w-0 flex-1 flex-col">
+				<span class="font-bold">Contacts</span>
+				<span class="truncate text-sm text-muted-foreground">Your vet and others who help</span>
+			</span>
+			<Icon name="forward" class="text-muted-foreground" />
+		</a>
+		<a
 			href={resolve('/(app)/library')}
 			class="flex min-h-12 items-center gap-3 rounded-2xl border border-border px-4 py-3"
 		>
@@ -185,8 +196,9 @@
 			<Icon name="notifications" class="text-primary" />
 			<span class="flex min-w-0 flex-1 flex-col">
 				<span class="font-bold">Notifications</span>
-				<span class="truncate text-sm text-muted-foreground">Training reminders on this device</span
-				>
+				<span class="truncate text-sm text-muted-foreground">
+					Training reminders on this device
+				</span>
 			</span>
 			<Icon name="forward" class="text-muted-foreground" />
 		</a>

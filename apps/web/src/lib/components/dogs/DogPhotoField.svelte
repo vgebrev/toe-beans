@@ -15,8 +15,6 @@
 		onchosen?: () => void;
 	}
 
-	// `photo` is written here and read by the form that binds it, which ESLint can't see.
-	// eslint-disable-next-line no-useless-assignment
 	let { photo = $bindable(null), error, onchosen }: Props = $props();
 
 	let open = $state(false);

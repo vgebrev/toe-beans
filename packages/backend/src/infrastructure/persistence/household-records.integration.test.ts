@@ -35,9 +35,11 @@ describe('mongoHouseholdRecords (D46)', () => {
 		const written = new Map<string, Id[]>();
 		for (const name of EXPORTED_COLLECTIONS) {
 			for (const householdId of [mine, theirs]) {
+				// A dogId of its own, so goals' unique (household, dog, exercise) index takes both.
 				const docs = [ids.next(), ids.next()].map((_id) => ({
 					_id,
 					householdId,
+					dogId: _id,
 					schemaVersion: 1
 				}));
 				await db.mongo.db.collection(name).insertMany(docs as never[]);

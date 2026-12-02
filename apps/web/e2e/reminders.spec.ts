@@ -221,6 +221,53 @@ test('care reminders: days before and the time of day are saved, and one arrives
 	expect(await pushesFor(sub)).toHaveLength(1);
 });
 
+test('quiet hours are saved, say what they do, and keep a training reminder from coming (D55)', async ({
+	page,
+	baseURL
+}) => {
+	const dog = (await ownHousehold(page, baseURL!, { dogs: ['Ripley'] }))[0]!;
+	const sub = fakeSubscription();
+	await fakePushInBrowser(page, sub);
+	await turnOn(page);
+
+	await expect(page.getByLabel('Quiet hours start')).toBeDisabled();
+	await page.getByRole('switch', { name: 'Quiet hours' }).click();
+	await expect(page.getByText('Saved.')).toBeVisible();
+	const mark = await nextMark();
+	const from = onClock(mark).time;
+	const to = onClock(new Date(mark.getTime() + 60 * 60_000)).time;
+	// One at a time, never the same as the other end (07:00 and 21:00 to start).
+	const order: ['start' | 'end', string][] =
+		from === '07:00'
+			? [
+					['end', to],
+					['start', from]
+				]
+			: [
+					['start', from],
+					['end', to]
+				];
+	for (const [end, time] of order) {
+		await page.getByLabel(`Quiet hours ${end}`).fill(time);
+		await page.getByLabel(`Quiet hours ${end}`).blur();
+	}
+	await expect
+		.poll(async () => (await (await page.request.get('/api/v1/reminders')).json()).preference)
+		.toMatchObject({ quiet: true, quietFrom: from, quietTo: to });
+	await expect(page.getByText(`No reminders from ${from} to ${to}`)).toBeVisible();
+
+	// The same time at both ends is refused on the page, and nothing is saved.
+	await page.getByLabel('Quiet hours end').fill(from);
+	await page.getByLabel('Quiet hours end').blur();
+	await expect(page.getByRole('alert')).toHaveText('Quiet hours need a different start and end.');
+	await expect(page.getByLabel('Quiet hours end')).toHaveValue(to);
+
+	await schedule(page, baseURL!, dog.id, mark);
+	await page.goto('about:blank');
+	await runTick(page);
+	expect(await pushesFor(sub)).toEqual([]);
+});
+
 test('the delayed test: due in 3 minutes, and the service worker reports its arrival', async ({
 	page,
 	baseURL

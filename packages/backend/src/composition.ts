@@ -16,7 +16,8 @@ import {
 } from './infrastructure/error-reporting/sentry.js';
 import {
 	findContentDirectory,
-	loadExerciseCatalogue
+	loadCheckpoints,
+	loadExerciseLibrary
 } from './infrastructure/content/exercise-files.js';
 import { createEmailSender } from './infrastructure/email/index.js';
 import { createPhotoStore, sharpPhotoProcessor } from './infrastructure/photos/index.js';
@@ -27,6 +28,12 @@ import {
 	mongoUsers
 } from './infrastructure/persistence/auth-collections.js';
 import { mongoCues } from './infrastructure/persistence/cue-collection.js';
+import {
+	mongoContacts,
+	mongoHealthNotes,
+	mongoWeights
+} from './infrastructure/persistence/care-record-collections.js';
+import { mongoHouseholdExercises } from './infrastructure/persistence/household-exercise-collection.js';
 import { mongoDogs } from './infrastructure/persistence/dog-collection.js';
 import {
 	mongoHouseholdData,
@@ -40,6 +47,8 @@ import {
 import { mongoSessionLogs } from './infrastructure/persistence/session-log-collection.js';
 import { mongoBehaviourEvents } from './infrastructure/persistence/behaviour-event-collection.js';
 import { mongoCareTasks } from './infrastructure/persistence/care-task-collection.js';
+import { mongoGoals } from './infrastructure/persistence/goal-collection.js';
+import { mongoSuggestionDismissals } from './infrastructure/persistence/suggestion-dismissal-collection.js';
 import {
 	mongoPushDevices,
 	mongoReminderPreferences,
@@ -98,13 +107,12 @@ export async function createBackend(
 
 	// Before Mongo: a bad library is the cheaper failure to find (architecture §3.8).
 	let exercises;
+	let checkpoints;
 	try {
-		exercises =
-			overrides.exercises ??
-			(await loadExerciseCatalogue(config.contentDir ?? findContentDirectory(), {
-				strict: config.appEnv === 'prod',
-				logger
-			}));
+		const contentDir = config.contentDir ?? findContentDirectory();
+		const content = { strict: config.appEnv === 'prod', logger };
+		exercises = overrides.exercises ?? (await loadExerciseLibrary(contentDir, content));
+		checkpoints = overrides.checkpoints ?? (await loadCheckpoints(contentDir, content));
 	} catch (err) {
 		logger.error('could not load the exercise library', { err });
 		throw err;
@@ -166,12 +174,20 @@ export async function createBackend(
 		photos: overrides.photos ?? createPhotoStore(config.photos),
 		photoProcessor: overrides.photoProcessor ?? sharpPhotoProcessor(),
 		exercises,
+		householdExercises: overrides.householdExercises ?? mongoHouseholdExercises(mongo.db, clock),
 		cues: overrides.cues ?? mongoCues(mongo.db, clock),
 		plans: overrides.plans ?? mongoTrainingPlans(mongo.db, clock),
 		plannedSessions: overrides.plannedSessions ?? mongoPlannedSessions(mongo.db, clock),
 		sessionLogs: overrides.sessionLogs ?? mongoSessionLogs(mongo.db, clock),
 		behaviourEvents: overrides.behaviourEvents ?? mongoBehaviourEvents(mongo.db, clock),
 		careTasks: overrides.careTasks ?? mongoCareTasks(mongo.db, clock),
+		contacts: overrides.contacts ?? mongoContacts(mongo.db, clock),
+		weights: overrides.weights ?? mongoWeights(mongo.db, clock),
+		healthNotes: overrides.healthNotes ?? mongoHealthNotes(mongo.db, clock),
+		goals: overrides.goals ?? mongoGoals(mongo.db, clock),
+		checkpoints,
+		suggestionDismissals:
+			overrides.suggestionDismissals ?? mongoSuggestionDismissals(mongo.db, clock),
 		pushDevices: overrides.pushDevices ?? mongoPushDevices(mongo.db, clock),
 		reminderPreferences: overrides.reminderPreferences ?? mongoReminderPreferences(mongo.db),
 		reminders: overrides.reminders ?? mongoReminders(mongo.db, clock),

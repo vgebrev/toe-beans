@@ -22,6 +22,22 @@ export interface ExerciseSource {
 	kind: 'article' | 'video';
 }
 
+/**
+ * Where an exercise sits in the starter plan (FR-13, D54): the youngest age it's suggested at, the
+ * exercises a dog should have started first, and whether it's best begun young. No upper age: an
+ * older dog is offered everything. Reviewed on its own, so an exercise can ship before its place in
+ * the plan is checked; an unreviewed plan isn't suggested in prod.
+ */
+export interface ExercisePlan {
+	fromWeeks: number;
+	after: readonly string[];
+	/** Listed first while the dog is under `EARLY_UNTIL_WEEKS`: socialisation and toileting. */
+	early: boolean;
+	/** One line shown with the suggestion. */
+	why: string;
+	review?: { by: string; at: string };
+}
+
 export interface Exercise {
 	/** A stable slug, e.g. `recall-basics`. Logs keep it, so it never changes once shipped. */
 	id: string;
@@ -41,6 +57,8 @@ export interface Exercise {
 	review?: { by: string; at: string };
 	/** Flagged terms the reviewer read in context and kept (see `flaggedTerms`). */
 	reviewedTerms: readonly string[];
+	/** Left out, the exercise is never suggested by the starter plan. */
+	plan?: ExercisePlan;
 }
 
 /**
@@ -71,7 +89,8 @@ const textOf = (e: Exercise): [field: string, text: string][] => [
 	...e.steps.map((s, i): [string, string] => [`steps[${i}]`, s]),
 	['successCriteria', e.successCriteria],
 	['ifStruggling', e.ifStruggling],
-	...(e.safetyNotes ? [['safetyNotes', e.safetyNotes] as [string, string]] : [])
+	...(e.safetyNotes ? [['safetyNotes', e.safetyNotes] as [string, string]] : []),
+	...(e.plan ? [['plan.why', e.plan.why] as [string, string]] : [])
 ];
 
 /** Every flagged term in the exercise's text, with where it was found. */
@@ -109,10 +128,38 @@ export function libraryProblems(exercises: readonly Exercise[]): string[] {
 			}
 		}
 	}
+	problems.push(...planProblems(exercises));
 	const covered = new Set(exercises.map((e) => e.skillArea));
 	for (const area of SKILL_AREAS) {
 		if (!covered.has(area)) problems.push(`no exercise covers the "${area}" skill area (FR-03)`);
 	}
+	return problems;
+}
+
+/**
+ * A plan that can't be followed: an `after` naming no exercise, or itself, or a loop of them, which
+ * would leave an exercise never suggested.
+ */
+function planProblems(exercises: readonly Exercise[]): string[] {
+	const problems: string[] = [];
+	const byId = new Map(exercises.map((e) => [e.id, e]));
+	for (const e of exercises) {
+		for (const id of e.plan?.after ?? []) {
+			const first = byId.get(id);
+			if (!first) problems.push(`${e.id}: plan.after names "${id}", which isn't in the library`);
+			else if (!first.plan) problems.push(`${e.id}: plan.after names "${id}", which has no plan`);
+		}
+	}
+	const looping = new Set<string>();
+	const visit = (id: string, path: readonly string[]): void => {
+		if (path.includes(id)) {
+			looping.add(id);
+			return;
+		}
+		for (const next of byId.get(id)?.plan?.after ?? []) visit(next, [...path, id]);
+	};
+	for (const e of exercises) if (e.plan) visit(e.id, []);
+	for (const id of looping) problems.push(`${id}: plan.after leads back to itself`);
 	return problems;
 }
 

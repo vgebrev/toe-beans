@@ -15,6 +15,7 @@ import type { PlannerContext } from '../auth/auth.js';
 import { createSessionLogs } from '../training-log/session-logs.js';
 import { careAt, createHistory, decodeCursor, encodeCursor, type HistoryEntry } from './history.js';
 import { silentLogger } from '../../testing/logger.js';
+import { memoryHouseholdExercises } from '../../testing/household-exercises.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg.
 const at = new Date('2026-11-10T15:00:00Z');
@@ -51,6 +52,7 @@ async function setup() {
 		behaviourEvents,
 		careTasks,
 		users,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises,
 		clock,
 		ids,
@@ -247,6 +249,34 @@ describe('the history timeline', () => {
 		expect(seen).toHaveLength(made.length);
 		expect(new Set(seen)).toEqual(new Set(made.map((m) => m.id)));
 		expect(seen.at(-1)).toBe(made.at(-1)!.id);
+	});
+
+	it('lists oldest first when asked, care closing its day, the cursor counting forwards (P1-I)', async () => {
+		const { history, logAt, eventAt, careDone } = await setup();
+		const ninth = await eventAt(new Date('2026-11-09T07:00:00Z'));
+		const careNinth = await careDone('2026-11-09');
+		const sameDay = [await careDone('2026-11-10'), await careDone('2026-11-10')];
+		const log = await logAt(hours(0));
+		const tenth = sameDay.map((t) => t.id).sort();
+		const page = await history.list(sam, { order: 'oldest' });
+		if (!page.ok) throw new Error(JSON.stringify(page.error));
+		expect(idsOf(page.value.entries)).toEqual([ninth.id, careNinth.id, log.id, ...tenth]);
+
+		// A page at a time, ending on a timed entry and then on care, nothing skipped or repeated.
+		const seen: string[] = [];
+		let cursor: string | undefined;
+		for (let round = 0; round < 10; round++) {
+			const next = await history.list(sam, { order: 'oldest', cursor }, 1);
+			if (!next.ok) throw new Error(JSON.stringify(next.error));
+			seen.push(...idsOf(next.value.entries));
+			cursor = next.value.next;
+			if (!cursor) break;
+		}
+		expect(seen).toEqual(idsOf(page.value.entries));
+		expect(await history.list(sam, { order: 'up' })).toMatchObject({
+			ok: false,
+			error: { fields: { order: ['Choose newest or oldest first.'] } }
+		});
 	});
 
 	it('filters care by type, dog and dates, and leaves it out for an exercise or events', async () => {

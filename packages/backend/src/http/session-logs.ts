@@ -37,7 +37,8 @@ export const sessionLogDto = (
 		exercise: {
 			id: log.exerciseId,
 			title: exercise?.title ?? log.exerciseId,
-			...(exercise && { minutes: exercise.suggestedDurationMin })
+			...(exercise?.minutes !== undefined && { minutes: exercise.minutes }),
+			...(exercise?.own && { own: true as const })
 		},
 		...(log.plannedSessionId && { plannedSessionId: log.plannedSessionId }),
 		practisedAt: log.practisedAt.toISOString(),

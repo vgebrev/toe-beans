@@ -37,3 +37,43 @@ Common ground:
 - Duration first, then distance, then distraction, one at a time, making the others easier while a new one is added. Always go back to the dog rather than calling them out.
 - Puppies: short stays, little or no distance at first, short sessions spread through the day.
 - If the dog breaks, no reward and no fuss; ask again and make it easier. The AKC says not to punish; Oregon Humane uses a mild "too bad" marker, which we leave out.
+
+## Leave it (from puppy school, 1 Dec 2026)
+
+- [How to teach "leave it"](https://ontariospca.ca/blog/how-to-teach-leave-it/) — Ontario SPCA
+- [How to Teach "Leave It"](https://www.torontohumanesociety.com/wp-content/uploads/2023/11/How-to-Teach-Leave-It.pdf) — Toronto Humane Society (PDF)
+- [‘Leave It’ Command: Training Your Dog to Ignore Food and Other Items](https://www.akc.org/expert-advice/training/teach-leave-it/) — American Kennel Club
+- Cross-check: the RSPCA's "Train your dog to leave" and Purina UK's guide (sponsored, so not cited)
+
+Common ground:
+
+- A treat in a closed hand the puppy may sniff and lick; wait until they move away, look away or stop, then mark and reward.
+- Reward from the other hand, never with the treat being left (Ontario SPCA, Toronto Humane, AKC, Purina). Swap hands (Ontario SPCA; Toronto Humane holds treats in both).
+- Then an open hand that closes if the puppy goes for it, then a treat on the floor, covered by a hand (all) or a foot (AKC), with the lead stood on (Toronto Humane).
+
+Where puppy school differs, and what we followed:
+
+- **The cue.** Puppy school says "Leave" from the first try and again after each attempt. The sources add the cue only once the puppy already leaves the hand reliably. We follow puppy school, as it's what the household practises; for the reviewer to confirm.
+- **Moving the hand.** Puppy school flicks the wrist away; the sources keep the hand still and closed. Both stop the puppy getting it.
+- **Blocking with the body** on the floor is puppy school's; the sources cover the treat with a hand or foot. We list all three.
+- **What earns the reward:** puppy school names a sit, a down, or looking around or at the handler; the sources name moving or looking away, or eye contact. Consistent.
+
+## Calm earns a reward (from puppy school, 1 Dec 2026)
+
+- [Impulse Control (Dog Resource Guide)](https://www.edmontonhumanesociety.com/wp-content/uploads/2024/05/2023-UPDATED-canine-impulse-control-EHS-Resources.pdf) — Edmonton Humane Society (PDF): the "It's Your Choice" game
+- [Train your dog to settle](https://www.dogstrust.org.uk/help-advice/training/settle-training) — Dogs Trust
+- [Teaching Calm – Settle and Relaxation Training](https://hsmo.org/portfolio-item/teaching-calm-settle-and-relaxation-training/) — Humane Society of Missouri (adapted from LifeLearn, Horwitz and Landsberg)
+- Not citable: Maddie's Fund's settle guide and Positively's "relax" page refuse automated reading; Susan Garrett's ItsYerChoice post is commentary, its steps in a subscribers' ebook.
+
+Common ground:
+
+- A treat in a closed hand, no words, the dog left to work out what earns it (Edmonton); stay quiet apart from the marker.
+- Reward signs of relaxing, such as sighing, shifting weight and resting the head (Dogs Trust), and shape gradually calmer responses (HSMO).
+- A cue such as "settle" is added only once the behaviour is offered (HSMO).
+
+Where puppy school differs, and what we followed:
+
+- **What earns it.** "It's Your Choice" opens the hand at any sign of waiting, eye contact included. Puppy school wants calm: no orienting to the treat, and a sit or a down alone doesn't count. We follow puppy school, which is where Dogs Trust and HSMO's relaxation training land.
+- **Which treat.** In "It's Your Choice" the dog gets the treat from the hand once it waits. Puppy school never gives the held treat, as in *Leave it*: the reward is another treat, or a calm stroke or praise. We follow puppy school (owner, 2 Dec).
+- **Where you are.** Puppy school sits on the floor with the puppy: calm at their level without winding them up, and still the one who decides when the reward comes. Edmonton holds the fist at the dog's nose; we follow puppy school.
+- Close to *Settle on a mat*, so it's placed after it in the starter plan.

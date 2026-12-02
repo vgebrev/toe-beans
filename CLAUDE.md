@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Toe Beans is a mobile-first, installable PWA for puppy training and care, shared by caregivers in one household. The requirements are `docs/requirements.md` (baselined v1.0, 25 Oct 2026). P0, the first usable MVP, is complete (21 Nov 2026): every P0 slice in `docs/backlog.md` (S-1 to S17) is done, and it's live at `toebeans.co.za` on 1.0.4. The next phase (P1 in the backlog) is still to be planned; its prerequisites are S18: the pentest of prod from outside (`docs/runbooks/pentest.md`, done) and the owner's further items from using the live app (S18.4 on). `spikes/` holds throwaway de-risking spikes, each installed separately (see each spike's README).
+Toe Beans is a mobile-first, installable PWA for puppy training and care, shared by caregivers in one household. The requirements are `docs/requirements.md` (baselined v1.0, 25 Oct 2026). P0, the first usable MVP, is complete (21 Nov 2026), and the app is live at `toebeans.co.za`. Work is now in P1, the Phase 1 follow-on; `docs/backlog.md` holds the plan and current progress, and `CHANGELOG.md` the released versions, so don't repeat either here. `spikes/` holds throwaway de-risking spikes, each installed separately (see each spike's README).
 
 ## Commands
 
@@ -16,7 +16,7 @@ Run from the repo root (Node ≥ 24, pnpm 10):
 - `pnpm check`: type-check every package (`tsc`, and `svelte-check` for `apps/web`)
 - `pnpm test`: all Vitest unit tests. One file: `pnpm test packages/backend/src/domain/result.test.ts`; by name: `pnpm test -t 'narrows on ok'`
 - `pnpm seed:household [email]`: a household with two busy years of records (`packages/backend/test/big-household.ts`) in the dev database, owned by a new user with that email (an example.com one by default); signing in with the email links to it. Never against prod. It runs the TypeScript straight through Node (`packages/backend/scripts/ts-imports.mjs`)
-- `pnpm content:check`: the exercise library gate (architecture §3.8) on `content/exercises/`; also part of `pnpm test`. `content/README.md` is the authoring guide
+- `pnpm content:check`: the content gate (architecture §3.8) on `content/exercises/` and the starter plan's care prompts in `content/checkpoints/`; also part of `pnpm test`. `content/README.md` is the authoring guide
 - `pnpm test:integration`: `*.integration.test.ts` against MongoDB in Docker (Testcontainers; needs Docker running)
 - `pnpm test:e2e`: Playwright (`apps/web/e2e`) against the production build on emulated Galaxy S23 FE and Redmi Note 12 Pro. Needs Mongo and the mock provider like `pnpm dev` (database `toe-beans-e2e`; it always signs in through the mock, whatever `.env` says) and Chromium (`pnpm --filter @toe-beans/web exec playwright install chromium`). One project: `pnpm test:e2e --project=galaxy-s23-fe` (keep the `=` when a file or `-g` follows)
 - `pnpm build`: production build of `apps/web` (adapter-node, output in `apps/web/build`)
@@ -60,10 +60,13 @@ These are fixed at the product level. Don't deviate without a recorded scope cha
 - **Session completion and performance are separate.** The outcome is `Successful | Partially successful | Not yet successful | Not assessed`, and it defaults to `Not assessed`. Logging a session must never require claiming success. Reports must never count `Not assessed` as successful.
 - Optional session context: emotional state (`Relaxed/confident | Uncertain | Stressed/overwhelmed`), environment, duration and notes. No repetition or success-per-attempt counters in the MVP.
 - Skipped or cancelled planned sessions don't count as completed. Rescheduling a session must also update its pending reminders.
-- **Training exercises are a curated, read-only starter library** in Phase 1, with no user-authored exercises. The shared **cue dictionary** is editable.
+- **Training exercises are a curated, read-only starter library** (`content/exercises`), and a household can add **its own** (requirements 1.3, architecture D49): household data in Mongo, never shared beyond it, never shown as reviewed content, read with the library through one catalogue. The shared **cue dictionary** is editable.
+- **Training goals (D52):** one per dog and exercise. Caregivers set the stage; recent outcomes are shown as a guide and never move it. Each change is appended to the goal's history.
+- **The starter plan (D54)** suggests, never prescribes: no sequence beyond "start this first", no dates on care prompts, and prod shows only plan tags and care prompts with a review (`reviewedBy`/`reviewedAt`).
+- **Quiet hours (D55)** are per person: a training reminder due inside them is dropped, a care reminder held to their end.
 - Invitations come as email invites or shareable links. Links must expire or be revocable, and invitees must authenticate before joining.
 - Conflicting edits must not silently overwrite data (NFR-13). Live real-time UI updates aren't required.
 - Content must favour reward-based, gradual-exposure training and avoid punitive techniques. Care milestones are configurable and are not medical prescriptions (NFR-14).
 - Logs are structured and must contain no sensitive data. Provide a health check endpoint (NFR-12).
 
-Priorities: P0 = first usable MVP, P1 = Phase 1 follow-on, P2 = deferred. Check the P2 list in `docs/requirements.md` before building anything that looks like scope creep (analytics, AI recommendations, offline sync, galleries or document uploads, custom exercises).
+Priorities: P0 = first usable MVP, P1 = Phase 1 follow-on, P2 = deferred. Check the P2 list in `docs/requirements.md` before building anything that looks like scope creep (analytics, AI recommendations, offline sync, galleries or document uploads, sharing exercises beyond a household).

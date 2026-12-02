@@ -24,6 +24,7 @@ const pages = [
 	'/more',
 	'/library',
 	'/cues',
+	'/contacts',
 	'/dogs',
 	'/household',
 	'/settings/notifications',
@@ -44,11 +45,44 @@ async function at200Percent(page: Page) {
 test('at 200% text size, no page scrolls sideways', async ({ page, baseURL }) => {
 	await signIn(page, newPerson('owner'));
 	await createHousehold(page, baseURL!);
-	await addDog(page, baseURL!, { name: 'Rosie' });
+	const rosie = await addDog(page, baseURL!, { name: 'Rosie' });
+	// The profile's care records and a contact, so their cards are on the pages (D51).
+	for (const [path, body] of [
+		[
+			'/api/v1/contacts',
+			{
+				kind: 'grooming',
+				name: 'Clip Joint',
+				phone: '+27 11 555 0123',
+				email: 'hello@example.com',
+				address: '12 Main Road, Rondebosch'
+			}
+		],
+		[`/api/v1/dogs/${rosie.id}/weights`, { date: dayFromToday(-1), kg: 12.4, note: 'At the vet' }],
+		[`/api/v1/dogs/${rosie.id}/health-notes`, { date: dayFromToday(-1), text: 'Limping.' }]
+	] as const) {
+		const response = await page.request.post(path, {
+			headers: jsonHeaders(baseURL!),
+			data: JSON.stringify(body)
+		});
+		expect(response.status()).toBe(201);
+	}
+	// A goal with a long context, on the profile, its page and the exercise's Progress (D52).
+	const goal = await page.request.post(`/api/v1/dogs/${rosie.id}/goals`, {
+		headers: jsonHeaders(baseURL!),
+		data: JSON.stringify({
+			exerciseId: 'recall-basics',
+			stage: 'developing',
+			context: 'In the back garden with the neighbours’ dogs barking over the fence'
+		})
+	});
+	expect(goal.status()).toBe(201);
+	const { id: goalId } = (await goal.json()) as { id: string };
 	await at200Percent(page);
 
 	const wide: string[] = [];
-	for (const path of pages) {
+	const dogPages = ['', '/weights', '/health'].map((p) => `/dogs/${rosie.id}${p}`);
+	for (const path of [...pages, ...dogPages, `/goals/${goalId}`, '/library/recall-basics']) {
 		await page.goto(path);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		const overflow = await page.evaluate(

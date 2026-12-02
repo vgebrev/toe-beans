@@ -22,6 +22,7 @@ import {
 import { memorySessionLogs } from '../testing/session-logs.js';
 import { createWorker } from './tick.js';
 import { silentLogger } from '../testing/logger.js';
+import { memoryHouseholdExercises } from '../testing/household-exercises.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg (UTC+2).
 const start = new Date('2026-11-10T15:00:00Z');
@@ -88,6 +89,7 @@ async function setup() {
 		sessionLogs: memorySessionLogs(now),
 		careTasks: memoryCareTasks(now),
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises: {
 			all: () => [exercise],
 			get: (id: string) => (id === exercise.id ? exercise : undefined)
@@ -538,6 +540,75 @@ describe('care reminders (D30)', () => {
 		clock.set('2026-11-12T06:00:00Z');
 		await worker.tick();
 		expect(ports.push.sent).toHaveLength(0);
+	});
+});
+
+describe('quiet hours (D55)', () => {
+	const night = { quiet: true, quietFrom: '21:00' as never, quietTo: '07:00' as never };
+
+	it('drop a training reminder due in them, for that person only', async () => {
+		const { worker, device, schedule, ports, sentTo, clock } = await setup();
+		await device(sam, 'sam');
+		await device(alex, 'alex');
+		await ports.reminderPreferences.save({ ...defaultPreference(sam), ...night });
+		await schedule('2026-11-10', '21:30');
+
+		clock.set('2026-11-10T19:30:00Z'); // 21:30
+		await worker.tick();
+		expect(sentTo()).toEqual(['alex']);
+		clock.set('2026-11-11T05:00:00Z'); // 07:00 the next morning: not held
+		await worker.tick();
+		expect(sentTo()).toEqual(['alex']);
+	});
+
+	it('hold a care reminder until they end', async () => {
+		const { worker, device, addCare, ports, sentTo, clock } = await setup();
+		await device(sam, 'phone');
+		await ports.reminderPreferences.save({
+			...defaultPreference(sam),
+			careTimeOfDay: '06:00' as never,
+			...night
+		});
+		await addCare('2026-11-12');
+
+		clock.set('2026-11-12T04:00:00Z'); // 06:00
+		await worker.tick();
+		expect(sentTo()).toEqual([]);
+		clock.set('2026-11-12T05:00:00Z'); // 07:00
+		await worker.tick();
+		expect(sentTo()).toEqual(['phone']);
+		expect(ports.push.sent[0]!.payload.body).toBe('Ripley · today');
+	});
+
+	it('drop a care reminder held past the task’s time', async () => {
+		const { worker, device, addCare, ports, sentTo, clock } = await setup();
+		await device(sam, 'phone');
+		await ports.reminderPreferences.save({ ...defaultPreference(sam), ...night });
+		await addCare('2026-11-12', '06:30');
+
+		for (const at of ['03:30', '04:30', '05:00', '06:00']) {
+			clock.set(`2026-11-12T${at}:00Z`);
+			await worker.tick();
+		}
+		expect(sentTo()).toEqual([]);
+	});
+
+	it('set after the claim stop a retry', async () => {
+		const { worker, device, schedule, ports, clock } = await setup();
+		await device(sam, 'phone');
+		await schedule('2026-11-10', '21:00');
+		ports.push.answers.set('https://fcm.googleapis.com/fcm/send/phone', {
+			kind: 'failed',
+			reason: 'push 503'
+		});
+		clock.set('2026-11-10T19:00:00Z');
+		expect(await worker.tick()).toMatchObject({ retrying: 1 });
+		ports.push.answers.clear();
+		await ports.reminderPreferences.save({ ...defaultPreference(sam), ...night });
+		clock.set('2026-11-10T19:01:00Z');
+		await worker.tick();
+
+		expect(ports.reminders.all()).toMatchObject([{ status: 'skipped', lastError: 'quiet hours' }]);
 	});
 });
 

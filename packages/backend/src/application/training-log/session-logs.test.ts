@@ -11,6 +11,8 @@ import type { PlannerContext } from '../auth/auth.js';
 import { createPlanner } from '../planner/planner.js';
 import { createSessionLogs } from './session-logs.js';
 import { silentLogger } from '../../testing/logger.js';
+import { memoryHouseholdExercises } from '../../testing/household-exercises.js';
+import { libraryRef } from '../exercises/catalogue.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg.
 const at = new Date('2026-11-10T15:00:00Z');
@@ -81,6 +83,7 @@ async function setup() {
 		plannedSessions,
 		sessionLogs,
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises,
 		users,
 		uow: directUnitOfWork,
@@ -124,7 +127,7 @@ describe('logging ad hoc', () => {
 					createdAt: at,
 					updatedAt: at
 				},
-				exercise: recall,
+				exercise: libraryRef(recall),
 				caregiverName: 'Sam',
 				updatedByName: 'Sam'
 			}
@@ -167,7 +170,7 @@ describe('logging ad hoc', () => {
 				fields: {
 					outcome: ['Choose how it went, or Not assessed.'],
 					dogId: ['Choose one of your dogs.'],
-					exerciseId: ['Choose an exercise from the library.']
+					exerciseId: ['Choose an exercise.']
 				}
 			}
 		});
@@ -324,7 +327,7 @@ describe('editing a log', () => {
 					version: 2,
 					updatedAt: new Date(at.getTime() + 60_000)
 				},
-				exercise: recall,
+				exercise: libraryRef(recall),
 				caregiverName: 'Sam',
 				updatedByName: 'Alex'
 			}

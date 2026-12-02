@@ -7,14 +7,18 @@
 // fields that only drive the app (versions, the planner's horizon, a dog's accent colour).
 import type { BehaviourEvent } from '../../domain/behaviour-event.js';
 import { todayIn } from '../../domain/calendar.js';
+import type { HealthNote, WeightEntry } from '../../domain/care-record.js';
 import type { CareTask } from '../../domain/care-task.js';
+import type { Contact } from '../../domain/contact.js';
 import type { Cue } from '../../domain/cue.js';
 import { photoKey, type Dog } from '../../domain/dog.js';
+import type { HouseholdExercise } from '../../domain/household-exercise.js';
 import type { Id } from '../../domain/id.js';
 import type { PlannedSession, TrainingPlan } from '../../domain/planner.js';
 import type { ReminderPreference } from '../../domain/reminders.js';
 import { err, ok, type Result } from '../../domain/result.js';
 import type { SessionLog } from '../../domain/session-log.js';
+import type { TrainingGoal } from '../../domain/training-goal.js';
 import type { User } from '../../domain/user.js';
 import type { MemberContext } from '../auth/auth.js';
 import { forbidden, notFound, type ForbiddenError, type NotFoundError } from '../errors.js';
@@ -51,6 +55,7 @@ const dogOf = (dog: Dog) => ({
 	birth: dog.birth ?? null,
 	adoptionDate: dog.adoptionDate ?? null,
 	notes: dog.notes ?? null,
+	healthInfo: dog.healthInfo ?? null,
 	photo: photoPath(dog),
 	archivedAt: dog.archivedAt ?? null,
 	createdAt: dog.createdAt,
@@ -67,6 +72,18 @@ const cueOf = (cue: Cue) => ({
 	updatedBy: cue.updatedBy,
 	createdAt: cue.createdAt,
 	updatedAt: cue.updatedAt
+});
+
+const householdExerciseOf = (exercise: HouseholdExercise) => ({
+	id: exercise.id,
+	title: exercise.title,
+	skillArea: exercise.skillArea ?? null,
+	notes: exercise.notes ?? null,
+	archivedAt: exercise.archivedAt ?? null,
+	createdBy: exercise.createdBy,
+	updatedBy: exercise.updatedBy,
+	createdAt: exercise.createdAt,
+	updatedAt: exercise.updatedAt
 });
 
 const planOf = (plan: TrainingPlan) => ({
@@ -148,6 +165,62 @@ const careTaskOf = (task: CareTask) => ({
 	updatedAt: task.updatedAt
 });
 
+const contactOf = (contact: Contact) => ({
+	id: contact.id,
+	kind: contact.kind,
+	name: contact.name,
+	phone: contact.phone ?? null,
+	email: contact.email ?? null,
+	address: contact.address ?? null,
+	notes: contact.notes ?? null,
+	updatedBy: contact.updatedBy,
+	createdAt: contact.createdAt,
+	updatedAt: contact.updatedAt
+});
+
+const weightOf = (weight: WeightEntry) => ({
+	id: weight.id,
+	dogId: weight.dogId,
+	date: weight.date,
+	kg: weight.grams / 1000,
+	note: weight.note ?? null,
+	recordedBy: weight.recordedBy,
+	updatedBy: weight.updatedBy,
+	createdAt: weight.createdAt,
+	updatedAt: weight.updatedAt
+});
+
+const healthNoteOf = (note: HealthNote) => ({
+	id: note.id,
+	dogId: note.dogId,
+	date: note.date,
+	text: note.text,
+	recordedBy: note.recordedBy,
+	updatedBy: note.updatedBy,
+	createdAt: note.createdAt,
+	updatedAt: note.updatedAt
+});
+
+const goalOf = (goal: TrainingGoal) => ({
+	id: goal.id,
+	dogId: goal.dogId,
+	exerciseId: goal.exerciseId,
+	stage: goal.stage,
+	context: goal.context ?? null,
+	ended: goal.ended ?? null,
+	history: goal.history.map((h) => ({
+		at: h.at,
+		by: h.by,
+		event: h.event,
+		stage: h.stage,
+		context: h.context ?? null
+	})),
+	createdBy: goal.createdBy,
+	updatedBy: goal.updatedBy,
+	createdAt: goal.createdAt,
+	updatedAt: goal.updatedAt
+});
+
 const reminderSettingsOf = (pref: ReminderPreference) => ({
 	memberId: pref.userId,
 	training: pref.training,
@@ -155,6 +228,7 @@ const reminderSettingsOf = (pref: ReminderPreference) => ({
 	care: pref.care,
 	careLeadDays: pref.careLeadDays,
 	careTimeOfDay: pref.careTimeOfDay,
+	quietHours: pref.quiet ? { from: pref.quietFrom, to: pref.quietTo } : null,
 	updatedAt: pref.updatedAt ?? null
 });
 
@@ -163,14 +237,20 @@ const readme = (householdName: string, exportedOn: string) =>
 
 household.json holds every record of the household, in JSON:
 - household: its name, time zone and members, with their names, emails and roles
-- dogs, with each one's photo in the photos folder
+- dogs, with each one's photo in the photos folder and its health info
 - cues: the cue dictionary
+- householdExercises: the exercises your household added itself
 - trainingPlans (repeating plans) and plannedSessions
 - sessionLogs: training sessions as they were logged
 - behaviourEvents: the journal
 - careTasks, each with its history of changes
+- contacts: your vets and anyone else you saved
+- weights and healthNotes: each dog's weigh-ins (in kg) and dated health notes
+- goals: each dog's training goals, with their stage, where they're worked on
+  and every change to them
 - reminderSettings: what each member chose to be reminded of
-- exercises: the title of each library exercise the records name
+- exercises: the title of each exercise the records name, from the library or
+  your household's own
 
 Reading it:
 - Times with a date and a time (like 2026-11-25T08:30:00.000Z) are in UTC.
@@ -234,11 +314,17 @@ export function createHouseholdExport({
 			const exportedOn = todayIn(now, household.timeZone);
 			const exerciseIds = [
 				...new Set(
-					[...records.trainingPlans, ...records.plannedSessions, ...records.sessionLogs].map(
-						(r) => r.exerciseId
-					)
+					[
+						...records.trainingPlans,
+						...records.plannedSessions,
+						...records.sessionLogs,
+						...records.goals
+					].map((r) => r.exerciseId)
 				)
 			].sort();
+			const ownTitles = new Map<string, string>(
+				records.householdExercises.map((e) => [e.id, e.title])
+			);
 
 			const document = {
 				schemaVersion: EXPORT_SCHEMA_VERSION,
@@ -253,14 +339,22 @@ export function createHouseholdExport({
 				},
 				dogs: records.dogs.map(dogOf),
 				cues: records.cues.map(cueOf),
+				householdExercises: records.householdExercises.map(householdExerciseOf),
 				trainingPlans: records.trainingPlans.map(planOf),
 				// The lists that grow with time are mapped only as they're written.
 				plannedSessions: new LazyList(records.plannedSessions, plannedSessionOf),
 				sessionLogs: new LazyList(records.sessionLogs, sessionLogOf),
 				behaviourEvents: new LazyList(records.behaviourEvents, behaviourEventOf),
 				careTasks: new LazyList(records.careTasks, careTaskOf),
+				contacts: records.contacts.map(contactOf),
+				weights: new LazyList(records.weights, weightOf),
+				healthNotes: new LazyList(records.healthNotes, healthNoteOf),
+				goals: records.goals.map(goalOf),
 				reminderSettings: prefs.map(reminderSettingsOf),
-				exercises: exerciseIds.map((id) => ({ id, title: exercises.get(id)?.title ?? null }))
+				exercises: exerciseIds.map((id) => ({
+					id,
+					title: exercises.get(id)?.title ?? ownTitles.get(id) ?? null
+				}))
 			};
 			const text = (value: string) => async () => new TextEncoder().encode(value);
 			const entries: ZipEntry[] = [

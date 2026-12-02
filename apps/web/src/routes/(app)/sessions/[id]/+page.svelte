@@ -6,6 +6,7 @@
 	// the latest version (§5.2).
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { page } from '$app/state';
 	import { PlannedSession } from '@toe-beans/contracts';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
@@ -71,6 +72,11 @@
 			sheetOpen = false;
 			notice = `This session was removed a moment ago, so it wasn't ${what}.`;
 			status = 'idle';
+		} else if (code === 409 && error.kind === 'problem') {
+			// Refused as it stands, such as an archived exercise going back in the plan (D49).
+			sheetOpen = false;
+			notice = error.problem.detail ?? error.problem.title;
+			status = 'idle';
 		} else if (code === 401) status = 'signed-out';
 		else status = 'failed';
 	}
@@ -100,6 +106,7 @@
 		if (!result.ok) return failed(result.error, 'cancelled');
 		sheetOpen = false;
 		status = 'idle';
+		await closeSheets();
 		// The route is resolved; the query picks the week and day.
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
 		await goto(planHref(session.date), {
@@ -280,19 +287,19 @@
 		<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 			{#if sheet === 'change' && session.plan}
 				<Sheet.Header class="p-0 pr-12 text-left">
-					<Sheet.Title class="font-display text-xl font-semibold"
-						>Change which sessions?</Sheet.Title
-					>
+					<Sheet.Title class="font-display text-xl font-semibold">
+						Change which sessions?
+					</Sheet.Title>
 					<Sheet.Description class="text-base">
 						It's part of a repeating plan: {repeatSummary(session.plan)}.
 					</Sheet.Description>
 				</Sheet.Header>
-				<a href={editHref('this')} class={buttonVariants({ variant: 'outline' })}
-					>This session only</a
-				>
-				<a href={editHref('following')} class={buttonVariants({ variant: 'outline' })}
-					>This and following</a
-				>
+				<a href={editHref('this')} class={buttonVariants({ variant: 'outline' })}>
+					This session only
+				</a>
+				<a href={editHref('following')} class={buttonVariants({ variant: 'outline' })}>
+					This and following
+				</a>
 			{:else if sheet === 'cancel'}
 				<Sheet.Header class="p-0 pr-12 text-left">
 					<Sheet.Title class="font-display text-xl font-semibold">

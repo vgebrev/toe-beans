@@ -6,13 +6,21 @@ import type {
 	UserRepository
 } from './auth-repositories.js';
 import type { BehaviourEventRepository } from './behaviour-event-repository.js';
+import type {
+	ContactRepository,
+	HealthNoteRepository,
+	WeightRepository
+} from './care-record-repositories.js';
 import type { CareTaskRepository } from './care-task-repository.js';
 import type { Clock } from './clock.js';
 import type { CueRepository } from './cue-repository.js';
 import type { DogRepository, PhotoProcessor, PhotoStore } from './dog-ports.js';
 import type { EmailSender } from './email-sender.js';
 import type { ErrorRelay, ErrorReporter } from './error-reporter.js';
-import type { ExerciseCatalogue } from './exercise-catalogue.js';
+import type { CareCheckpoints, ExerciseLibrary } from './exercise-library.js';
+import type { GoalRepository } from './goal-repository.js';
+import type { SuggestionDismissalRepository } from './suggestion-dismissal-repository.js';
+import type { HouseholdExerciseRepository } from './household-exercise-repository.js';
 import type {
 	HouseholdData,
 	HouseholdRepository,
@@ -47,10 +55,21 @@ export type {
 	BehaviourEventRepository,
 	NewBehaviourEvent
 } from './behaviour-event-repository.js';
+export type { GoalRepository, NewGoal } from './goal-repository.js';
+export type {
+	ContactChanges,
+	ContactRepository,
+	DogRecordRepository,
+	HealthNoteRepository,
+	NewContact,
+	WeightRepository
+} from './care-record-repositories.js';
 export type {
 	CareTaskChanges,
 	CareTaskRepository,
 	CareTimelineQuery,
+	ClosedCareCursor,
+	ClosedCareQuery,
 	NewCareTask
 } from './care-task-repository.js';
 export type { Clock } from './clock.js';
@@ -66,7 +85,13 @@ export type {
 } from './dog-ports.js';
 export type { EmailFailure, EmailMessage, EmailSender } from './email-sender.js';
 export type { ErrorRelay, ErrorRelayOutcome, ErrorReporter } from './error-reporter.js';
-export type { ExerciseCatalogue } from './exercise-catalogue.js';
+export type { CareCheckpoints, ExerciseLibrary } from './exercise-library.js';
+export type { SuggestionDismissalRepository } from './suggestion-dismissal-repository.js';
+export type {
+	HouseholdExerciseChanges,
+	HouseholdExerciseRepository,
+	NewHouseholdExercise
+} from './household-exercise-repository.js';
 export type {
 	HouseholdData,
 	HouseholdRepository,
@@ -114,7 +139,7 @@ export type {
 	SessionLogChanges,
 	SessionLogRepository
 } from './session-log-repository.js';
-export type { TimelineCursor, TimelineQuery } from './timeline.js';
+export type { ListOrder, TimelineCursor, TimelineQuery } from './timeline.js';
 export type { UnitOfWork } from './unit-of-work.js';
 
 export interface Ports {
@@ -157,7 +182,9 @@ export interface Ports {
 	photos: PhotoStore;
 	photoProcessor: PhotoProcessor;
 	/** The curated library from `content/exercises/` (architecture §3.8). */
-	exercises: ExerciseCatalogue;
+	exercises: ExerciseLibrary;
+	/** A household's own exercises (D49), read with the library through `exerciseCatalogue`. */
+	householdExercises: HouseholdExerciseRepository;
 	/** The shared cue dictionary (FR-04). */
 	cues: CueRepository;
 	/** Recurring series of planned sessions (FR-05). */
@@ -166,10 +193,22 @@ export interface Ports {
 	plannedSessions: PlannedSessionRepository;
 	/** Practised sessions, planned or not (FR-07). */
 	sessionLogs: SessionLogRepository;
+	/** Each dog's training goals (FR-11, D52). */
+	goals: GoalRepository;
+	/** The starter plan's care prompts (FR-13, D54). */
+	checkpoints: CareCheckpoints;
+	/** Starter plan suggestions dismissed for each dog (FR-13, D54). */
+	suggestionDismissals: SuggestionDismissalRepository;
 	/** Notable moments with a dog, outside training (FR-08). */
 	behaviourEvents: BehaviourEventRepository;
 	/** Dog-specific care tasks: vaccinations, vet visits and the like (FR-10). */
 	careTasks: CareTaskRepository;
+	/** The household's vets and other contacts (FR-15, D51). */
+	contacts: ContactRepository;
+	/** Each dog's weight entries (FR-15). */
+	weights: WeightRepository;
+	/** Each dog's dated health notes (FR-15). */
+	healthNotes: HealthNoteRepository;
 	/** Browsers people turned reminders on in (FR-12). */
 	pushDevices: PushDeviceRepository;
 	/** What each person wants reminding of. */

@@ -1,12 +1,15 @@
 <script lang="ts">
 	// Plan (ui.md §4.3, FR-05): a week strip, Monday to Sunday, with a dot on days that have
-	// sessions and arrows to change week, then the chosen day's sessions in time order. Schedule
+	// sessions and arrows to change week, then the chosen day's sessions in time order, soonest
+	// first unless its button turned them round (§5.1, P1-I). Schedule
 	// leads the page, so a full day never pushes it out of sight (ui.md §5.1), and the "+" offers
 	// it first. A repeating session shows ↻; tapping one opens it to move, skip or cancel.
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import type { PlannedSession } from '@toe-beans/contracts';
+	import { sectionOrder } from '#lib/client/list-order.svelte.js';
 	import Icon from '#lib/components/icon/Icon.svelte';
+	import SortButton from '#lib/components/list/SortButton.svelte';
 	import SessionCard from '#lib/components/planner/SessionCard.svelte';
 	import AddMenu from '#lib/components/shell/AddMenu.svelte';
 	import EmptyState from '#lib/components/shell/EmptyState.svelte';
@@ -52,7 +55,8 @@
 	const byDay = $derived(Map.groupBy(sessions, (s) => s.date));
 	const busy = (date: string) =>
 		(byDay.get(date) ?? []).some((s) => s.status === 'planned' || s.status === 'completed');
-	const onDay = $derived(byDay.get(day) ?? []);
+	const dayOrder = sectionOrder('plan-day', 'ahead');
+	const onDay = $derived(dayOrder.sort(byDay.get(day) ?? [], (s) => Date.parse(s.scheduledAt)));
 	const dogOf = (s: PlannedSession) => dogs.find((d) => d.id === s.dogId);
 	// The device's clock, read once: a session from earlier today shows as missed.
 	const now = new Date();
@@ -106,9 +110,9 @@
 					{weekRange(data.monday, undefined, data.today)}
 				</h2>
 				{#if !thisWeek}
-					<a href={resolve('/(app)/plan')} class="text-sm font-bold text-primary underline"
-						>Back to this week</a
-					>
+					<a href={resolve('/(app)/plan')} class="text-sm font-bold text-primary underline">
+						Back to this week
+					</a>
 				{/if}
 			</div>
 			{#if data.monday < lastMonday}
@@ -159,11 +163,14 @@
 	</nav>
 
 	<section aria-labelledby="day-heading" class="flex flex-col gap-3">
-		<h2 id="day-heading" class="font-display text-lg font-semibold">
-			{dayName(day, data.today)}{day === data.today
-				? `, ${formatDate(day, { weekday: 'short', day: 'numeric', month: 'short' })}`
-				: ''}
-		</h2>
+		<div class="flex items-center justify-between gap-2">
+			<h2 id="day-heading" class="font-display text-lg font-semibold">
+				{dayName(day, data.today)}{day === data.today
+					? `, ${formatDate(day, { weekday: 'short', day: 'numeric', month: 'short' })}`
+					: ''}
+			</h2>
+			{#if onDay.length > 1}<SortButton section={dayOrder} />{/if}
+		</div>
 		{#if data.sessions === null}
 			<p role="alert" class="rounded-2xl border border-border bg-soft px-4 py-3">
 				Couldn't load the plan — check your connection, then reload.
@@ -177,7 +184,7 @@
 					: 'Plan a short session with one of the library’s exercises.'}
 			/>
 		{:else}
-			<ul class="flex flex-col gap-3" aria-label="Sessions">
+			<ul data-list={dayOrder.key} class="flex flex-col gap-3" aria-label="Sessions">
 				{#each onDay as session (session.id)}
 					<li><SessionCard {session} dog={dogOf(session)} overdue={overdue(session)} /></li>
 				{/each}

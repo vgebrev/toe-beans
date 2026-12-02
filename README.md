@@ -18,42 +18,55 @@
 Toe Beans is a mobile-first, installable web app (PWA) for planning short, reward-based training
 sessions, recording how they went, and keeping puppy care (vaccinations, medication, vet visits)
 in one place. Caregivers in one household share it across their phones, and it supports several
-dogs from the start, each with its own history.
+dogs from the start, each with its own history. It's live at
+[toebeans.co.za](https://toebeans.co.za).
 
 It rests on three pillars: **Plan** (what should we do today?), **Track** (how is our puppy
 progressing?) and **Discover** (what else could we try?).
 
-> **Status:** the first usable MVP (P0) is complete. It has been live at
-> [toebeans.co.za](https://toebeans.co.za) since 17 Nov 2026, released as 1.0.0 after acceptance on
-> both phones, and refined since from using it (now 1.0.4). Backups with a tested restore,
-> monitoring, the [privacy policy](https://toebeans.co.za/privacy) and
-> [terms](https://toebeans.co.za/terms), and account deletion are in place. Next: planning the
-> Phase 1 follow-on. See [the backlog](docs/backlog.md) for progress.
+Progress is in [the backlog](docs/backlog.md), and what each release changed is in the
+[changelog](CHANGELOG.md).
 
 ## What it does
 
 - **Sign-in and households:** Google or email sign-in, a household shared by several caregivers,
   invitations by email or by a link that expires and can be revoked, owners and members.
-- **Dogs:** several dogs per household, each with a profile photo and its own history.
+- **Dogs:** several dogs per household, each with a profile photo, its own history, and
+  *Training* and *Care* tabs on its profile.
 - **Exercise library:** a curated, reviewed set of reward-based exercises across nine skill areas,
-  plus a shared cue dictionary the household edits.
+  the household's own exercises beside them (planned, logged and reminded the same way), and a
+  shared cue dictionary the household edits.
 - **Plan:** one-off and repeating training sessions, up to several times a day, in a week view.
 - **Today:** what's planned, overdue, done and skipped, with care coming up in the next week.
 - **Quick log:** record a session in under 30 seconds, with an optional outcome, emotional state,
   environment, duration and notes.
+- **Training goals:** per dog and exercise, a stage (*Introduced*, *Developing*, *Reliable*) and
+  where, set by the caregivers and never moved for them, with recent practice and the goal's
+  history. *Move on to somewhere new* once it's reliable.
+- **Last 7 days:** on each dog's profile, the days practised, how the plan went and how each
+  practice went, with *Not assessed* counted as itself.
+- **Ideas to start with:** exercises suited to the dog's age and what it has started, and things
+  to ask the vet about, never with dates. Suggestions, not a programme, and only reviewed ones.
 - **Behaviour journal and History:** events alongside training logs and done care, filtered by
   dog, type, exercise and date, with soft delete and *Undo*.
-- **Care calendar:** vaccinations, medication, vet visits and other care, with the next one planned
-  when you mark one done.
+- **Care:** a calendar of vaccinations, medication, vet visits and other care, with the next one
+  planned when you mark one done; each dog's health info, dated health notes and weigh-ins in kg;
+  and the household's contacts (vet, groomer, daycare and more), with a button to call and
+  *Directions*.
 - **Reminders:** Web Push for planned sessions and care, delivered while the app is closed;
-  tapping one opens the item.
+  tapping one opens the item. Quiet hours per person hold care reminders and skip training ones.
+- **Your data:** owners download the household's records and photos as a ZIP, and anyone can
+  delete their account. The [privacy policy](https://toebeans.co.za/privacy) and
+  [terms](https://toebeans.co.za/terms) are accepted before you start.
 - **Installable PWA:** shortcuts, an offline shell and banner, failed saves kept for retry, and
-  edits from two phones that never silently overwrite each other.
+  edits from two phones that never silently overwrite each other. Every list sorts either way,
+  remembered on the phone, and the phone's Back closes an open sheet before it leaves the page.
 
 ## Principles
 
-- **Practice is not performance.** Logging a session never requires claiming success, and
-  "Not assessed" is the default outcome.
+- **Practice is not performance.** Logging a session never requires claiming success,
+  "Not assessed" is the default outcome and is never counted as a success, and a goal's stage is
+  the caregivers' call, not a score.
 - **Kind training.** Content favours reward-based, gradual-exposure methods. Care milestones are
   reminders you configure, not medical advice.
 - **Reliable reminders.** Web Push notifications arrive even when the app is closed.
@@ -69,11 +82,13 @@ progressing?) and **Discover** (what else could we try?).
 
 In production the app runs on Google Cloud Run in Johannesburg behind a Cloudflare Worker on
 `toebeans.co.za`, with MongoDB Atlas in Cape Town, photos in Cloudflare R2, sign-in through Auth0,
-email through Resend and error reports in Sentry. Cloud Scheduler calls the reminder tick every
-5 minutes. Pushes to `main` (by pull request from `develop`, once CI passes) deploy through the
+email through Resend, error reports in Sentry and uptime checks in Better Stack. Cloud Scheduler
+calls the reminder tick every 5 minutes. A nightly GitHub Actions job backs up the database and
+photos to R2, and a spending cap takes the app down if the month's GCP spend reaches its budget.
+Pushes to `main` (by pull request from `develop`, once CI passes) deploy through the
 [Deploy workflow](.github/workflows/deploy.yml) after the owner approves; it signs in to GCP by
 Workload Identity Federation, so the app's secrets stay in GCP. [`infra/`](infra) has the provisioning
-script and the Worker.
+scripts, the Worker, the backup and the spending cap.
 
 ## Getting started
 
@@ -107,10 +122,12 @@ setting.
 | `pnpm lint` | ESLint (including the architecture layer rules) and Prettier |
 | `pnpm check` | Type-check every package |
 | `pnpm test` | Unit tests, including the exercise library gate |
-| `pnpm content:check` | The exercise library gate alone ([authoring guide](content/README.md)) |
+| `pnpm content:check` | The content gate alone: exercises and care prompts ([authoring guide](content/README.md)) |
 | `pnpm test:integration` | Integration tests against MongoDB in Docker |
 | `pnpm test:e2e` | Playwright on emulated Galaxy S23 FE and Redmi Note 12 Pro (needs `pnpm --filter @toe-beans/web exec playwright install chromium` once) |
+| `pnpm seed:household [email]` | A household with two busy years of records in the dev database (never prod) |
 | `pnpm build` | Production build (`apps/web/build`) |
+| `pnpm landing:shots` | Retake the landing page's screenshots of the app ([edge](infra/edge/README.md)) |
 | `pnpm vapid` | Print a new VAPID key pair for Web Push, for `.env` |
 | `pnpm release <rc\|final\|patch\|minor\|major>` | Bump the one version in every `package.json` and date the changelog ([releasing](docs/runbooks/releasing.md)) |
 | `pnpm compose --profile app up --build -d --wait` | The app image on http://localhost:3000, with MongoDB |
@@ -125,11 +142,12 @@ If port 27017 or 3000 is taken, set `MONGO_PORT` / `APP_PORT` (and the port in `
 | `apps/web` | The SvelteKit app: pages, route handlers, UI components |
 | `packages/backend` | Domain, use cases, persistence and HTTP handlers; no SvelteKit imports ([layer rules](packages/backend/README.md)) |
 | `packages/contracts` | Request/response schemas and problem types shared with the browser |
-| `content` | The exercise library (YAML) and its sources ([authoring guide](content/README.md)) |
+| `content` | The exercise library and the starter plan's care prompts (YAML), and their sources ([authoring guide](content/README.md)) |
 | `docker` | Dockerfile and local compose |
-| `infra` | Production: [GCP provisioning](infra/gcp/README.md), the [Cloudflare Worker](infra/edge/README.md) in front of Cloud Run, and the retired holding page |
-| `.github` | [CI](.github/workflows/ci.yml), [deploy](.github/workflows/deploy.yml) and Dependabot |
-| `docs` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [UI design](docs/ui.md), [backlog](docs/backlog.md), the [security audit](docs/security-audit.md), the [code review](docs/code-review.md) and [runbooks](docs/runbooks) (Auth0, Sentry) |
+| `infra` | Production: [GCP provisioning](infra/gcp/README.md), the [Cloudflare Worker](infra/edge/README.md) in front of Cloud Run, the [backup](infra/backup/README.md), the [spending cap](infra/spending-cap/README.md), the pentest setup and the retired holding page |
+| `tools` | The [release](docs/runbooks/releasing.md) script |
+| `.github` | [CI](.github/workflows/ci.yml), [deploy](.github/workflows/deploy.yml), the nightly [backup](.github/workflows/backup.yml) and Dependabot |
+| `docs` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [UI design](docs/ui.md), [backlog](docs/backlog.md), the [security audit](docs/security-audit.md), the [code review](docs/code-review.md), the [data inventory](docs/data-inventory.md), the [privacy policy](docs/privacy-policy.md) and [terms](docs/terms-of-service.md) sources, and [runbooks](docs/runbooks) (sign-in, monitoring, backups and restore, releasing and more) |
 | `spikes` | Throwaway de-risking experiments, each with its own README |
 
 ## Licence

@@ -23,6 +23,21 @@ export interface SessionLogRepository {
 		householdId: Id,
 		query: TimelineQuery & { exerciseId?: string }
 	): Promise<SessionLog[]>;
+	/**
+	 * How many of the household's logs are of this exercise: those in History, and those deleted
+	 * but not yet purged, which can still be brought back (D49).
+	 */
+	countForExercise(householdId: Id, exerciseId: string): Promise<{ live: number; deleted: number }>;
+	/**
+	 * The dog's latest logs of each exercise, up to `perExercise` of each, newest first: what a
+	 * training goal shows beside its stage (D52).
+	 */
+	recentForDog(
+		householdId: Id,
+		dogId: Id,
+		exerciseIds: readonly string[],
+		perExercise: number
+	): Promise<SessionLog[]>;
 	/** Applies `changes` if the log is still at `expectedVersion` (NFR-13). */
 	update(
 		householdId: Id,

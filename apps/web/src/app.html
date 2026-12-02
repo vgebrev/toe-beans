@@ -31,6 +31,42 @@
 			} catch (e) {
 				// Storage blocked: follow the system setting.
 			}
+			// Shows each list this device keeps in the other order (ui.md §5.6) that way from the
+			// first paint: the server sends the rule's order, which can't see this device. A stored
+			// order is only ever the rule's reverse, so the list is reversed and its button's
+			// other icon shown, until the app's code takes over and sets data-orders-live. Keep in
+			// step with src/lib/client/list-order.svelte.ts (list-order.test.ts checks it).
+			try {
+				var css = '';
+				var before = 'html:not([data-orders-live]) ';
+				for (var i = 0; i < localStorage.length; i++) {
+					var key = localStorage.key(i) || '';
+					var section = key.slice('toe-beans:order:'.length);
+					var order = localStorage.getItem(key);
+					if (key.indexOf('toe-beans:order:') !== 0 || !/^[a-z-]+$/.test(section)) continue;
+					if (order !== 'newest' && order !== 'oldest') continue;
+					css +=
+						before +
+						'[data-list="' +
+						section +
+						'"]{flex-direction:column-reverse}' +
+						before +
+						'[data-sort="' +
+						section +
+						'"] [data-sort-icon="now"]{display:none}' +
+						before +
+						'[data-sort="' +
+						section +
+						'"] [data-sort-icon="flip"]{display:flex}';
+				}
+				if (css) {
+					var style = document.createElement('style');
+					style.textContent = css;
+					document.head.appendChild(style);
+				}
+			} catch (e) {
+				// Storage blocked: every list follows the rule.
+			}
 			// Chrome's install offer can come before the app's code has loaded; keep it for
 			// src/lib/client/install.svelte.ts, which takes over from here.
 			window.addEventListener('beforeinstallprompt', function (event) {

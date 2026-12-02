@@ -5,10 +5,24 @@
 export const limits = {
 	dogName: 50,
 	dogNotes: 2000,
+	/** A dog's standing health info, and the household's contacts and dog records (D51). */
+	healthInfo: 2000,
+	contactName: 80,
+	contactPhone: 30,
+	contactEmail: 254,
+	contactAddress: 300,
+	contactNotes: 2000,
+	weightNote: 200,
+	healthNote: 2000,
 	cueLabel: 50,
 	/** A cue's meaning, hand signal and reward. */
 	cueText: 500,
 	cueNotes: 2000,
+	/** A household's own exercise (D49). */
+	exerciseTitle: 80,
+	exerciseNotes: 2000,
+	/** Where a training goal is worked on (D52). */
+	goalContext: 120,
 	careTitle: 80,
 	careNotes: 2000,
 	eventTrigger: 200,

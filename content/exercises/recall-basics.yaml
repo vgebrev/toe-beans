@@ -42,3 +42,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-09
+plan:
+  fromWeeks: 8
+  after: [name-game]
+  why: >-
+    Builds on the name game. Start indoors, where coming to you is easy and always pays.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

@@ -105,9 +105,9 @@
 								<span class="text-sm whitespace-pre-line text-muted-foreground">{cue.notes}</span>
 							{/if}
 							<span class="text-sm text-muted-foreground">
-								Last edited by {cue.updatedBy}{#if now}, <time datetime={cue.updatedAt}
-										>{editedWhen(cue.updatedAt, now, data.household.timeZone)}</time
-									>{/if}
+								Last edited by {cue.updatedBy}{#if now}, <time datetime={cue.updatedAt}>
+										{editedWhen(cue.updatedAt, now, data.household.timeZone)}
+									</time>{/if}
 							</span>
 						</button>
 					</li>

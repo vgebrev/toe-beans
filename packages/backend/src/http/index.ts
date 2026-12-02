@@ -7,11 +7,16 @@ import { createDogs } from '../application/dogs/dogs.js';
 import { createExercises } from '../application/exercises/exercises.js';
 import { createBehaviourEvents } from '../application/journal/behaviour-events.js';
 import { createCareTasks } from '../application/care/care-tasks.js';
+import { createContacts } from '../application/care/contacts.js';
+import { createHealthNotes, createWeights } from '../application/care/dog-records.js';
+import { createGoals } from '../application/goals/goals.js';
 import { createHistory } from '../application/history/history.js';
 import { createHouseholdExport } from '../application/household/export.js';
 import { createHouseholds } from '../application/household/household.js';
 import { createInvitations } from '../application/household/invitations.js';
 import { createPlanner } from '../application/planner/planner.js';
+import { createProgress } from '../application/progress/progress.js';
+import { createStarterPlans } from '../application/starter-plan/starter-plan.js';
 import type { Ports } from '../application/ports/index.js';
 import type { ReminderTick, TickAuthenticator } from '../application/ports/tick.js';
 import { createReminderSettings } from '../application/reminders/reminders.js';
@@ -21,16 +26,26 @@ import { createAccountHttp, type AccountHttp } from './account.js';
 import { createBehaviourEventsHttp, type BehaviourEventsHttp } from './behaviour-events.js';
 import { CALLBACK_PATH, createAuthHttp, type AuthHttp } from './auth.js';
 import { createCareTasksHttp, type CareTasksHttp } from './care-tasks.js';
+import {
+	createContactsHttp,
+	createHealthNotesHttp,
+	createWeightsHttp,
+	type ContactsHttp,
+	type DogRecordsHttp
+} from './care-records.js';
 import { createCuesHttp, type CuesHttp } from './cues.js';
 import { createDogsHttp, type DogsHttp } from './dogs.js';
 import { createEdgeHttp, type EdgeHttp } from './edge.js';
 import { createErrorRelayHttp, type ErrorRelayHttp } from './error-relay.js';
 import { createExercisesHttp, type ExercisesHttp } from './exercises.js';
+import { createGoalsHttp, type GoalsHttp } from './goals.js';
 import { createHealthHttp, type HealthHttp } from './health.js';
 import { createHistoryHttp, type HistoryHttp } from './history.js';
 import { createHouseholdHttp, type HouseholdHttp } from './household.js';
 import { createHouseholdExportHttp, type HouseholdExportHttp } from './household-export.js';
 import { createPlannerHttp, type PlannerHttp } from './planner.js';
+import { createProgressHttp, type ProgressHttp } from './progress.js';
+import { createStarterPlanHttp, type StarterPlanHttp } from './starter-plan.js';
 import { createRemindersHttp, type RemindersHttp } from './reminders.js';
 import { createSessionLogsHttp, type SessionLogsHttp } from './session-logs.js';
 import { createTodayHttp, type TodayHttp } from './today.js';
@@ -54,6 +69,16 @@ export interface Http {
 	sessionLogs: SessionLogsHttp;
 	behaviourEvents: BehaviourEventsHttp;
 	careTasks: CareTasksHttp;
+	/** The household's contacts, and each dog's weights and health notes (D51). */
+	contacts: ContactsHttp;
+	weights: DogRecordsHttp;
+	healthNotes: DogRecordsHttp;
+	/** Each dog's training goals (D52). */
+	goals: GoalsHttp;
+	/** Each dog's last 7 days (D53). */
+	progress: ProgressHttp;
+	/** Each dog's starter plan (D54). */
+	starterPlan: StarterPlanHttp;
 	today: TodayHttp;
 	history: HistoryHttp;
 	reminders: RemindersHttp;
@@ -113,12 +138,18 @@ export function createHttp(
 			logger: ports.logger
 		}),
 		dogs: createDogsHttp(createDogs(ports, planner)),
-		exercises: createExercisesHttp(createExercises(ports)),
+		exercises: createExercisesHttp(createExercises(ports, planner)),
 		cues: createCuesHttp(createCues(ports)),
 		planner: createPlannerHttp(planner),
 		sessionLogs: createSessionLogsHttp(sessionLogs),
 		behaviourEvents: createBehaviourEventsHttp(behaviourEvents),
 		careTasks: createCareTasksHttp(careTasks, ports.clock),
+		contacts: createContactsHttp(createContacts(ports)),
+		weights: createWeightsHttp(createWeights(ports)),
+		healthNotes: createHealthNotesHttp(createHealthNotes(ports)),
+		goals: createGoalsHttp(createGoals(ports)),
+		progress: createProgressHttp(createProgress(ports)),
+		starterPlan: createStarterPlanHttp(createStarterPlans(ports)),
 		today: createTodayHttp(createToday(ports, { planner, sessionLogs, careTasks })),
 		history: createHistoryHttp(
 			createHistory(ports, { sessionLogs, behaviourEvents, careTasks }),

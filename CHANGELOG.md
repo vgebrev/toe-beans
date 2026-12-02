@@ -5,10 +5,86 @@ whole repo (architecture D40). Add a line under **Unreleased** when a change lan
 `### Added`, `### Changed`, `### Fixed`, `### Removed` or `### Security`. `pnpm release` turns
 Unreleased into the next version, and the deploy publishes that section as the GitHub Release
 (`docs/runbooks/releasing.md`). Versions follow [SemVer](https://semver.org): a major for a
-change people must act on (signing in again, a lost setting), a minor for new features, a patch
-for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the release.
+change people must act on (signing in again, a lost setting) or a large set of new features at
+once (a phase, like 2.0.0), a minor for new features, a patch for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the release.
 
 ## Unreleased
+
+## 2.0.0 - 2026-12-02
+
+### Added
+
+- *Quiet hours* in Settings → Notifications: choose a time, overnight for example, when you get
+  no reminders on any of your devices. Training reminders due then are skipped, and care
+  reminders come when your quiet hours end instead.
+
+- *Ideas to start with* on each dog's profile: a few exercises suited to your dog's age and what
+  they've already started, each with why it's suggested now, and things to ask your vet about,
+  never with a date. *Set a goal* takes one up, *Add to care* opens a care task with the date
+  left for you, and *Dismiss* sets one aside (you can bring it back). These are ideas, not a
+  programme: if your puppy school or trainer has a plan, follow theirs. Suggestions appear as
+  each is checked.
+
+- Two exercises from puppy school in the library, under *Settling*: *Leave it*, turning away from
+  a treat in your hand or on the floor, and *Calm earns a reward*, where your puppy works out that
+  being calm, not staring at the treat in your hand, is what pays.
+
+- *Last 7 days* on each dog's profile: how many days you practised and how many sessions, how the
+  plan went (done, skipped, missed), how each practice went, and any events like accidents or
+  barking. How often you practised and how it went are kept apart, and *Not assessed* is counted
+  as itself, never as a success. *See these days in History* shows the entries behind it.
+
+- A goal's *Recent practice* now shows each practice's note, so what you or another caregiver
+  wrote about it sits beside the skill.
+
+- Training goals. On a dog's profile, *Set a goal* for any exercise, the library's or your own, and
+  note how far along it is (*Introduced*, *Developing* or *Reliable*) and where, like "in the
+  kitchen, no distractions". You decide the stage: the goal shows the last few practices to help,
+  but never moves it for you. Once it's reliable, *Move on to somewhere new* starts the next place,
+  and the goal's history keeps where it was reliable before. Mark a goal achieved or set it aside,
+  and pick it up again any time. Each exercise's page shows every dog's progress on it. Goals are
+  in your household's download.
+
+- Each dog's profile now keeps its care records. *Health* holds what a vet or a sitter should
+  know (allergies, medication, the microchip number) and dated notes on what happened when.
+  *Weight* tracks weigh-ins in kg and shows how the latest compares with the one before. *Vet*
+  shows your vet's number with a button to call, and *Directions* opens their address in your
+  maps app. Contacts, your vet, groomer, daycare, kennel, walker and anyone else who helps with
+  your dogs, are your household's and live under More → *Contacts*. Care links to them, and
+  they're in your household's download.
+
+- Your household can add its own exercises for training the library doesn't have. Search for
+  it when you log or schedule training, and if nothing matches, add it with just a name; add
+  how you do it later. Your own exercises are planned, logged, reminded and filtered like the
+  library's, and only your household sees them. In the library they're marked as yours, and one
+  you've used can be archived rather than deleted, keeping its history. *How you do it* keeps
+  your line breaks, and buttons above it add bold, italic and lists, with a preview.
+- Every list now has a small sort button at the end of its heading that turns it round:
+  newest or oldest first for what's done, soonest or latest first for what's coming up. Each
+  list remembers its own choice on your phone.
+
+### Changed
+
+- The phone's Back button now closes an open menu, filter or form sheet and keeps you on the
+  page, instead of leaving it. Press Back again to leave the page as before.
+
+- A tidier dog profile: a smaller photo beside the age, and *Training* and *Care* tabs instead
+  of one long page. *Change photo* is in the ⋯ menu with *Edit details*, or tap the photo.
+
+- Lists follow one rule everywhere: what's coming up runs soonest first, and what's done runs
+  newest first. On Today, *Done* and *Skipped* now show the most recent first.
+- Care's *Done and cancelled* loads when you open it, a page at a time with *Load more*, so
+  older tasks no longer drop off after the last 100.
+
+- The page about Toe Beans now says it works in any modern browser, and best in Chrome on
+  Android, rather than that it's made for Chrome on Android. It also mentions goals, the last
+  week, ideas for your puppy's age, your own exercises and care records, and its pictures of the
+  app are up to date.
+
+### Fixed
+
+- With large text, an exercise's page no longer scrolls sideways: *Schedule* and *Log practice*
+  wrap onto two lines instead.
 
 ## 1.4.2 - 2026-11-26
 

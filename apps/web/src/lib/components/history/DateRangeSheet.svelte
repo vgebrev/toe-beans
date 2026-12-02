@@ -41,9 +41,9 @@
 	<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 		<Sheet.Header class="p-0 pr-12 text-left">
 			<Sheet.Title class="font-display text-xl font-semibold">Choose dates</Sheet.Title>
-			<Sheet.Description class="text-base"
-				>Leave one blank to leave that end open.</Sheet.Description
-			>
+			<Sheet.Description class="text-base">
+				Leave one blank to leave that end open.
+			</Sheet.Description>
 		</Sheet.Header>
 		<form class="flex flex-col gap-5" onsubmit={choose} novalidate {@attach revealErrors}>
 			<div class="flex flex-col gap-2">

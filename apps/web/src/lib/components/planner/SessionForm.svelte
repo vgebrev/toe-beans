@@ -5,7 +5,13 @@
 	// Saving keeps everything typed on a failure; a change made elsewhere offers the latest
 	// version, never an overwrite (sessions aren't simple records like cues).
 	import { tick, untrack } from 'svelte';
-	import { limits, type Dog, type ExerciseSummary } from '@toe-beans/contracts';
+	import {
+		limits,
+		type Dog,
+		type ExerciseSummary,
+		type OwnExerciseSummary
+	} from '@toe-beans/contracts';
+	import { findExercise, minutesOf } from '#lib/exercises/catalogue.js';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -29,6 +35,8 @@
 		/** The household's dogs still here. */
 		dogs: Dog[];
 		exercises: ExerciseSummary[];
+		/** The household's own exercises (D49), archived ones too, so a session can name its own. */
+		own: OwnExerciseSummary[];
 		today: string;
 		initial: SessionValues;
 		submitLabel: string;
@@ -37,7 +45,21 @@
 		onreload?: () => void | Promise<void>;
 	}
 
-	let { mode, dogs, exercises, today, initial, submitLabel, save, onreload }: Props = $props();
+	let {
+		mode,
+		dogs,
+		exercises,
+		own: givenOwn,
+		today,
+		initial,
+		submitLabel,
+		save,
+		onreload
+	}: Props = $props();
+
+	/** The page's list, and any added from the picker since. */
+	let added = $state<OwnExerciseSummary[]>([]);
+	const own = $derived([...givenOwn, ...added]);
 
 	let values = $state<SessionValues>(untrack(() => structuredClone(initial)));
 	let errors = $state<Partial<Record<FieldName, string>>>({});
@@ -45,7 +67,8 @@
 	let problem = $state<{ kind: 'conflict' | 'gone' | 'invalid'; message: string } | null>(null);
 	let pickerOpen = $state(false);
 
-	const exercise = $derived(exercises.find((e) => e.id === values.exerciseId));
+	const exercise = $derived(findExercise(exercises, own, values.exerciseId));
+	const minutes = $derived(exercise && minutesOf(exercise));
 	const busy = $derived(status === 'saving');
 	const repeats = $derived(mode !== 'this');
 	const choices: { value: RepeatChoice; label: string }[] = $derived(
@@ -168,9 +191,13 @@
 			<span id="session-exercise-value" class="flex min-w-0 flex-1 flex-col">
 				{#if exercise}
 					<span class="font-bold">{exercise.title}</span>
-					<span class="text-sm text-muted-foreground">{exercise.suggestedDurationMin} min</span>
+					{#if minutes !== undefined}
+						<span class="text-sm text-muted-foreground">{minutes} min</span>
+					{:else}
+						<span class="text-sm text-muted-foreground">Your household's</span>
+					{/if}
 				{:else}
-					<span class="text-muted-foreground">Choose from the library</span>
+					<span class="text-muted-foreground">Choose an exercise</span>
 				{/if}
 			</span>
 			<Icon name="forward" class="shrink-0 text-muted-foreground" />
@@ -256,8 +283,10 @@
 								'flex min-h-12 items-center justify-center rounded-full border text-sm font-bold',
 								values.days.includes(i + 1) ? on : 'border-border'
 							]}
-							onclick={() => toggleDay(i + 1)}>{name}</button
+							onclick={() => toggleDay(i + 1)}
 						>
+							{name}
+						</button>
 					{/each}
 				</div>
 				{@render error('days')}
@@ -383,6 +412,9 @@
 <ExercisePicker
 	bind:open={pickerOpen}
 	{exercises}
+	{own}
+	addable
+	onadded={(e) => (added = [...added, e])}
 	selected={values.exerciseId}
 	onpick={(e) => {
 		values.exerciseId = e.id;

@@ -46,6 +46,7 @@ export function mongoTrainingPlans(db: Db, clock: Clock): TrainingPlanRepository
 		async findByIds(householdId, ids) {
 			return (await plans.find(householdId, { _id: { $in: [...ids] } })).map(toPlan);
 		},
+		countForExercise: (householdId, exerciseId) => plans.count(householdId, { exerciseId }),
 		async listRunning(householdId, date) {
 			const docs = await plans.find(
 				householdId,
@@ -121,6 +122,19 @@ export function mongoPlannedSessions(db: Db, clock: Clock): PlannedSessionReposi
 				householdId,
 				{ dogId, status: 'planned' },
 				{ status: 'cancelled', cancelledWithDog: true, updatedBy }
+			),
+		async countForExercise(householdId, exerciseId) {
+			// On migration 0018's (householdId, exerciseId, status) index. One after the other: in a
+			// transaction the reads share its session, which takes one operation at a time.
+			const total = await sessions.count(householdId, { exerciseId });
+			const planned = await sessions.count(householdId, { exerciseId, status: 'planned' });
+			return { total, planned };
+		},
+		cancelPlannedForExercise: (householdId, exerciseId, updatedBy) =>
+			sessions.updateWhere(
+				householdId,
+				{ exerciseId, status: 'planned' },
+				{ status: 'cancelled', updatedBy }
 			),
 		restoreFor: (householdId, dogId, from, updatedBy) =>
 			sessions.updateWhere(

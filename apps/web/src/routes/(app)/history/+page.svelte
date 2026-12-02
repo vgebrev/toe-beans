@@ -1,12 +1,15 @@
 <script lang="ts">
 	// History (ui.md §4.4, FR-08, FR-09): the household's logs, events and done care tasks in one
-	// timeline, newest first, grouped by day; a care task heads the day it was done (D35). The switcher picks the dog; *Show*, *Exercise* and *Dates* are filter
+	// timeline, newest first, grouped by day; a care task heads the day it was done (D35). The
+	// button at the end of the filters turns it oldest first, kept on the device (§5.1, P1-I) and
+	// asked of the API, so each page comes in that order. The switcher picks the dog; *Show*, *Exercise* and *Dates* are filter
 	// buttons (§5.1) kept in the URL. A page at a time with *Load more*, not infinite scroll.
 	// After a delete on a log's or event's page, the snackbar here offers *Undo* (J8). Back from a
 	// log or event shows the list as it was, without asking again, unless this tab saved something
 	// meanwhile; *Undo* puts the entry back in place.
 	import { onMount, untrack } from 'svelte';
 	import { beforeNavigate, goto, replaceState } from '$app/navigation';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
 	import {
@@ -22,12 +25,15 @@
 	import EventCard from '#lib/components/history/EventCard.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import ExercisePicker from '#lib/components/planner/ExercisePicker.svelte';
+	import { findExercise } from '#lib/exercises/catalogue.js';
 	import AddMenu, { type Snack } from '#lib/components/shell/AddMenu.svelte';
 	import EmptyState from '#lib/components/shell/EmptyState.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
 	import LogCard from '#lib/components/training-log/LogCard.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { createApiClient, writeCount } from '#lib/api-client/index.js';
+	import { sectionOrder } from '#lib/client/list-order.svelte.js';
+	import SortButton from '#lib/components/list/SortButton.svelte';
 	import { getActiveDog } from '#lib/dogs/active-dog.svelte.js';
 	import { recordPath, type Deleted } from '#lib/history/deleted.js';
 	import {
@@ -60,13 +66,22 @@
 		const query = filterQuery(withFilters(filters, change));
 		return resolve('/(app)/history') + (query ? `?${query}` : '');
 	};
-	// The route is resolved in href; the query holds the filters.
-	const show = (change: Partial<HistoryFilters>) =>
+	// The route is resolved in href; the query holds the filters. A filter's sheet leaves the
+	// history first, so the new filters replace the page's own entry (ui.md §5.7).
+	const show = async (change: Partial<HistoryFilters>) => {
+		const to = href(change);
+		await closeSheets();
 		// eslint-disable-next-line svelte/no-navigation-without-resolve
-		goto(href(change), { replace: true, reset: false });
+		await goto(to, { replace: true, reset: false });
+	};
 
-	/** What's asked for, the dog included; also the kept list's key. */
-	const query = $derived(filterQuery(filters, dogId ? { dog: dogId } : {}));
+	const order = sectionOrder('history', 'past');
+	/** What's asked for, the dog and an order other than newest included; also the kept list's key. */
+	const asked = $derived({
+		...(dogId && { dog: dogId }),
+		...(order.order === 'oldest' && { order: 'oldest' })
+	});
+	const query = $derived(filterQuery(filters, asked));
 	// Back to the list it left: what it had, so the browser can scroll to where it was.
 	const kept = untrack(() =>
 		navigating.type === 'popstate' ? keptList(query, writeCount()) : null
@@ -83,10 +98,7 @@
 	async function load(cursor?: string) {
 		const mine = cursor ? generation : ++generation;
 		status = cursor ? 'more' : 'loading';
-		const params = filterQuery(filters, {
-			...(dogId && { dog: dogId }),
-			...(cursor && { cursor })
-		});
+		const params = filterQuery(filters, { ...asked, ...(cursor && { cursor }) });
 		const result = await api.get(`/history${params ? `?${params}` : ''}`, HistoryPage);
 		if (mine !== generation) return;
 		if (!result.ok) {
@@ -128,7 +140,7 @@
 	);
 	const exerciseTitle = $derived(
 		filters.exercise
-			? (data.exercises?.find((e) => e.id === filters.exercise)?.title ?? filters.exercise)
+			? (findExercise(data.exercises ?? [], data.own, filters.exercise)?.title ?? filters.exercise)
 			: 'All exercises'
 	);
 	let pickerOpen = $state(false);
@@ -188,7 +200,7 @@
 			// A list still loading may or may not have it, so ask again; else put it in place.
 			if (status === 'loading' || status === 'failed') await load();
 			else if (matches(entry, filters, dogId)) {
-				entries = placeEntry(entries, entry, next !== undefined);
+				entries = placeEntry(entries, entry, next !== undefined, order.order);
 			}
 			return;
 		}
@@ -243,6 +255,8 @@
 				datesOpen = true;
 			}}
 		/>
+		<!-- The list's own order: at the end of the row, a 48 px target that needs no margin trick. -->
+		<SortButton section={order} class="m-0 ml-auto" />
 	</div>
 
 	{#if status === 'loading'}
@@ -270,8 +284,9 @@
 				href={resolve('/(app)/history')}
 				data-sveltekit-replacestate
 				class="flex min-h-12 items-center self-center font-bold text-primary underline"
-				>Clear filters</a
 			>
+				Clear filters
+			</a>
 		{:else}
 			<EmptyState
 				icon="history"
@@ -330,6 +345,8 @@
 		bind:open={pickerOpen}
 		title="Exercise"
 		exercises={data.exercises}
+		own={data.own}
+		archived
 		selected={filters.exercise}
 		onpick={(exercise) => show({ exercise: exercise.id })}
 		all={{ label: 'All exercises', onpick: () => show({ exercise: null }) }}

@@ -147,6 +147,7 @@
 				mode={following ? 'following' : 'this'}
 				{dogs}
 				exercises={data.exercises}
+				own={data.own}
 				today={data.today}
 				{initial}
 				submitLabel="Save"

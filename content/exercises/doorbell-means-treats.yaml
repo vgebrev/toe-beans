@@ -39,3 +39,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-09
+plan:
+  fromWeeks: 8
+  early: true
+  why: >-
+    Everyday sounds are easiest to make friendly while your puppy is most open to new things.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

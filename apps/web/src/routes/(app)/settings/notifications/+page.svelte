@@ -57,6 +57,7 @@
 	let tipsOpen = $state(false);
 	let stopFailed = $state(false);
 	let saving = $state<'idle' | 'saving' | 'saved' | 'failed'>('idle');
+	let quietProblem = $state('');
 	let testing = $state<'idle' | 'starting' | 'failed'>('idle');
 	/** The device to remove; `here` is this one, which removing turns off, like the switch. */
 	let sheet = $state<{ id: string; label: string; here: boolean } | null>(null);
@@ -206,6 +207,20 @@
 			settings.preference = before;
 			saving = 'failed';
 		}
+	}
+
+	/** A quiet hours time, in 5-minute steps and never the same as the other end (D55). */
+	function quietTimeChanged(input: HTMLInputElement, field: 'quietFrom' | 'quietTo') {
+		if (!settings) return;
+		const other = settings.preference[field === 'quietFrom' ? 'quietTo' : 'quietFrom'];
+		const time = roundTime(input.value);
+		quietProblem = time === other ? 'Quiet hours need a different start and end.' : '';
+		if (!time || time === other) {
+			input.value = settings.preference[field];
+			return;
+		}
+		input.value = time;
+		void savePreference({ [field]: time });
 	}
 
 	async function startTest() {
@@ -444,10 +459,57 @@
 				<p class="text-sm text-muted-foreground">
 					A task with a time that's earlier than this on the day reminds you an hour before it.
 				</p>
+				<div class="flex min-h-12 items-center justify-between gap-4 pt-2">
+					<label for="quiet" class="flex-1 font-bold">Quiet hours</label>
+					<Switch
+						id="quiet"
+						bind:checked={
+							() => settings?.preference.quiet ?? false, (on) => void savePreference({ quiet: on })
+						}
+					/>
+				</div>
+				<div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-3">
+					<label class="flex min-w-0 flex-col gap-1">
+						<span class="text-sm text-muted-foreground">From</span>
+						<Input
+							type="time"
+							step={limits.timeStepMin * 60}
+							aria-label="Quiet hours start"
+							value={settings.preference.quietFrom}
+							disabled={!settings.preference.quiet}
+							onchange={(e) => quietTimeChanged(e.currentTarget, 'quietFrom')}
+						/>
+					</label>
+					<label class="flex min-w-0 flex-col gap-1">
+						<span class="text-sm text-muted-foreground">To</span>
+						<Input
+							type="time"
+							step={limits.timeStepMin * 60}
+							aria-label="Quiet hours end"
+							value={settings.preference.quietTo}
+							disabled={!settings.preference.quiet}
+							onchange={(e) => quietTimeChanged(e.currentTarget, 'quietTo')}
+						/>
+					</label>
+				</div>
+				<p class="text-sm text-muted-foreground">
+					{#if settings.preference.quiet}
+						No reminders from {settings.preference.quietFrom} to {settings.preference.quietTo}, on
+						any of your devices. Training reminders due then are skipped; care reminders come at {settings
+							.preference.quietTo} instead.
+					{:else}
+						Turn on to get no reminders overnight, on any of your devices.
+					{/if}
+				</p>
+				{#if quietProblem}
+					<p role="alert" class="text-sm text-destructive">{quietProblem}</p>
+				{/if}
 				<p aria-live="polite" class="text-sm empty:hidden">
 					{#if saving === 'saving'}Saving…{:else if saving === 'saved'}Saved.{:else if saving === 'failed'}<span
-							role="alert">Couldn't save — check your connection, then try again.</span
-						>{/if}
+							role="alert"
+						>
+							Couldn't save — check your connection, then try again.
+						</span>{/if}
 				</p>
 			</section>
 
@@ -583,9 +645,9 @@
 	<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 		{#if sheet}
 			<Sheet.Header class="p-0 pr-12 text-left">
-				<Sheet.Title class="font-display text-xl font-semibold"
-					>Remove {sheet.here ? 'this device' : sheet.label}?</Sheet.Title
-				>
+				<Sheet.Title class="font-display text-xl font-semibold">
+					Remove {sheet.here ? 'this device' : sheet.label}?
+				</Sheet.Title>
 				<Sheet.Description class="text-base">
 					{sheet.here
 						? 'It stops getting reminders, like turning off Push notifications. Turn them on again to bring it back.'

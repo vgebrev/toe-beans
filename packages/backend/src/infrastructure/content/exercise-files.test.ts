@@ -6,7 +6,9 @@ import { SKILL_AREAS } from '../../domain/exercise.js';
 import {
 	ExerciseFileError,
 	findContentDirectory,
-	loadExerciseCatalogue,
+	loadCheckpoints,
+	loadExerciseLibrary,
+	readCheckpointFiles,
 	readExerciseFiles
 } from './exercise-files.js';
 import { silentLogger } from '../../testing/logger.js';
@@ -91,25 +93,45 @@ describe('readExerciseFiles', () => {
 	});
 });
 
-describe('loadExerciseCatalogue', () => {
+describe('loadExerciseLibrary', () => {
 	it('serves drafts locally but refuses them in prod', async () => {
 		await write('recall-basics.yaml', yaml('recall-basics'));
 		const warnings: unknown[] = [];
 		const logger = { ...silentLogger, warn: (_: string, fields: unknown) => warnings.push(fields) };
-		const local = await loadExerciseCatalogue(dir, { strict: false, logger });
+		const local = await loadExerciseLibrary(dir, { strict: false, logger });
 		expect(local.get('recall-basics')?.title).toBe('Recall basics');
 		expect(local.get('nope')).toBeUndefined();
 		expect(warnings).toContainEqual({
 			problem: 'recall-basics: not reviewed yet (set reviewedBy and reviewedAt)'
 		});
-		await expect(
-			loadExerciseCatalogue(dir, { strict: true, logger: silentLogger })
-		).rejects.toThrow(ExerciseFileError);
+		await expect(loadExerciseLibrary(dir, { strict: true, logger: silentLogger })).rejects.toThrow(
+			ExerciseFileError
+		);
+	});
+
+	it('suggests an unreviewed place in the starter plan locally, never in prod (D54)', async () => {
+		const plan = (review = '') => `plan:\n  fromWeeks: 8\n  why: Easy.\n${review}`;
+		for (const area of SKILL_AREAS)
+			await write(`${area}.yaml`, yaml(area, area, reviewed + plan()));
+		await write(
+			'recall.yaml',
+			yaml('recall', 'recall', reviewed + plan('  reviewedBy: Trainer\n  reviewedAt: 2026-12-02\n'))
+		);
+		const local = await loadExerciseLibrary(dir, { strict: false, logger: silentLogger });
+		expect(local.get('name-recognition')?.plan).toEqual({
+			fromWeeks: 8,
+			after: [],
+			early: false,
+			why: 'Easy.'
+		});
+		const prod = await loadExerciseLibrary(dir, { strict: true, logger: silentLogger });
+		expect(prod.get('name-recognition')?.plan).toBeUndefined();
+		expect(prod.get('recall')?.plan?.review).toEqual({ by: 'Trainer', at: '2026-12-02' });
 	});
 
 	it('starts in prod with a reviewed library covering every area', async () => {
 		for (const area of SKILL_AREAS) await write(`${area}.yaml`, yaml(area, area, reviewed));
-		const catalogue = await loadExerciseCatalogue(dir, { strict: true, logger: silentLogger });
+		const catalogue = await loadExerciseLibrary(dir, { strict: true, logger: silentLogger });
 		expect(catalogue.all().map((e) => e.skillArea)).toEqual(SKILL_AREAS);
 	});
 });
@@ -119,5 +141,68 @@ describe('findContentDirectory', () => {
 		await mkdir(join(dir, 'content', 'exercises'), { recursive: true });
 		await mkdir(join(dir, 'apps', 'web'), { recursive: true });
 		expect(findContentDirectory(join(dir, 'apps', 'web'))).toBe(join(dir, 'content', 'exercises'));
+	});
+});
+
+describe('care prompts (D54)', () => {
+	const prompt = (id: string, extra = '') => `id: ${id}
+title: First vet check
+category: vet_appointment
+fromWeeks: 0
+untilWeeks: 26
+text: >-
+  Ask your vet
+  about vaccinations.
+sources:
+  - title: WSAVA
+    url: https://example.org/wsava
+    kind: article
+${extra}`;
+
+	let root: string;
+	beforeEach(async () => {
+		root = await mkdtemp(join(tmpdir(), 'content-'));
+		await mkdir(join(root, 'exercises'));
+		await mkdir(join(root, 'checkpoints'));
+	});
+	afterEach(() => rm(root, { recursive: true, force: true }));
+	const writePrompt = (file: string, text: string) =>
+		writeFile(join(root, 'checkpoints', file), text);
+
+	it('reads each prompt, and lists every problem', async () => {
+		await writePrompt('first-vet-check.yaml', prompt('first-vet-check', reviewed));
+		expect(await readCheckpointFiles(join(root, 'checkpoints'))).toEqual([
+			{
+				id: 'first-vet-check',
+				title: 'First vet check',
+				category: 'vet_appointment',
+				fromWeeks: 0,
+				untilWeeks: 26,
+				text: 'Ask your vet about vaccinations.',
+				sources: [{ title: 'WSAVA', url: 'https://example.org/wsava', kind: 'article' }],
+				review: { by: 'Owner', at: '2026-11-09' }
+			}
+		]);
+		await writePrompt('grooming.yaml', prompt('grooming').replace('vet_appointment', 'grooming'));
+		await writePrompt('other.yaml', prompt('wrong', 'reviewedBy: Owner\n'));
+		const error = await readCheckpointFiles(join(root, 'checkpoints')).catch((e: unknown) => e);
+		expect((error as ExerciseFileError).problems).toEqual([
+			expect.stringContaining('grooming.yaml: category:'),
+			'other.yaml: reviewedAt: set reviewedBy and reviewedAt together'
+		]);
+	});
+
+	it('serves unreviewed prompts locally only, and none when there is no directory', async () => {
+		await writePrompt('a.yaml', prompt('a'));
+		await writePrompt('b.yaml', prompt('b', reviewed));
+		const exercises = join(root, 'exercises');
+		const local = await loadCheckpoints(exercises, { strict: false, logger: silentLogger });
+		expect(local.all().map((c) => c.id)).toEqual(['a', 'b']);
+		const prod = await loadCheckpoints(exercises, { strict: true, logger: silentLogger });
+		expect(prod.all().map((c) => c.id)).toEqual(['b']);
+		await rm(join(root, 'checkpoints'), { recursive: true });
+		expect(
+			(await loadCheckpoints(exercises, { strict: true, logger: silentLogger })).all()
+		).toEqual([]);
 	});
 });

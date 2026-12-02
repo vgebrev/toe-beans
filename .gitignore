@@ -27,3 +27,6 @@ workspace/
 # OS
 .DS_Store
 Thumbs.db
+
+# /brag skill workspace and output
+brag-output/

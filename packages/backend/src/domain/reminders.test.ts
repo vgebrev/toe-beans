@@ -3,11 +3,14 @@ import type { PlainDate, PlainTime } from './calendar.js';
 import {
 	arePushKeys,
 	careDueAt,
+	careReminderAt,
 	careWhen,
 	cleanDeviceLabel,
 	isAllowedEndpoint,
 	isDue,
+	isQuiet,
 	PUSH_SERVICES,
+	quietEnd,
 	retryAt,
 	trainingDueAt
 } from './reminders.js';
@@ -141,6 +144,72 @@ describe('careDueAt (D30)', () => {
 		expect(iso(careDueAt(task('2026-11-13'), pref(0), tz, new Date('2026-11-13T07:00:00Z')))).toBe(
 			'2026-11-13T06:00:00.000Z'
 		);
+	});
+});
+
+describe('quiet hours (D55)', () => {
+	const tz = 'Africa/Johannesburg'; // UTC+2
+	const quiet = (quietFrom: string, quietTo: string, on = true) => ({
+		quiet: on,
+		quietFrom: quietFrom as PlainTime,
+		quietTo: quietTo as PlainTime
+	});
+	// 21:00 Johannesburg on 10 Nov is 19:00 UTC.
+	const at = (local: string) => new Date(`${local}:00+02:00`);
+	const iso = (d: Date | null) => d?.toISOString() ?? null;
+
+	it('run from the start up to the end, across midnight when the end is earlier', () => {
+		const night = quiet('21:00', '07:00');
+		expect(isQuiet(at('2026-11-10T20:55'), night, tz)).toBe(false);
+		expect(isQuiet(at('2026-11-10T21:00'), night, tz)).toBe(true);
+		expect(isQuiet(at('2026-11-11T00:00'), night, tz)).toBe(true);
+		expect(isQuiet(at('2026-11-11T06:55'), night, tz)).toBe(true);
+		expect(isQuiet(at('2026-11-11T07:00'), night, tz)).toBe(false);
+		const nap = quiet('13:00', '14:30');
+		expect(isQuiet(at('2026-11-10T12:55'), nap, tz)).toBe(false);
+		expect(isQuiet(at('2026-11-10T13:00'), nap, tz)).toBe(true);
+		expect(isQuiet(at('2026-11-10T14:30'), nap, tz)).toBe(false);
+	});
+
+	it('quieten nothing while off', () => {
+		expect(isQuiet(at('2026-11-10T23:00'), quiet('21:00', '07:00', false), tz)).toBe(false);
+	});
+
+	it('end at the next end time on the household’s clocks', () => {
+		const night = quiet('21:00', '07:00');
+		expect(iso(quietEnd(at('2026-11-10T22:00'), night, tz))).toBe('2026-11-11T05:00:00.000Z');
+		expect(iso(quietEnd(at('2026-11-11T03:00'), night, tz))).toBe('2026-11-11T05:00:00.000Z');
+	});
+
+	it('hold a care reminder to their end, unless that’s too late for the task', () => {
+		const pref = (careTimeOfDay: string, careLeadDays: 0 | 1 = 0) => ({
+			careLeadDays,
+			careTimeOfDay: careTimeOfDay as PlainTime,
+			...quiet('21:00', '07:00')
+		});
+		const day = '2026-11-12' as PlainDate;
+		// Not quiet: as careDueAt.
+		expect(iso(careReminderAt({ dueDate: day }, pref('08:00'), tz))).toBe(
+			'2026-11-12T06:00:00.000Z'
+		);
+		// 06:00 is quiet: 07:00 instead.
+		expect(iso(careReminderAt({ dueDate: day }, pref('06:00'), tz))).toBe(
+			'2026-11-12T05:00:00.000Z'
+		);
+		// The evening before, at 22:00: the morning of the day.
+		expect(iso(careReminderAt({ dueDate: day }, pref('22:00', 1), tz))).toBe(
+			'2026-11-12T05:00:00.000Z'
+		);
+		// 23:00 on the day itself would be held to the next day: too late.
+		expect(careReminderAt({ dueDate: day }, pref('23:00'), tz)).toBeNull();
+		// A 06:30 visit reminds at 05:30, which is quiet, and 07:00 is after it has begun.
+		expect(
+			careReminderAt({ dueDate: day, dueTime: '06:30' as PlainTime }, pref('08:00'), tz)
+		).toBeNull();
+		// A 07:30 one reminds at 07:00 rather than 06:30.
+		expect(
+			iso(careReminderAt({ dueDate: day, dueTime: '07:30' as PlainTime }, pref('08:00'), tz))
+		).toBe('2026-11-12T05:00:00.000Z');
 	});
 });
 

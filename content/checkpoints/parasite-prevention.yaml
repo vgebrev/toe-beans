@@ -1,0 +1,13 @@
+id: parasite-prevention
+title: Worms, ticks and fleas
+category: parasite_prevention
+fromWeeks: 0
+text: >-
+  Ask your vet which treatments suit your dog's age and weight, and how often to give them. Add
+  each one when you know the date.
+sources:
+  - title: Parasite control for dogs (ESCCAP)
+    url: https://www.esccap.org/guidelines/
+    kind: article
+reviewedBy: veli
+reviewedAt: 2026-12-02

@@ -1,4 +1,4 @@
-// Scheduling (ui.md J3): the library for the picker, and `?date=` and `?exercise=` to start from,
+// Scheduling (ui.md J3): the library and the household's own exercises for the picker, and `?date=` and `?exercise=` to start from,
 // from Plan's chosen day or an exercise's Schedule button.
 import { Exercises } from '@toe-beans/contracts';
 import { createApiClient } from '#lib/api-client/index.js';
@@ -12,6 +12,7 @@ export async function load({ fetch, url, parent }) {
 	return {
 		today,
 		exercises: exercises.ok ? exercises.data.exercises : null,
+		own: exercises.ok ? exercises.data.own : [],
 		date: isPlainDate(date) && date >= today ? date : today,
 		exerciseId: url.searchParams.get('exercise')
 	};

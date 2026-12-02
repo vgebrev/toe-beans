@@ -9,4 +9,7 @@ ecdh.generateKeys();
 // would otherwise join the last line.
 console.log('');
 console.log(`VAPID_PUBLIC_KEY=${ecdh.getPublicKey().toString('base64url')}`);
-console.log(`VAPID_PRIVATE_KEY=${ecdh.getPrivateKey().toString('base64url')}`);
+// Padded to 32 bytes: Node drops the private key's leading zero bytes, which would make about one
+// key in 256 too short for the config (web-push issue #295).
+const privateKey = Buffer.from(ecdh.getPrivateKey('hex').padStart(64, '0'), 'hex');
+console.log(`VAPID_PRIVATE_KEY=${privateKey.toString('base64url')}`);

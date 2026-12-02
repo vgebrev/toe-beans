@@ -62,6 +62,35 @@ export function memorySessionLogs(now: () => Date): SessionLogRepository & { all
 				deletedAt: now(),
 				updatedBy: deletedBy
 			}),
+		countForExercise: async (householdId, exerciseId) => {
+			const of = [...items.values()].filter(
+				(l) => l.householdId === householdId && l.exerciseId === exerciseId
+			);
+			return {
+				live: of.filter((l) => !l.deletedAt).length,
+				deleted: of.filter((l) => l.deletedAt).length
+			};
+		},
+		recentForDog: async (householdId, dogId, exerciseIds, perExercise) =>
+			structuredClone(
+				exerciseIds.flatMap((exerciseId) =>
+					[...items.values()]
+						.filter(
+							(l) =>
+								l.householdId === householdId &&
+								l.dogId === dogId &&
+								l.exerciseId === exerciseId &&
+								!l.deletedAt
+						)
+						.sort(
+							(a, b) =>
+								b.practisedAt.getTime() - a.practisedAt.getTime() || b.id.localeCompare(a.id)
+						)
+						.slice(0, perExercise)
+				)
+			).sort(
+				(a, b) => b.practisedAt.getTime() - a.practisedAt.getTime() || b.id.localeCompare(a.id)
+			),
 		findDeleted: async (householdId, id) => structuredClone(deleted(householdId, id) ?? null),
 		restore: async (householdId, id, expectedVersion, restoredBy) =>
 			store.edit(deleted(householdId, id), expectedVersion, {

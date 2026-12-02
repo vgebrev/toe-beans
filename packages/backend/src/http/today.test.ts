@@ -16,6 +16,7 @@ import { createSessionLogsHttp } from './session-logs.js';
 import { createTodayHttp } from './today.js';
 import { silentLogger } from '../testing/logger.js';
 import { memberViewer, noHousehold } from '../testing/viewers.js';
+import { memoryHouseholdExercises } from '../testing/household-exercises.js';
 
 // Tuesday 10 November 2026, 17:00 in Johannesburg.
 const at = new Date('2026-11-10T15:00:00Z');
@@ -67,6 +68,7 @@ async function setup() {
 		sessionLogs: memorySessionLogs(now),
 		careTasks: memoryCareTasks(now),
 		dogs,
+		householdExercises: memoryHouseholdExercises(now),
 		exercises: {
 			all: () => [recall],
 			get: (id: string) => (id === recall.id ? recall : undefined)

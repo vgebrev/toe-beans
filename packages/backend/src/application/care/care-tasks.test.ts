@@ -376,7 +376,7 @@ describe('completing a care task', () => {
 
 describe('the care list and Today’s Coming up', () => {
 	it('lists upcoming soonest first and past latest first, without archived dogs’ tasks', async () => {
-		const { care, add, dogs, miso, old } = await setup();
+		const { care, add, dogs, ripley, miso, old } = await setup();
 		const later = await add('2026-11-20');
 		const timed = await add('2026-11-12', { dueTime: '09:00' });
 		const allDay = await add('2026-11-12');
@@ -390,9 +390,46 @@ describe('the care list and Today’s Coming up', () => {
 
 		const list = await care.list(sam);
 		expect(list.upcoming.map((v) => v.task.id)).toEqual([allDay.id, timed.id, later.id]);
-		expect(list.closed.map((v) => v.task.id)).toEqual([past.id]);
+		expect(list.closedCounts).toEqual({ [ripley.id]: 1 });
+		const closed = await care.closed(sam, {});
+		expect(closed.ok && closed.value.tasks.map((v) => v.task.id)).toEqual([past.id]);
 		expect((await care.get(sam, misos.id)).ok).toBe(true);
 		expect((await care.list(outsider)).upcoming).toEqual([]);
+	});
+
+	it('pages Done and cancelled latest due first, or oldest first when asked (P1-I)', async () => {
+		const { care, add, ripley, miso, old } = await setup();
+		const made = [];
+		for (const day of ['2026-11-01', '2026-11-02', '2026-11-03']) {
+			const task = await add(day);
+			await care.update(sam, { id: task.id, expectedVersion: 1, changes: { status: 'cancelled' } });
+			made.push(task.id);
+		}
+		const ids = async (filter: Parameters<typeof care.closed>[1]) => {
+			const page = await care.closed(sam, filter, 2);
+			if (!page.ok) throw new Error(JSON.stringify(page.error));
+			return { ids: page.value.tasks.map((v) => v.task.id), next: page.value.next };
+		};
+		const first = await ids({});
+		expect(first.ids).toEqual([made[2], made[1]]);
+		expect((await ids({ cursor: first.next })).ids).toEqual([made[0]]);
+		const oldest = await ids({ order: 'oldest' });
+		expect(oldest.ids).toEqual([made[0], made[1]]);
+		const rest = await ids({ order: 'oldest', cursor: oldest.next });
+		expect(rest).toEqual({ ids: [made[2]], next: undefined });
+
+		expect((await ids({ dogId: ripley.id })).ids).toEqual([made[2], made[1]]);
+		expect((await ids({ dogId: miso.id })).ids).toEqual([]);
+		expect((await ids({ dogId: old.id })).ids).toEqual([]);
+
+		const wrong = await care.closed(sam, { dogId: 'x', order: 'sideways', cursor: 'nope' });
+		expect(!wrong.ok && wrong.error.fields).toEqual({
+			dog: ['Choose one of your dogs.'],
+			order: ['Choose newest or oldest first.'],
+			cursor: ['Start again from the top.']
+		});
+		const theirs = await care.closed(outsider, {});
+		expect(theirs.ok && theirs.value.tasks).toEqual([]);
 	});
 
 	it('Coming up holds overdue tasks and those due within 7 days', async () => {

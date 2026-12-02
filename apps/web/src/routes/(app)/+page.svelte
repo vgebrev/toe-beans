@@ -1,18 +1,21 @@
 <script lang="ts">
 	// Today (ui.md §4.1, FR-06): what to do today, for the switcher's dog or all of them. Overdue
 	// (today's and yesterday's still planned), Planned by time, Done (every practice logged today,
-	// with how it went and who practised, then care tasks marked done today), Skipped collapsed
+	// with how it went and who practised, and care tasks marked done today), Skipped collapsed
 	// (with care tasks cancelled today), and Coming up: care tasks overdue or due within a week
-	// (architecture D30). A planned card opens the session;
+	// (architecture D30). What's ahead runs soonest first and what's past newest first, and each
+	// section's button turns its own round (§5.1, P1-I). A planned card opens the session;
 	// *Log* opens the quick log (§4.2) straight away. There are no live updates (NFR-13): the app
 	// shell fetches the day again whenever the app comes back to the front, so it's never a
 	// morning stale.
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import type { Dog, PlannedSession } from '@toe-beans/contracts';
+	import type { CareTask, Dog, PlannedSession, SessionLog } from '@toe-beans/contracts';
+	import { sectionOrder } from '#lib/client/list-order.svelte.js';
 	import CareCard from '#lib/components/care/CareCard.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
 	import RemindersBanner from '#lib/components/push/RemindersBanner.svelte';
+	import SortButton from '#lib/components/list/SortButton.svelte';
 	import SessionCard from '#lib/components/planner/SessionCard.svelte';
 	import AddMenu from '#lib/components/shell/AddMenu.svelte';
 	import EmptyState from '#lib/components/shell/EmptyState.svelte';
@@ -36,15 +39,45 @@
 	const mine = <T extends { dogId: string }>(list: readonly T[]): T[] =>
 		list.filter((item) => !selectedDog || item.dogId === selectedDog.id);
 
+	const order = {
+		overdue: sectionOrder('today-overdue', 'ahead'),
+		planned: sectionOrder('today-planned', 'ahead'),
+		done: sectionOrder('today-done', 'past'),
+		skipped: sectionOrder('today-skipped', 'past'),
+		comingUp: sectionOrder('today-coming-up', 'ahead')
+	};
+	const scheduled = (s: PlannedSession) => Date.parse(s.scheduledAt);
+	// A care task settled today was last changed then: the list leaves out its history.
+	const settled = (t: CareTask) => Date.parse(t.updatedAt);
+	const due = (t: CareTask) => `${t.dueDate} ${t.dueTime ?? ''}`;
+
 	const day = $derived(data.today);
-	const overdue = $derived(mine(day?.overdue ?? []));
-	const planned = $derived(mine(day?.planned ?? []));
-	const done = $derived(mine(day?.done ?? []));
-	const skipped = $derived(mine(day?.skipped ?? []));
-	const comingUp = $derived(mine(day?.comingUp ?? []));
-	const careDone = $derived(mine(day?.careDone ?? []));
-	const careCancelled = $derived(mine(day?.careCancelled ?? []));
-	const training = $derived(overdue.length + planned.length + done.length + skipped.length);
+	const overdue = $derived(order.overdue.sort(mine(day?.overdue ?? []), scheduled));
+	const planned = $derived(order.planned.sort(mine(day?.planned ?? []), scheduled));
+	const comingUp = $derived(order.comingUp.sort(mine(day?.comingUp ?? []), due));
+	type Done = { log: SessionLog; task?: never } | { task: CareTask; log?: never };
+	const done = $derived(
+		order.done.sort<Done>(
+			[
+				...mine(day?.done ?? []).map((log) => ({ log })),
+				...mine(day?.careDone ?? []).map((task) => ({ task }))
+			],
+			(d) => (d.log ? Date.parse(d.log.practisedAt) : settled(d.task!))
+		)
+	);
+	type Skipped = { session: PlannedSession; task?: never } | { task: CareTask; session?: never };
+	const skipped = $derived(
+		order.skipped.sort<Skipped>(
+			[
+				...mine(day?.skipped ?? []).map((session) => ({ session })),
+				...mine(day?.careCancelled ?? []).map((task) => ({ task }))
+			],
+			(s) => (s.session ? scheduled(s.session) : settled(s.task!))
+		)
+	);
+	const training = $derived(
+		overdue.length + planned.length + mine(day?.done ?? []).length + mine(day?.skipped ?? []).length
+	);
 
 	// In the device's locale (ui.md §5.4), which the server can't know, so it's formatted here.
 	let date = $state('');
@@ -131,14 +164,17 @@
 			{/if}
 			{#if overdue.length > 0}
 				<section aria-labelledby="overdue-heading" class="flex flex-col gap-3">
-					<h2
-						id="overdue-heading"
-						class="flex items-center gap-2 font-display text-lg font-semibold text-warn"
-					>
-						<Icon name="alert" size={20} />
-						Overdue ({overdue.length})
-					</h2>
-					<ul class="flex flex-col gap-3">
+					<div class="flex items-center justify-between gap-2">
+						<h2
+							id="overdue-heading"
+							class="flex items-center gap-2 font-display text-lg font-semibold text-warn"
+						>
+							<Icon name="alert" size={20} />
+							Overdue ({overdue.length})
+						</h2>
+						{#if overdue.length > 1}<SortButton section={order.overdue} name="Overdue" />{/if}
+					</div>
+					<ul data-list={order.overdue.key} class="flex flex-col gap-3">
 						{#each overdue as session (session.id)}
 							<li>
 								<SessionCard
@@ -155,8 +191,11 @@
 
 			{#if planned.length > 0}
 				<section aria-labelledby="planned-heading" class="flex flex-col gap-3">
-					<h2 id="planned-heading" class="font-display text-lg font-semibold">Planned</h2>
-					<ul class="flex flex-col gap-3">
+					<div class="flex items-center justify-between gap-2">
+						<h2 id="planned-heading" class="font-display text-lg font-semibold">Planned</h2>
+						{#if planned.length > 1}<SortButton section={order.planned} name="Planned" />{/if}
+					</div>
+					<ul data-list={order.planned.key} class="flex flex-col gap-3">
 						{#each planned as session (session.id)}
 							<li>
 								<SessionCard {session} dog={dogOf(session.dogId)} action={logButton} />
@@ -166,43 +205,67 @@
 				</section>
 			{/if}
 
-			{#if done.length + careDone.length > 0}
+			{#if done.length > 0}
 				<section aria-labelledby="done-heading" class="flex flex-col gap-3">
-					<h2 id="done-heading" class="font-display text-lg font-semibold">Done</h2>
-					<ul class="flex flex-col gap-3">
-						{#each done as log (log.id)}
-							<li><LogCard {log} dog={dogOf(log.dogId)} /></li>
-						{/each}
-						{#each careDone as task (task.id)}
-							<li><CareCard {task} dog={dogOf(task.dogId)} today={day.date} /></li>
+					<div class="flex items-center justify-between gap-2">
+						<h2 id="done-heading" class="font-display text-lg font-semibold">Done</h2>
+						{#if done.length > 1}<SortButton section={order.done} name="Done" />{/if}
+					</div>
+					<ul data-list={order.done.key} class="flex flex-col gap-3">
+						{#each done as item (item.log?.id ?? item.task?.id)}
+							<li>
+								{#if item.log}
+									<LogCard log={item.log} dog={dogOf(item.log.dogId)} />
+								{:else if item.task}
+									<CareCard task={item.task} dog={dogOf(item.task.dogId)} today={day.date} />
+								{/if}
+							</li>
 						{/each}
 					</ul>
 				</section>
 			{/if}
 
-			{#if skipped.length + careCancelled.length > 0}
-				<details class="group">
-					<summary
-						class="flex min-h-12 cursor-pointer list-none items-center gap-2 font-display text-lg font-semibold text-muted-foreground"
-					>
-						<Icon name="forward" size={20} class="transition-transform group-open:rotate-90" />
-						Skipped ({skipped.length + careCancelled.length})
-					</summary>
-					<ul class="flex flex-col gap-3 pt-3">
-						{#each skipped as session (session.id)}
-							<li><SessionCard {session} dog={dogOf(session.dogId)} /></li>
-						{/each}
-						{#each careCancelled as task (task.id)}
-							<li><CareCard {task} dog={dogOf(task.dogId)} today={day.date} /></li>
-						{/each}
-					</ul>
-				</details>
+			{#if skipped.length > 0}
+				<!-- The button sits beside the summary, not in it, and stays while it's folded. -->
+				<div class="relative">
+					<details class="group">
+						<summary
+							class="flex min-h-12 cursor-pointer list-none items-center gap-2 pr-12 font-display text-lg font-semibold text-muted-foreground"
+						>
+							<Icon name="forward" size={20} class="transition-transform group-open:rotate-90" />
+							Skipped ({skipped.length})
+						</summary>
+						<ul data-list={order.skipped.key} class="flex flex-col gap-3 pt-3">
+							{#each skipped as item (item.session?.id ?? item.task?.id)}
+								<li>
+									{#if item.session}
+										<SessionCard session={item.session} dog={dogOf(item.session.dogId)} />
+									{:else if item.task}
+										<CareCard task={item.task} dog={dogOf(item.task.dogId)} today={day.date} />
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</details>
+					{#if skipped.length > 1}
+						<SortButton
+							section={order.skipped}
+							name="Skipped"
+							class="absolute top-0 -right-3 m-0"
+						/>
+					{/if}
+				</div>
 			{/if}
 
 			{#if comingUp.length > 0}
 				<section aria-labelledby="coming-up-heading" class="flex flex-col gap-3">
-					<h2 id="coming-up-heading" class="font-display text-lg font-semibold">Coming up</h2>
-					<ul class="flex flex-col gap-3">
+					<div class="flex items-center justify-between gap-2">
+						<h2 id="coming-up-heading" class="font-display text-lg font-semibold">Coming up</h2>
+						{#if comingUp.length > 1}
+							<SortButton section={order.comingUp} name="Coming up" />
+						{/if}
+					</div>
+					<ul data-list={order.comingUp.key} class="flex flex-col gap-3">
 						{#each comingUp as task (task.id)}
 							<li><CareCard {task} dog={dogOf(task.dogId)} today={day.date} /></li>
 						{/each}

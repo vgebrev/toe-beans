@@ -91,10 +91,21 @@ describe('mongoCareTasks', () => {
 		expect(
 			(await tasks().listUpcoming(household, { until: d('2026-11-12') })).map((t) => t.id)
 		).toEqual([allDay.id, timed.id]);
-		expect((await tasks().listClosed(household, 10)).map((t) => t.id)).toEqual([
-			cancelled.id,
+		const dogIds = [done.dogId, cancelled.dogId];
+		const closed = async (query: Partial<Parameters<ReturnType<typeof tasks>['listClosed']>[1]>) =>
+			(await tasks().listClosed(household, { dogIds, limit: 10, ...query })).map((t) => t.id);
+		expect(await closed({})).toEqual([cancelled.id, done.id]);
+		expect(await closed({ order: 'oldest' })).toEqual([done.id, cancelled.id]);
+		expect(await closed({ limit: 1 })).toEqual([cancelled.id]);
+		expect(await closed({ after: { dueDate: cancelled.dueDate, id: cancelled.id } })).toEqual([
 			done.id
 		]);
+		expect(
+			await closed({ order: 'oldest', after: { dueDate: done.dueDate, id: done.id } })
+		).toEqual([cancelled.id]);
+		expect(await closed({ dogIds: [ids.next()] })).toEqual([]);
+		expect(await tasks().countClosed(household, dogIds)).toBe(2);
+		expect(await tasks().countClosed(household, [ids.next()])).toBe(0);
 		const across = await tasks().listUpcomingAcrossHouseholds(d('2026-11-12'), d('2026-11-13'));
 		expect(across.map((t) => t.id)).toEqual(
 			expect.arrayContaining([timed.id, allDay.id, theirs.id])
@@ -152,11 +163,23 @@ describe('mongoCareTasks', () => {
 
 		expect(await list({ limit: 10 })).toEqual([a.id, later.id, earlier.id, e.id]);
 		expect(await list({ limit: 2 })).toEqual([a.id, later.id]);
-		expect(await list({ before: { date: d('2026-11-09'), id: later.id }, limit: 10 })).toEqual([
+		expect(await list({ after: { date: d('2026-11-09'), id: later.id }, limit: 10 })).toEqual([
 			earlier.id,
 			e.id
 		]);
-		expect(await list({ before: { date: d('2026-11-09') }, limit: 10 })).toEqual([e.id]);
+		expect(await list({ after: { date: d('2026-11-09') }, limit: 10 })).toEqual([e.id]);
+		// Oldest first, the cursor counts forwards, and a timed entry's day still has its care.
+		const oldest = { order: 'oldest' as const, limit: 10 };
+		expect(await list(oldest)).toEqual([e.id, earlier.id, later.id, a.id]);
+		expect(await list({ ...oldest, after: { date: d('2026-11-09'), id: earlier.id } })).toEqual([
+			later.id,
+			a.id
+		]);
+		expect(await list({ ...oldest, after: { date: d('2026-11-09') } })).toEqual([
+			earlier.id,
+			later.id,
+			a.id
+		]);
 		expect(await list({ dogId: dog, limit: 10 })).toEqual([a.id]);
 		expect(await list({ categories: ['vaccination'], limit: 1 })).toEqual([a.id]);
 		expect(await list({ categories: ['puppy_school'], limit: 10 })).toEqual([]);

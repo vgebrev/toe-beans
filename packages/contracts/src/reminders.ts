@@ -43,7 +43,14 @@ export const ReminderPreference = z.object({
 	care: z.boolean(),
 	careLeadDays: CareLead,
 	/** `HH:MM` on the household's clocks: when a care reminder comes on its day. */
-	careTimeOfDay: z.string()
+	careTimeOfDay: z.string(),
+	/**
+	 * Quiet hours (D55): no reminders from `quietFrom` up to `quietTo` (`HH:MM`, across midnight
+	 * when it's the earlier). Training reminders then are dropped, care reminders come as they end.
+	 */
+	quiet: z.boolean(),
+	quietFrom: z.string(),
+	quietTo: z.string()
 });
 export type ReminderPreference = z.infer<typeof ReminderPreference>;
 
@@ -99,7 +106,10 @@ export const UpdateReminderPreference = z.strictObject({
 	trainingLeadMin: z.number().int().optional(),
 	care: z.boolean().optional(),
 	careLeadDays: z.number().int().optional(),
-	careTimeOfDay: z.string().max(10).optional()
+	careTimeOfDay: z.string().max(10).optional(),
+	quiet: z.boolean().optional(),
+	quietFrom: z.string().max(10).optional(),
+	quietTo: z.string().max(10).optional()
 });
 export type UpdateReminderPreference = z.infer<typeof UpdateReminderPreference>;
 

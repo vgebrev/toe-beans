@@ -45,7 +45,7 @@ export function mongoBehaviourEvents(db: Db, clock: Clock): BehaviourEventReposi
 					...(categories && { category: { $in: [...categories] } }),
 					...live
 				},
-				{ sort: timelineSort('occurredAt'), limit: query.limit }
+				{ sort: timelineSort('occurredAt', query.order), limit: query.limit }
 			);
 			return docs.map(toEvent);
 		},

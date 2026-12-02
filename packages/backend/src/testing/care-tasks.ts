@@ -5,6 +5,8 @@ import type { CareTask } from '../domain/care-task.js';
 import { versionedStore } from './versioned-store.js';
 
 const due = (t: CareTask) => `${t.dueDate} ${t.dueTime ?? ''}`;
+/** Code-unit order, as Mongo compares strings. */
+const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const soonest = (a: CareTask, b: CareTask) =>
 	due(a).localeCompare(due(b)) || a.id.localeCompare(b.id);
 
@@ -25,13 +27,25 @@ export function memoryCareTasks(now: () => Date): CareTaskRepository & { all(): 
 					.filter((t) => t.status === 'upcoming' && (!until || t.dueDate <= until))
 					.sort(soonest)
 			),
-		listClosed: async (householdId, limit) =>
-			structuredClone(
+		listClosed: async (householdId, { dogIds, order, after, limit }) => {
+			const way = order === 'oldest' ? 1 : -1;
+			const compare = (a: { dueDate: string; id: string }, b: { dueDate: string; id: string }) =>
+				way * (cmp(a.dueDate, b.dueDate) || cmp(a.id, b.id));
+			return structuredClone(
 				inHousehold(householdId)
-					.filter((t) => t.status !== 'upcoming')
-					.sort((a, b) => soonest(b, a))
+					.filter(
+						(t) =>
+							t.status !== 'upcoming' &&
+							dogIds.includes(t.dogId) &&
+							(!after || compare(t, { dueDate: after.dueDate, id: after.id }) > 0)
+					)
+					.sort(compare)
 					.slice(0, limit)
-			),
+			);
+		},
+		countClosed: async (householdId, dogIds) =>
+			inHousehold(householdId).filter((t) => t.status !== 'upcoming' && dogIds.includes(t.dogId))
+				.length,
 		listClosedSince: async (householdId, since, limit) =>
 			structuredClone(
 				inHousehold(householdId)
@@ -39,8 +53,21 @@ export function memoryCareTasks(now: () => Date): CareTaskRepository & { all(): 
 					.sort(soonest)
 					.slice(0, limit)
 			),
-		listCompletedTimeline: async (householdId, { dogId, categories, from, to, before, limit }) =>
-			structuredClone(
+		listCompletedTimeline: async (
+			householdId,
+			{ dogId, categories, from, to, order, after, limit }
+		) => {
+			const way = order === 'oldest' ? 1 : -1;
+			const compare = (a: CareTask, b: CareTask) =>
+				way * (cmp(a.completedOn!, b.completedOn!) || cmp(a.id, b.id));
+			// Past the cursor; with no ID, a timed entry on its day, before the day's care tasks.
+			const pastCursor = (t: CareTask) => {
+				if (!after) return true;
+				const day = way * cmp(t.completedOn!, after.date);
+				if (day !== 0) return day > 0;
+				return after.id === undefined ? way > 0 : way * cmp(t.id, after.id) > 0;
+			};
+			return structuredClone(
 				inHousehold(householdId)
 					.filter(
 						(t) =>
@@ -50,13 +77,12 @@ export function memoryCareTasks(now: () => Date): CareTaskRepository & { all(): 
 							(!categories || categories.includes(t.category)) &&
 							(!from || t.completedOn >= from) &&
 							(!to || t.completedOn <= to) &&
-							(!before ||
-								t.completedOn < before.date ||
-								(before.id !== undefined && t.completedOn === before.date && t.id < before.id))
+							pastCursor(t)
 					)
-					.sort((a, b) => b.completedOn!.localeCompare(a.completedOn!) || (a.id < b.id ? 1 : -1))
+					.sort(compare)
 					.slice(0, limit)
-			),
+			);
+		},
 		listUpcomingAcrossHouseholds: async (from, to) =>
 			structuredClone(
 				[...items.values()]

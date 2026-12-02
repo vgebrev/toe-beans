@@ -74,14 +74,33 @@ export type CareTask = z.infer<typeof CareTask>;
  */
 export const COMING_UP_DAYS = 7;
 
-/** The Care tab: every current dog's tasks. */
+/** The Care tab: every current dog's upcoming tasks. */
 export const CareTasks = z.object({
 	/** Soonest first, overdue ones included. */
 	upcoming: z.array(CareTask),
-	/** Completed and cancelled, latest due first; the last 100. */
-	closed: z.array(CareTask)
+	/** How many each current dog has done or cancelled, by dog ID: `/care-tasks/closed` lists them. */
+	closedCounts: z.record(z.string(), z.number().int())
 });
 export type CareTasks = z.infer<typeof CareTasks>;
+
+/**
+ * `/care-tasks/closed`: current dogs' completed and cancelled tasks by due date, latest first
+ * unless `order` is `oldest`, a page at a time (backlog P1-I).
+ */
+export const ClosedCareTasks = z.object({
+	tasks: z.array(CareTask),
+	/** Pass as `cursor`, in the same order, for the next page; absent on the last. */
+	next: z.string().optional()
+});
+export type ClosedCareTasks = z.infer<typeof ClosedCareTasks>;
+
+/** The query string, all optional: `dog`, `order` (`newest` or `oldest`) and `cursor`. */
+export const ClosedCareQuery = z.object({
+	dog: z.string().max(100).optional(),
+	order: z.string().max(10).optional(),
+	cursor: z.string().max(200).optional()
+});
+export type ClosedCareQuery = z.infer<typeof ClosedCareQuery>;
 
 const date = z.string().max(20);
 const time = z.string().max(10);

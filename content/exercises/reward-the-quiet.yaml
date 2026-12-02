@@ -45,3 +45,9 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-09
+plan:
+  fromWeeks: 8
+  why: >-
+    Rewarding quiet from the start means barking never becomes the way to get attention.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

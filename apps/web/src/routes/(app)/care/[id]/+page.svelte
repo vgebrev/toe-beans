@@ -3,13 +3,16 @@
 	// history. An upcoming one is marked done on a day (today by default), perhaps planning the
 	// next one, changed, or cancelled; a done or cancelled one can be put back. Reminders follow by
 	// themselves and the page says nothing about them (J6). A change made elsewhere meanwhile
-	// changes nothing and says so above the latest version (§5.2).
+	// changes nothing and says so above the latest version (§5.2). Its history runs newest first
+	// unless its button turned it round (§5.1, P1-I).
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { CareTask } from '@toe-beans/contracts';
 	import DogAvatar from '#lib/components/dogs/DogAvatar.svelte';
+	import { sectionOrder } from '#lib/client/list-order.svelte.js';
 	import Icon from '#lib/components/icon/Icon.svelte';
+	import SortButton from '#lib/components/list/SortButton.svelte';
 	import BackLink from '#lib/components/shell/BackLink.svelte';
 	import PageHeader from '#lib/components/shell/PageHeader.svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
@@ -136,7 +139,9 @@
 		await invalidateAll();
 	}
 
-	const history = $derived([...(task?.history ?? [])].reverse());
+	// Kept in the order it happened, so ties stay in it.
+	const historyOrder = sectionOrder('care-task-history', 'past');
+	const history = $derived(historyOrder.sort(task?.history ?? [], (h) => Date.parse(h.at)));
 	const pill =
 		'flex min-h-12 cursor-pointer items-center rounded-full border px-4 font-bold has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50';
 	const on = 'border-primary bg-primary text-primary-foreground';
@@ -274,8 +279,11 @@
 
 		{#if history.length > 0}
 			<section aria-labelledby="care-history-heading" class="flex flex-col gap-3">
-				<h2 id="care-history-heading" class="font-display text-lg font-semibold">History</h2>
-				<ol class="flex flex-col gap-3 border-l-2 border-border pl-4">
+				<div class="flex items-center justify-between gap-2">
+					<h2 id="care-history-heading" class="font-display text-lg font-semibold">History</h2>
+					{#if history.length > 1}<SortButton section={historyOrder} />{/if}
+				</div>
+				<ol data-list={historyOrder.key} class="flex flex-col gap-3 border-l-2 border-border pl-4">
 					{#each history as entry, i (i)}
 						<li class="flex flex-col">
 							<span>{historyLine(entry)}</span>
@@ -295,9 +303,9 @@
 		<Sheet.Content side="bottom" class="mx-auto flex max-w-xl flex-col gap-4 px-4 pt-6 pb-4">
 			{#if sheet === 'complete'}
 				<Sheet.Header class="p-0 pr-12 text-left">
-					<Sheet.Title class="font-display text-xl font-semibold"
-						>Mark {task.title} done</Sheet.Title
-					>
+					<Sheet.Title class="font-display text-xl font-semibold">
+						Mark {task.title} done
+					</Sheet.Title>
 					<Sheet.Description class="text-base">
 						For {dog?.name ?? 'your dog'}. It stays on Care with its history.
 					</Sheet.Description>

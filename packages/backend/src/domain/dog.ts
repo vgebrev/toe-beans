@@ -25,6 +25,11 @@ export interface DogDetails {
 	birth?: BirthDate;
 	adoptionDate?: PlainDate;
 	notes?: string;
+	/**
+	 * What stays true about the dog's health, for a vet or a sitter: allergies, conditions,
+	 * medication, the microchip number, insurance (D51, FR-15). Dated episodes are health notes.
+	 */
+	healthInfo?: string;
 }
 
 export interface Dog extends DogDetails {
@@ -43,9 +48,10 @@ export interface Dog extends DogDetails {
 
 export const DOG_NAME_MAX = 50;
 export const DOG_NOTES_MAX = 2000;
+export const HEALTH_INFO_MAX = 2000;
 export const ACCENT_COUNT = 6;
 /** Earlier than any dog alive; mostly catches a mistyped year. */
-const EARLIEST_DATE = '1990-01-01';
+export const EARLIEST_DATE = '1990-01-01';
 /** The furthest ahead of UTC any time zone is, so "today" anywhere is never in the future. */
 const MAX_UTC_OFFSET_MS = 14 * 60 * 60 * 1000;
 
@@ -62,6 +68,7 @@ export interface DogDetailsInput {
 	birth?: { date: string; precision: DatePrecision } | undefined;
 	adoptionDate?: string | undefined;
 	notes?: string | undefined;
+	healthInfo?: string | undefined;
 }
 
 /** Checks the details as a whole, so the field errors can say how they relate. */
@@ -100,6 +107,10 @@ export function cleanDogDetails(
 
 	const notes = input.notes === undefined ? undefined : cleanNotes(input.notes);
 	if (notes === null) fields.notes = [`Keep notes to ${DOG_NOTES_MAX} characters of text.`];
+	const healthInfo =
+		input.healthInfo === undefined ? undefined : cleanText(input.healthInfo, HEALTH_INFO_MAX);
+	if (healthInfo === null)
+		fields.healthInfo = [`Keep this to ${HEALTH_INFO_MAX} characters of text.`];
 
 	if (!name || Object.keys(fields).length > 0) {
 		return err(validationError('The dog is not valid.', fields));
@@ -108,7 +119,8 @@ export function cleanDogDetails(
 		name,
 		...(birth && { birth }),
 		...(adoptionDate && { adoptionDate }),
-		...(notes && { notes })
+		...(notes && { notes }),
+		...(healthInfo && { healthInfo })
 	});
 }
 

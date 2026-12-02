@@ -56,3 +56,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-25
+plan:
+  fromWeeks: 10
+  after: [settle-on-a-mat]
+  why: >-
+    Once your puppy sits or lies down readily when asked. Settling on a mat is a good start.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

@@ -191,6 +191,9 @@ describe('mongoReminderPreferences', () => {
 			care: true,
 			careLeadDays: 1 as const,
 			careTimeOfDay: '07:30' as PlainTime,
+			quiet: true,
+			quietFrom: '22:00' as PlainTime,
+			quietTo: '06:00' as PlainTime,
 			updatedAt: at
 		};
 		const saved = await prefs().save(pref);
@@ -198,7 +201,7 @@ describe('mongoReminderPreferences', () => {
 		expect(await prefs().findMany([sam, ids.next()])).toEqual([saved]);
 	});
 
-	it('reads a schema 1 preference, from before care reminders, with the care defaults', async () => {
+	it('reads a schema 1 preference, from before care reminders and quiet hours, with their defaults', async () => {
 		const sam = ids.next();
 		await db.mongo.db
 			.collection(REMINDER_PREFERENCES)
@@ -209,7 +212,10 @@ describe('mongoReminderPreferences', () => {
 			trainingLeadMin: 5,
 			care: true,
 			careLeadDays: 0,
-			careTimeOfDay: '08:00'
+			careTimeOfDay: '08:00',
+			quiet: false,
+			quietFrom: '21:00',
+			quietTo: '07:00'
 		});
 	});
 });

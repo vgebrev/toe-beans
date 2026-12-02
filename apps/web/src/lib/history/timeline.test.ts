@@ -108,6 +108,31 @@ describe('putting an entry back', () => {
 		expect(ids(placeEntry(list, old, true))).toEqual(['c', 'b', 'a']);
 		expect(ids(placeEntry(list, old, false))).toEqual(['c', 'b', 'a', 'z']);
 	});
+
+	it('goes in its place oldest first, care closing its day, a newer one left to Load more', () => {
+		const oldest = [...list].reverse();
+		expect(ids(placeEntry(oldest, event('d', '2026-11-10T08:30:00Z'), false, 'oldest'))).toEqual([
+			'a',
+			'b',
+			'd',
+			'c'
+		]);
+		expect(ids(placeEntry(oldest, care('k', '2026-11-10'), false, 'oldest'))).toEqual([
+			'a',
+			'b',
+			'c',
+			'k'
+		]);
+		expect(ids(placeEntry(oldest, care('y', '2026-11-09'), false, 'oldest'))).toEqual([
+			'a',
+			'y',
+			'b',
+			'c'
+		]);
+		const newer = log('n', '2026-11-12T08:00:00Z');
+		expect(ids(placeEntry(oldest, newer, true, 'oldest'))).toEqual(['a', 'b', 'c']);
+		expect(ids(placeEntry(oldest, newer, false, 'oldest'))).toEqual(['a', 'b', 'c', 'n']);
+	});
 });
 
 describe('the kept list', () => {

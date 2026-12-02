@@ -41,6 +41,8 @@ export interface TrainingPlanRepository {
 	 * `through`. For the reminder tick only, which works across households (D27).
 	 */
 	householdsBehind(through: PlainDate): Promise<Id[]>;
+	/** How many of the household's series, ended ones too, are of this exercise (D49). */
+	countForExercise(householdId: Id, exerciseId: string): Promise<number>;
 }
 
 export interface PlannedSessionRepository {
@@ -67,6 +69,13 @@ export interface PlannedSessionRepository {
 	): Promise<Result<PlannedSession, NotFoundError | StaleVersionError>>;
 	/** Cancels every one of the dog's sessions that's still planned, marked as cancelled with it. */
 	cancelPlannedFor(householdId: Id, dogId: Id, updatedBy: Id): Promise<number>;
+	/** How many of the household's sessions are of this exercise, and how many are still planned. */
+	countForExercise(
+		householdId: Id,
+		exerciseId: string
+	): Promise<{ total: number; planned: number }>;
+	/** Cancels every session of the exercise that's still planned, when it's archived (D49). */
+	cancelPlannedForExercise(householdId: Id, exerciseId: string, updatedBy: Id): Promise<number>;
 	/** Plans again the dog's sessions cancelled with it that are at `from` or later. */
 	restoreFor(householdId: Id, dogId: Id, from: Date, updatedBy: Id): Promise<number>;
 	/** Deletes the plan's sessions from that occurrence key on that haven't been logged. */

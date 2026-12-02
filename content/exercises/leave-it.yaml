@@ -1,0 +1,64 @@
+id: leave-it
+contentVersion: 1
+title: Leave it
+skillArea: settling
+goal: >-
+  Your puppy learns that "Leave" means turning away from something they want, and that leaving it
+  is what earns a reward, first from your hand, then on the floor.
+setup: >-
+  Two kinds of treats: plain ones to leave and tastier ones to reward with, a few in each hand. A
+  quiet room, and a lead if your puppy is quick. Add "Leave" to your cue dictionary so everyone uses
+  the same word.
+steps:
+  - >-
+    Hold a plain treat in a closed hand at your puppy's nose height and say "Leave" once. Keep a
+    tasty treat ready in your other hand.
+  - >-
+    If your puppy sniffs, licks or paws at the hand, move it away with a quick flick of the wrist,
+    then offer it again and repeat "Leave". Stay calm and quiet otherwise.
+  - >-
+    The moment your puppy stops trying, by sitting, lying down, looking away or looking at you, say
+    "Yes" and reward from your other hand. Never give the treat they were asked to leave.
+  - Swap hands and repeat, so the leave hand and the reward hand aren't always the same.
+  - >-
+    Once your puppy leaves your hand readily, open it a little. If they go for the treat, close your
+    hand and wait, then try again.
+  - >-
+    On the floor: put a plain treat down near you and say "Leave". If your puppy goes for it, cover
+    it with your hand or foot, or step between your puppy and the treat. Reward from your hand when
+    they turn away, then pick the floor treat up yourself.
+  - Finish with a few easy ones your puppy gets right.
+suggestedDurationMin: 3
+successCriteria: >-
+  When you say "Leave", your puppy turns away from a treat in your open hand or on the floor and
+  looks to you for the reward.
+ifStruggling: |-
+  Go back to the closed hand, and reward the smallest pause or turn of the head. Use a plainer treat
+  to leave and a tastier one to reward with.
+
+  On the floor, start with the treat further from your puppy and keep your hand or foot ready to
+  cover it. Stepping on the lead stops a quick grab without you having to pull.
+
+  Keep sessions to a few minutes; a hungry or over-tired puppy finds this much harder.
+safetyNotes: >-
+  If your puppy picks up something harmful, swap it for a treat rather than chasing them or pulling
+  it from their mouth, and ask your vet straight away if they may have swallowed it.
+sources:
+  - title: How to teach "leave it"
+    url: https://ontariospca.ca/blog/how-to-teach-leave-it/
+    kind: article
+  - title: How to Teach "Leave It"
+    url: https://www.torontohumanesociety.com/wp-content/uploads/2023/11/How-to-Teach-Leave-It.pdf
+    kind: article
+  - title: "'Leave It' Command: Training Your Dog to Ignore Food and Other Items"
+    url: https://www.akc.org/expert-advice/training/teach-leave-it/
+    kind: article
+reviewedBy: veli
+reviewedAt: 2026-12-02
+plan:
+  fromWeeks: 8
+  why: >-
+    Useful from early on: puppies explore with their mouths, and leaving things on cue keeps them
+    safe.
+  reviewedBy: veli
+  reviewedAt: 2026-12-02

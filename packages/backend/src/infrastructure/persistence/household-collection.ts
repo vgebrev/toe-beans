@@ -74,6 +74,13 @@ export class HouseholdCollection<T extends HouseholdDocument> {
 		return docs as T[];
 	}
 
+	/** How many match `filter`, which can't widen the household either. */
+	async count(householdId: Id, filter: Filter<T> = {}): Promise<number> {
+		return this.#collection.countDocuments(this.#scope(householdId, filter), {
+			session: currentSession()
+		});
+	}
+
 	async insert(householdId: Id, id: Id, fields: Fields<T>): Promise<T> {
 		const now = this.#options.clock.now();
 		const doc = {

@@ -1,7 +1,7 @@
 // History's list between requests (ui.md §4.4): Back from an entry shows what was loaded,
 // scrolled where it was, without asking again; and an entry *Undo* brings back goes into its
 // place instead of the page loading afresh.
-import type { HistoryEntry } from '@toe-beans/contracts';
+import type { HistoryEntry, ListOrder } from '@toe-beans/contracts';
 import { careKindOf, isCareType, type HistoryFilters } from './filters.js';
 
 export function idOf(entry: HistoryEntry): string {
@@ -78,17 +78,21 @@ export function matches(entry: HistoryEntry, filters: HistoryFilters, dogId: str
 }
 
 /**
- * The list with the entry in its place, replacing any copy. One older than everything loaded
- * stays out while there's more to load: *Load more* brings it in order.
+ * The list with the entry in its place, replacing any copy. One past the end of everything
+ * loaded (older newest first, newer oldest first) stays out while there's more to load: *Load
+ * more* brings it in order. Oldest first is the exact reverse, so a care task closes its day.
  */
 export function placeEntry(
 	entries: readonly HistoryEntry[],
 	entry: HistoryEntry,
-	more: boolean
+	more: boolean,
+	order: ListOrder = 'newest'
 ): HistoryEntry[] {
 	const id = idOf(entry);
 	const others = entries.filter((e) => idOf(e) !== id);
-	const at = others.findIndex((e) => before(entry, e));
+	const first = (a: HistoryEntry, b: HistoryEntry) =>
+		order === 'newest' ? before(a, b) : before(b, a);
+	const at = others.findIndex((e) => first(entry, e));
 	if (at === -1) return more ? others : [...others, entry];
 	return [...others.slice(0, at), entry, ...others.slice(at)];
 }

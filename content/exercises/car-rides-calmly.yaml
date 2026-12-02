@@ -56,3 +56,10 @@ sources:
     kind: article
 reviewedBy: veli
 reviewedAt: 2026-11-25
+plan:
+  fromWeeks: 8
+  early: true
+  why: >-
+    Short, happy car trips while your puppy is young make vet visits and travel easier for life.
+  reviewedBy: veli
+  reviewedAt: 2026-12-01

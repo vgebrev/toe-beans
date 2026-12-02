@@ -4,6 +4,7 @@
 	// fails (§5.2). Only someone alone in the household can delete it (architecture D38).
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { closeSheets } from '#lib/navigation/sheets.js';
 	import type { Invitation, Member } from '@toe-beans/contracts';
 	import InviteActions from '#lib/components/household/InviteActions.svelte';
 	import Icon from '#lib/components/icon/Icon.svelte';
@@ -143,6 +144,7 @@
 		if (result.ok) {
 			sheetOpen = false;
 			if (current.kind === 'leave' || current.kind === 'delete') {
+				await closeSheets();
 				await goto(resolve('/onboarding/household'), { invalidateAll: true });
 				return;
 			}

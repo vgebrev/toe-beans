@@ -25,8 +25,6 @@
 		maxSide?: string;
 	}
 
-	// `ready` is written here and read by the sheet that binds it, which ESLint can't see.
-	// eslint-disable-next-line no-useless-assignment
 	let { file, ready = $bindable(false), onunreadable, maxSide }: Props = $props();
 
 	/** The photo the server receives: square, this many pixels across (architecture §3.6). */

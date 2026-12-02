@@ -96,6 +96,62 @@ test('FR-06: overdue, planned, done and skipped, each dog named, logged from its
 	await expect(page.getByRole('button', { name: 'Log practice' })).toBeVisible();
 });
 
+test.describe('P1-I: a list kept in the other order', () => {
+	// The service worker would fetch the app's code itself, past the blocking route below.
+	test.use({ serviceWorkers: 'block' });
+
+	test('shows that way from the first paint, before the app’s code runs, with one fetch', async ({
+		page,
+		baseURL
+	}) => {
+		const [rosie] = await ownHousehold(page, baseURL!);
+		for (const [exerciseId, minutes] of [
+			['recall-basics', 2],
+			['name-game', 1]
+		] as const) {
+			const logged = await page.request.post('/api/v1/session-logs', {
+				headers: jsonHeaders(baseURL!),
+				data: JSON.stringify({
+					dogId: rosie!.id,
+					exerciseId,
+					practisedAt: new Date(Date.now() - minutes * 60_000).toISOString()
+				})
+			});
+			expect(logged.status()).toBe(201);
+		}
+		await page.goto('/');
+		const done = page.getByRole('region', { name: 'Done' });
+		const cards = done.getByRole('listitem');
+		await expect(cards.nth(0)).toContainText('The name game');
+		await page.getByRole('button', { name: 'Show oldest first: Done' }).click();
+		await expect(cards.nth(0)).toContainText('Recall basics');
+
+		// Without the app's code, only the server's page (in the rule's order) and the inline script.
+		await page.route('**/_app/immutable/**/*.js', (route) => route.abort());
+		await page.reload();
+		await expect(page.locator('html')).not.toHaveAttribute('data-orders-live');
+		const top = async (name: RegExp) => (await done.getByRole('link', { name }).boundingBox())!.y;
+		expect(await top(/Recall basics/)).toBeLessThan(await top(/name game/i));
+		const button = done.locator('[data-sort="today-done"]');
+		await expect(button.locator('[data-sort-icon="flip"]')).toBeVisible();
+		await expect(button.locator('[data-sort-icon="now"]')).toBeHidden();
+
+		// With it, the page takes over in the same order, having asked for the day once.
+		await page.unroute('**/_app/immutable/**/*.js');
+		let fetches = 0;
+		page.on('request', (request) => {
+			if (new URL(request.url()).pathname.endsWith('/__data.json')) fetches++;
+		});
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('data-orders-live', '');
+		await expect(cards.nth(0)).toContainText('Recall basics');
+		await expect(button).toHaveAttribute('aria-label', 'Show newest first: Done');
+		await expect(button.locator('[data-sort-icon="now"]')).toBeVisible();
+		await expect(button.locator('[data-sort-icon="flip"]')).toBeHidden();
+		expect(fetches).toBe(0);
+	});
+});
+
 test('an empty day suggests scheduling from the library', async ({ page, baseURL }) => {
 	await ownHousehold(page, baseURL!, { dogs: ['Rosie'] });
 	await page.goto('/');
