@@ -182,7 +182,10 @@ async function setup() {
 		trainingLeadMin: 15,
 		care: false,
 		careLeadDays: 1,
-		careTimeOfDay: '08:00' as PlainTime
+		careTimeOfDay: '08:00' as PlainTime,
+		quiet: true,
+		quietFrom: '22:00' as PlainTime,
+		quietTo: '06:30' as PlainTime
 	});
 	const photos = memoryPhotoStore();
 	await photos.put(photoKey(dog, dog.photo.photoId, 'large'), new Uint8Array([7, 7]), 'image/webp');
@@ -302,7 +305,14 @@ describe('the household export (D46)', () => {
 			sessionLogs: [
 				{ id: log.id, outcome: 'not_assessed', caregiverId: 'u-gone', deletedAt: at.toISOString() }
 			],
-			reminderSettings: [{ memberId: alex.id, training: true, care: false }],
+			reminderSettings: [
+				{
+					memberId: alex.id,
+					training: true,
+					care: false,
+					quietHours: { from: '22:00', to: '06:30' }
+				}
+			],
 			householdExercises: [
 				{
 					id: ownExercise.id,

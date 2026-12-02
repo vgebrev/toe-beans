@@ -273,7 +273,10 @@ describe('preferences', () => {
 			trainingLeadMin: 0,
 			care: true,
 			careLeadDays: 0,
-			careTimeOfDay: '08:00'
+			careTimeOfDay: '08:00',
+			quiet: false,
+			quietFrom: '21:00',
+			quietTo: '07:00'
 		});
 	});
 
@@ -308,6 +311,32 @@ describe('preferences', () => {
 			}
 		});
 		expect(await settings.preference(sam)).toMatchObject({ careLeadDays: 7 });
+	});
+
+	it('take quiet hours with a start and an end apart, keeping the times while off (D55)', async () => {
+		const { settings } = setup();
+		expect(await settings.savePreference(sam, { quiet: true })).toMatchObject({
+			ok: true,
+			value: { quiet: true, quietFrom: '21:00', quietTo: '07:00' }
+		});
+		expect(
+			await settings.savePreference(sam, { quietFrom: '22:30', quietTo: '06:00' })
+		).toMatchObject({ ok: true, value: { quiet: true, quietFrom: '22:30', quietTo: '06:00' } });
+		expect(await settings.savePreference(sam, { quiet: false })).toMatchObject({
+			ok: true,
+			value: { quiet: false, quietFrom: '22:30', quietTo: '06:00' }
+		});
+		expect(await settings.savePreference(sam, { quietTo: '22:30' })).toMatchObject({
+			ok: false,
+			error: { fields: { quietTo: expect.any(Array) } }
+		});
+		expect(
+			await settings.savePreference(sam, { quietFrom: '22:31', quietTo: 'late' })
+		).toMatchObject({
+			ok: false,
+			error: { fields: { quietFrom: expect.any(Array), quietTo: expect.any(Array) } }
+		});
+		expect(await settings.preference(sam)).toMatchObject({ quietFrom: '22:30', quietTo: '06:00' });
 	});
 });
 

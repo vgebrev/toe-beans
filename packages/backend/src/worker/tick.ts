@@ -8,7 +8,8 @@
 // 4. deletes a few households deactivated longer ago than anyone can bring them back (D38).
 //
 // Before sending, the subject is read again: a session or care task moved, done, skipped or
-// cancelled since isn't reminded of (scenario 5). Safe to run at any time and at the same time as itself, so the
+// cancelled since isn't reminded of (scenario 5). Someone's quiet hours drop their training
+// reminders and hold their care reminders until they end (D55). Safe to run at any time and at the same time as itself, so the
 // trigger can be Cloud Scheduler's POST, an in-process loop, or both (§6.3).
 import { createExerciseCatalogue } from '../application/exercises/catalogue.js';
 import type { Erasure } from '../application/household/erasure.js';
@@ -22,12 +23,13 @@ import type { Household } from '../domain/household.js';
 import { HORIZON_DAYS } from '../domain/planner.js';
 import {
 	CARE_LEADS,
-	careDueAt,
 	carePayload,
+	careReminderAt,
 	careSubjectAt,
 	CLAIM_MS,
 	defaultPreference,
 	isDue,
+	isQuiet,
 	LOOKBACK_MS,
 	MAX_ATTEMPTS,
 	reminderKey,
@@ -183,10 +185,14 @@ export function createWorker(
 		const { homes, recipients } = await audience(due.map((s) => s.householdId));
 		const found: Candidate[] = [];
 		for (const session of due) {
-			for (const pref of recipients(homes.get(session.householdId))) {
+			const home = homes.get(session.householdId);
+			if (!home) continue;
+			for (const pref of recipients(home)) {
 				if (!pref.training) continue;
 				const dueAt = trainingDueAt(session.scheduledAt, pref.trainingLeadMin);
 				if (!isDue(dueAt, { now, intervalMs, changedAt: session.updatedAt })) continue;
+				// Dropped, not held: by the end of quiet hours the session is usually over (D55).
+				if (isQuiet(dueAt, pref, home.timeZone)) continue;
 				const subject = { type: 'plannedSession' as const, id: session.id };
 				found.push(
 					candidate(
@@ -218,8 +224,9 @@ export function createWorker(
 			if (!home) continue;
 			for (const pref of recipients(home)) {
 				if (!pref.care) continue;
-				const dueAt = careDueAt(task, pref, home.timeZone, task.updatedAt);
-				if (!isDue(dueAt, { now, intervalMs, changedAt: task.updatedAt })) continue;
+				// Held to the end of their quiet hours, if it falls in them (D55).
+				const dueAt = careReminderAt(task, pref, home.timeZone, task.updatedAt);
+				if (!dueAt || !isDue(dueAt, { now, intervalMs, changedAt: task.updatedAt })) continue;
 				const subject = { type: 'careTask' as const, id: task.id };
 				const subjectAt = careSubjectAt(task, home.timeZone);
 				found.push(candidate(task.householdId, pref.userId, 'care', subject, subjectAt, dueAt));
@@ -263,6 +270,8 @@ export function createWorker(
 
 		if (!r.subject || !r.subjectAt) return { skip: 'no subject' };
 		const pref = (await reminderPreferences.find(r.userId)) ?? defaultPreference(r.userId);
+		// Quiet hours set since it was claimed (a held care reminder is due as they end).
+		const quiet = isQuiet(r.dueAt, pref, home.timeZone);
 
 		if (r.subject.type === 'careTask') {
 			const task = await careTasks.findById(r.householdId, r.subject.id);
@@ -274,6 +283,7 @@ export function createWorker(
 				return { skip: 'subject changed' };
 			}
 			if (!pref.care) return { skip: 'turned off' };
+			if (quiet) return { skip: 'quiet hours' };
 			return careReminder(r, task, home);
 		}
 
@@ -286,6 +296,7 @@ export function createWorker(
 			return { skip: 'subject changed' };
 		}
 		if (!pref.training) return { skip: 'turned off' };
+		if (quiet) return { skip: 'quiet hours' };
 		const dog = await dogs.findById(r.householdId, session.dogId);
 		if (!dog || dog.archivedAt) return { skip: 'subject changed' };
 		return trainingPayload({

@@ -46,6 +46,9 @@ export interface PreferenceInput {
 	care?: boolean | undefined;
 	careLeadDays?: number | undefined;
 	careTimeOfDay?: string | undefined;
+	quiet?: boolean | undefined;
+	quietFrom?: string | undefined;
+	quietTo?: string | undefined;
 }
 
 /** The latest test, as the settings screen shows it. */
@@ -205,13 +208,30 @@ export function createReminderSettings(
 			const lead = input.trainingLeadMin ?? current.trainingLeadMin;
 			const careLead = input.careLeadDays ?? current.careLeadDays;
 			const careTime = input.careTimeOfDay ?? current.careTimeOfDay;
+			const quietFrom = input.quietFrom ?? current.quietFrom;
+			const quietTo = input.quietTo ?? current.quietTo;
 			const fields: Record<string, string[]> = {};
 			if (!isTrainingLead(lead)) fields.trainingLeadMin = ['Choose one of the times offered.'];
 			if (!isCareLead(careLead)) fields.careLeadDays = ['Choose one of the days offered.'];
 			if (!isCareTime(careTime)) {
 				fields.careTimeOfDay = [`Choose a time in ${TIME_STEP_MIN}-minute steps.`];
 			}
-			if (!isTrainingLead(lead) || !isCareLead(careLead) || !isCareTime(careTime)) {
+			if (!isCareTime(quietFrom)) {
+				fields.quietFrom = [`Choose a time in ${TIME_STEP_MIN}-minute steps.`];
+			}
+			if (!isCareTime(quietTo)) {
+				fields.quietTo = [`Choose a time in ${TIME_STEP_MIN}-minute steps.`];
+			} else if (quietTo === quietFrom) {
+				fields.quietTo = ['Choose a different time from the start.'];
+			}
+			if (
+				!isTrainingLead(lead) ||
+				!isCareLead(careLead) ||
+				!isCareTime(careTime) ||
+				!isCareTime(quietFrom) ||
+				!isCareTime(quietTo) ||
+				quietFrom === quietTo
+			) {
 				return err(validationError('The reminder time is not valid.', fields));
 			}
 			return ok(
@@ -222,6 +242,9 @@ export function createReminderSettings(
 					care: input.care ?? current.care,
 					careLeadDays: careLead,
 					careTimeOfDay: careTime,
+					quiet: input.quiet ?? current.quiet,
+					quietFrom,
+					quietTo,
 					updatedAt: clock.now()
 				})
 			);

@@ -44,7 +44,10 @@ const preferenceDto = (p: ReminderPreference): PreferenceDto => ({
 	trainingLeadMin: p.trainingLeadMin,
 	care: p.care,
 	careLeadDays: p.careLeadDays,
-	careTimeOfDay: p.careTimeOfDay
+	careTimeOfDay: p.careTimeOfDay,
+	quiet: p.quiet,
+	quietFrom: p.quietFrom,
+	quietTo: p.quietTo
 });
 
 const testDto = ({ reminder: r, overdue }: TestView): TestDto => ({

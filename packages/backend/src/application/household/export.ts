@@ -228,6 +228,7 @@ const reminderSettingsOf = (pref: ReminderPreference) => ({
 	care: pref.care,
 	careLeadDays: pref.careLeadDays,
 	careTimeOfDay: pref.careTimeOfDay,
+	quietHours: pref.quiet ? { from: pref.quietFrom, to: pref.quietTo } : null,
 	updatedAt: pref.updatedAt ?? null
 });
 

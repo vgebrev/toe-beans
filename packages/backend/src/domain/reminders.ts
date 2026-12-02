@@ -8,6 +8,7 @@ import {
 	instantAt,
 	startOfDay,
 	weekday,
+	zonedDateTime,
 	type PlainDate,
 	type PlainTime
 } from './calendar.js';
@@ -67,6 +68,14 @@ export interface ReminderPreference {
 	careLeadDays: CareLead;
 	/** When on that day, on the household's clocks. */
 	careTimeOfDay: PlainTime;
+	/**
+	 * Quiet hours (P1-H, D55): no reminder from `quietFrom` up to `quietTo` on the household's
+	 * clocks, across midnight when it ends earlier than it starts. A training reminder due then is
+	 * dropped; a care reminder comes when they end. The times are kept while it's off.
+	 */
+	quiet: boolean;
+	quietFrom: PlainTime;
+	quietTo: PlainTime;
 	updatedAt?: Date;
 }
 
@@ -83,13 +92,19 @@ export const DEFAULT_CARE_TIME = '08:00' as PlainTime;
 /** A timed care task earlier on the day than the care time reminds this long before it (D30). */
 export const CARE_EARLY_MS = 60 * 60_000;
 
+export const DEFAULT_QUIET_FROM = '21:00' as PlainTime;
+export const DEFAULT_QUIET_TO = '07:00' as PlainTime;
+
 export const defaultPreference = (userId: Id): ReminderPreference => ({
 	userId,
 	training: true,
 	trainingLeadMin: 0,
 	care: true,
 	careLeadDays: 0,
-	careTimeOfDay: DEFAULT_CARE_TIME
+	careTimeOfDay: DEFAULT_CARE_TIME,
+	quiet: false,
+	quietFrom: DEFAULT_QUIET_FROM,
+	quietTo: DEFAULT_QUIET_TO
 });
 
 export const isCareLead = (value: number): value is CareLead =>
@@ -228,6 +243,45 @@ export function careDueAt(
 	const planned = candidates[0] ?? taskAt! - CARE_EARLY_MS;
 	if (!changedAt) return new Date(planned);
 	return new Date(candidates.find((t) => t >= changedAt.getTime()) ?? planned);
+}
+
+type QuietHours = Pick<ReminderPreference, 'quiet' | 'quietFrom' | 'quietTo'>;
+
+/**
+ * Whether `at` falls in someone's quiet hours (D55): from `quietFrom` up to, not including,
+ * `quietTo` on the household's clocks, across midnight when `quietTo` is the earlier.
+ */
+export function isQuiet(at: Date, pref: QuietHours, timeZone: string): boolean {
+	const { quietFrom: from, quietTo: to } = pref;
+	if (!pref.quiet || from === to) return false;
+	const { time } = zonedDateTime(at, timeZone);
+	return from < to ? time >= from && time < to : time >= from || time < to;
+}
+
+/** When the quiet hours that `at` falls in end: the next `quietTo` on the household's clocks. */
+export function quietEnd(at: Date, pref: QuietHours, timeZone: string): Date {
+	const { date, time } = zonedDateTime(at, timeZone);
+	return instantAt(time < pref.quietTo ? date : addDays(date, 1), pref.quietTo, timeZone);
+}
+
+/**
+ * When someone's care reminder is due (`careDueAt`), held to the end of their quiet hours if it
+ * falls in them (D55); null when that's too late to be of use: once a timed task has begun, or
+ * after the day of one without a time.
+ */
+export function careReminderAt(
+	task: Pick<CareTask, 'dueDate' | 'dueTime'>,
+	pref: Pick<ReminderPreference, 'careLeadDays' | 'careTimeOfDay'> & QuietHours,
+	timeZone: string,
+	changedAt?: Date
+): Date | null {
+	const dueAt = careDueAt(task, pref, timeZone, changedAt);
+	if (!isQuiet(dueAt, pref, timeZone)) return dueAt;
+	const held = quietEnd(dueAt, pref, timeZone);
+	const tooLate = task.dueTime
+		? instantAt(task.dueDate, task.dueTime, timeZone)
+		: startOfDay(addDays(task.dueDate, 1), timeZone);
+	return held < tooLate ? held : null;
 }
 
 /**

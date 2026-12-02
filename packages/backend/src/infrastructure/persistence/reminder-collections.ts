@@ -29,16 +29,14 @@ export const REMINDERS = 'reminders';
 
 // 2 adds `lastSeenAt` and `staleAt` (D43); migration 0016 brings schema 1 documents up.
 const DEVICE_SCHEMA = 2;
-// 2 adds care reminders (D30); a schema 1 document reads with the care defaults.
-const PREFERENCE_SCHEMA = 2;
+// 2 adds care reminders (D30), 3 quiet hours (D55); an older document reads with the defaults.
+const PREFERENCE_SCHEMA = 3;
 const REMINDER_SCHEMA = 1;
 
 type DeviceDoc = Omit<PushDevice, 'id'> & { _id: Id; schemaVersion: number };
-type PreferenceDoc = Omit<
-	ReminderPreference,
-	'userId' | 'care' | 'careLeadDays' | 'careTimeOfDay'
-> &
-	Partial<Pick<ReminderPreference, 'care' | 'careLeadDays' | 'careTimeOfDay'>> & {
+type LaterFields = 'care' | 'careLeadDays' | 'careTimeOfDay' | 'quiet' | 'quietFrom' | 'quietTo';
+type PreferenceDoc = Omit<ReminderPreference, 'userId' | LaterFields> &
+	Partial<Pick<ReminderPreference, LaterFields>> & {
 		_id: Id;
 		schemaVersion: number;
 	};

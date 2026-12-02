@@ -115,7 +115,10 @@ describe('reminders http', () => {
 				trainingLeadMin: 30,
 				care: true,
 				careLeadDays: 0,
-				careTimeOfDay: '08:00'
+				careTimeOfDay: '08:00',
+				quiet: false,
+				quietFrom: '21:00',
+				quietTo: '07:00'
 			}
 		});
 		expect(
@@ -126,7 +129,16 @@ describe('reminders http', () => {
 		expect((await http.savePreference(viewer, { body: { careTimeOfDay: '8am' } })).status).toBe(
 			400
 		);
-		expect((await http.savePreference(viewer, { body: { quietHours: true } })).status).toBe(400);
+		expect(
+			await http.savePreference(viewer, {
+				body: { quiet: true, quietFrom: '22:00', quietTo: '06:30' }
+			})
+		).toMatchObject({
+			status: 200,
+			body: { quiet: true, quietFrom: '22:00', quietTo: '06:30' }
+		});
+		expect((await http.savePreference(viewer, { body: { quietTo: '22:00' } })).status).toBe(400);
+		expect((await http.savePreference(viewer, { body: { snooze: true } })).status).toBe(400);
 	});
 
 	it('starts a test and reports its arrival', async () => {

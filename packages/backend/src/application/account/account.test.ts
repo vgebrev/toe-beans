@@ -202,7 +202,10 @@ describe('deleting an account (S16.5, D38)', () => {
 				trainingLeadMin: 0,
 				care: true,
 				careLeadDays: 0,
-				careTimeOfDay: '08:00' as PlainTime
+				careTimeOfDay: '08:00' as PlainTime,
+				quiet: false,
+				quietFrom: '21:00' as PlainTime,
+				quietTo: '07:00' as PlainTime
 			});
 			await context.reminders.insert({
 				id: `r-${user.id}` as Id,

@@ -12,6 +12,10 @@ for fixes. Candidates (`-rc.N`) go to prod for the owner to try before the relea
 
 ### Added
 
+- *Quiet hours* in Settings → Notifications: choose a time, overnight for example, when you get
+  no reminders on any of your devices. Training reminders due then are skipped, and care
+  reminders come when your quiet hours end instead.
+
 - *Ideas to start with* on each dog's profile: a few exercises suited to your dog's age and what
   they've already started, each with why it's suggested now, and things to ask your vet about,
   never with a date. *Set a goal* takes one up, *Add to care* opens a care task with the date
