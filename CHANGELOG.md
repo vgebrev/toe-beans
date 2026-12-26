@@ -10,6 +10,13 @@ once (a phase, like 2.0.0), a minor for new features, a patch for fixes. Candida
 
 ## Unreleased
 
+## 2.0.1 - 2026-12-26
+
+### Security
+
+- Toe Beans' server runs on newer versions of the software it's built with, including their latest
+  security fixes. Nothing changes in how you use it.
+
 ## 2.0.0 - 2026-12-02
 
 ### Added
