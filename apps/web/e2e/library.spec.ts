@@ -1,6 +1,7 @@
 // The exercise library (FR-03, NFR-14; ui.md §4.6): every skill area, filtering by chip, and an
 // exercise's full instructions. The content is the real library in content/exercises.
 import { expect, test } from '@playwright/test';
+import { waitForRouter } from './mock-sign-in.js';
 
 const areas = [
 	'Name',
@@ -51,9 +52,9 @@ test('the library covers all nine skill areas, and the skill-area filter narrows
 
 test('an exercise shows its full instructions and further reading', async ({ page }) => {
 	await page.goto('/library?area=recall');
-	// Wait for SvelteKit's router, which sets this as it starts: an earlier click loads the
-	// exercise afresh, and the back link at the end would lead to the plain library.
-	await page.waitForFunction(() => history.scrollRestoration === 'manual');
+	// An earlier click loads the exercise afresh, and the back link at the end would lead to the
+	// plain library.
+	await waitForRouter(page);
 	await page.getByRole('link', { name: /Recall basics/ }).click();
 	await expect(page).toHaveURL('/library/recall-basics');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Recall basics');

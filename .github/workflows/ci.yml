@@ -77,10 +77,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:integration
 
-  e2e:
-    name: End-to-end (Playwright, Android profiles)
+  # Split over parallel runners to keep the wait under 5 minutes (architecture §10). To add or drop
+  # a shard, change only the list.
+  e2e-shard:
+    name: End-to-end shard ${{ matrix.shard }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    strategy:
+      # A failure in one shard shouldn't hide failures in the others.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     services:
       # The same image as compose and the integration tests: a single-node replica set.
       mongo:
@@ -110,15 +117,31 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @toe-beans/web exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # Without --with-deps: the runner image already has Chromium's libraries, and apt's mirror
+      # once took 4 minutes. Tests run headless, so the headless shell is enough.
+      - run: pnpm --filter @toe-beans/web exec playwright install --only-shell chromium
+      - run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       # Test data only, but the report is public on a public repo: keep it that way.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: apps/web/playwright-report/
           retention-days: 7
+
+  # The one check main's ruleset requires for the shards: keep its name. It always runs, as a
+  # skipped check would count as passed.
+  e2e:
+    name: End-to-end (Playwright, Android profiles)
+    needs: e2e-shard
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check every shard passed
+        env:
+          RESULT: ${{ needs.e2e-shard.result }}
+        run: test "$RESULT" = success
 
   image:
     name: Container image
