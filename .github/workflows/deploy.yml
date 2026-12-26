@@ -60,10 +60,10 @@ jobs:
           # The tags, to check the version isn't taken.
           fetch-depth: 0
 
-      # Node 24 runs the release tool's TypeScript directly; the runner's default Node is older.
+      # Node 26 runs the release tool's TypeScript directly; the runner's default Node is older.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       # Before anything is built or deployed.
       - name: Release name
@@ -200,7 +200,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Publish the GitHub Release
         env:

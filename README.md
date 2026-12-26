@@ -92,7 +92,7 @@ scripts, the Worker, the backup and the spending cap.
 
 ## Getting started
 
-You need Node 24 or later, pnpm 10 and Docker.
+You need Node 26 or later, pnpm 10 and Docker.
 
 ```sh
 pnpm install

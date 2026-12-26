@@ -1,6 +1,6 @@
 # Toe Beans — Architecture
 
-**Version:** 1.75 (accepted baseline)
+**Version:** 1.76 (accepted baseline)
 **Date:** 26 December 2026
 **Status:** Accepted as the baseline on 1 November 2026, once the S-1 spikes closed. From here on a change of decision is recorded in the decision log (§2) with what prompted it, and a change that moves scope goes through `requirements.md` as a recorded scope change.
 **Inputs:** `docs/requirements.md` v1.3 (baselined)
@@ -163,6 +163,8 @@
 
 **Changes in 1.75:** CI's end-to-end job, 7.5 to 12 minutes and growing with the suite, is split over four runners, aiming to stay under 5 (§10). A last job keeps the check name `main`'s ruleset requires. Tests within a file run in parallel, so the shards split evenly, and CI no longer installs Chromium's system packages, which the runner image has: a slow apt mirror once added 4 minutes.
 
+**Changes in 1.76:** D1 moves from Node 24 LTS to Node 26 LTS, in the images, CI, the deploy, `engines` and `@types/node`: 26 has been the active LTS since 28 October 2026 (supported to April 2029), while 24 now gets maintenance only. Node no longer ships corepack, so the images install pnpm with npm, the app's at the version `packageManager` names (§8.1). The spending cap stays on Node 24, as it deploys on its own.
+
 **Changes in 1.65:** D49 as built (backlog P1-J). The catalogue is a module in the application layer over two ports, the library (`ExerciseLibrary`, the old `ExerciseCatalogue` renamed) and `HouseholdExerciseRepository`, rather than a port of its own. `/api/v1/exercises` became a household resource: it lists the library and the household's own, and own ones are added, edited, archived (`archived` on the If-Match PATCH, as for a dog) and deleted there. Whether an own exercise is used counts deleted logs not yet purged, which can come back. Archiving doesn't plan anything again when undone, and a session it cancelled can't go back in the plan while the exercise is archived (409). Migration 0018 adds the indexes. The integration tests' Mongo gets a higher open-file limit, as the extra indexes ran it out.
 
 **Changes in 1.22:** D35: done care tasks join History (FR-09, FR-10), the owner's call before S15.3. Care has a day and no time, so a task done on a day leads that day in History, like an all-day item in a calendar. The care source pages with the same cursor as logs and events. *Show* gains *Any care* and each kind of care, as it already lists each kind of event. Choosing an exercise leaves care out. Only completed tasks are listed. The Care tab keeps its 100 most recent, so History is where older care can still be found. Migration 0014 indexes completed tasks by day. §5.2's CareTask names it.
@@ -207,7 +209,7 @@ Status: **P** = proposed, **A** = accepted (with what settled it; *baseline* = a
 
 | # | Decision | Recommendation | Status | § |
 |---|---|---|---|---|
-| D1 | Language | TypeScript end-to-end on Node 24 LTS | A (S0.1) | 3.1 |
+| D1 | Language | TypeScript end-to-end on Node 26 LTS (24 until *1.76*) | A (S0.1) | 3.1 |
 | D2 | Frontend framework | SvelteKit 3 (Svelte 5) with `adapter-node` | A (S-1.1, S0.1) | 3.2 |
 | D3 | Frontend ↔ backend contract | Versioned JSON HTTP API (`/api/v1`) in `+server.ts` routes. No form actions or remote functions for domain operations. | A (review rounds, S0.2) | 3.3 |
 | D4 | Backend structure | DDD-layered package in a pnpm workspace, with boundaries enforced by lint | A (S0.1) | 4 |
@@ -688,9 +690,9 @@ Consequences for the design: the reminders setup includes a "make reminders reli
 
 ### 8.1 Container
 
-- One multi-stage Dockerfile (Node 24 slim or distroless). Output: the `adapter-node` server, which also serves `/internal/tick` and optionally runs the inline worker.
+- One multi-stage Dockerfile (Node 26 slim or distroless). Output: the `adapter-node` server, which also serves `/internal/tick` and optionally runs the inline worker.
 - Runs as a non-root user and listens on `PORT`. The public origin is runtime config (`PUBLIC_BASE_URL`, §3.4, §8.4), so the same image runs locally and in prod. `GET /readyz` is the readiness check (Mongo ping, config loaded), for the deploy, the uptime monitor and the browser's own checks (D31). There's no HTTP liveness path: Cloud Run's front end keeps `/healthz` for itself, and its default TCP startup probe needs none.
-- Built from the repo root: `docker build -f docker/Dockerfile .`. Two stages on `node:24.24.0-slim`, named once in a `base` stage so Dependabot can see it: the build stage installs the workspace (pnpm via corepack, store cached by BuildKit) and runs `pnpm build`, then `pnpm deploy --prod` collects `apps/web`'s runtime dependencies. The runtime stage holds only `package.json`, that `node_modules` and `build/` (~13 MB over the base image), runs as the image's `node` user with root-owned files, and listens on `PORT` (default 8080, as Cloud Run sets). adapter-node handles SIGTERM, and the backend then closes Mongo and flushes Sentry (0.4 s in compose).
+- Built from the repo root: `docker build -f docker/Dockerfile .`. Two stages on `node:26.15.1-slim`, named once in a `base` stage so Dependabot can see it: the build stage installs the workspace (pnpm via npm, at the version `packageManager` names; store cached by BuildKit) and runs `pnpm build`, then `pnpm deploy --prod` collects `apps/web`'s runtime dependencies. The runtime stage holds only `package.json`, that `node_modules` and `build/` (~13 MB over the base image), runs as the image's `node` user with root-owned files, and listens on `PORT` (default 8080, as Cloud Run sets). adapter-node handles SIGTERM, and the backend then closes Mongo and flushes Sentry (0.4 s in compose).
 - `apps/web`'s `dependencies` are exactly what the server bundle imports at runtime; everything bundled, the workspace packages included, is a devDependency, so the deploy step stays small. Check with a grep of `build/` for bare imports when adding one.
 - The image ships `apps/web`'s production dependencies next to the build, not just the bundle: SvelteKit deliberately leaves `@opentelemetry/api` (pulled in by `@sentry/node`) outside the bundle so instrumentation and the runtime share one copy, so `apps/web` depends on it directly (S0.4).
 - The image is built in CI and pushed to GHCR (free for public images; private images use Artifact Registry's free 0.5 GB on the Cloud Run path).
