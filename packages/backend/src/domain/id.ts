@@ -22,7 +22,7 @@ const COUNTER_SEED_MAX = 0x7ff; // a fresh millisecond leaves half the counter f
  */
 export function createIdGenerator(
 	now: () => number,
-	random: (bytes: Uint8Array) => void = (bytes) => void getRandomValues(bytes)
+	random: (bytes: Uint8Array<ArrayBuffer>) => void = (bytes) => void getRandomValues(bytes)
 ): IdGenerator {
 	let lastMs = -1;
 	let counter = 0;

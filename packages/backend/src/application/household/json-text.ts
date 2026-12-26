@@ -47,9 +47,11 @@ export function* jsonText(document: Record<string, unknown>): Generator<string, 
 const PIECE_CHARS = 64 * 1024;
 
 /** The text as UTF-8, about 64 KB at a time, made only as it's read. */
-export function textStream(pieces: Iterator<string, void, undefined>): ReadableStream<Uint8Array> {
+export function textStream(
+	pieces: Iterator<string, void, undefined>
+): ReadableStream<Uint8Array<ArrayBuffer>> {
 	const encoder = new TextEncoder();
-	return new ReadableStream<Uint8Array>(
+	return new ReadableStream<Uint8Array<ArrayBuffer>>(
 		{
 			pull(controller) {
 				let text = '';
