@@ -60,10 +60,10 @@ jobs:
           # The tags, to check the version isn't taken.
           fetch-depth: 0
 
-      # Node 24 runs the release tool's TypeScript directly; the runner's default Node is older.
+      # Node 26 runs the release tool's TypeScript directly; the runner's default Node is older.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       # Before anything is built or deployed.
       - name: Release name
@@ -80,7 +80,7 @@ jobs:
           echo "name=$version" >> "$GITHUB_OUTPUT"
 
       - id: auth
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: projects/1047834821273/locations/global/workloadIdentityPools/github/providers/toe-beans-github
           service_account: toe-beans-deploy@toe-beans-co-za.iam.gserviceaccount.com
@@ -156,7 +156,7 @@ jobs:
       # Cloudflare's Bot Fight Mode turns a runner's curl away with a 403 (1.2.0's deploy), and
       # the free plan can't exempt a path from it. Better Stack still checks the Worker's way in.
       - id: invoke
-        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
           workload_identity_provider: projects/1047834821273/locations/global/workloadIdentityPools/github/providers/toe-beans-github
           service_account: toe-beans-deploy@toe-beans-co-za.iam.gserviceaccount.com
@@ -200,7 +200,7 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24
+          node-version: 26
 
       - name: Publish the GitHub Release
         env:

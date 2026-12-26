@@ -10,6 +10,9 @@ services:
     # Atlas Local: the major version Atlas runs, already a single-node replica set, so
     # transactions work. The integration tests use the same image.
     image: mongodb/mongodb-atlas-local:8.0
+    # The image names its replica set after the hostname and keeps it in the volume, so without a
+    # fixed one a recreated container can't use the data already there.
+    hostname: mongo
     ports:
       - '127.0.0.1:${MONGO_PORT:-27017}:27017'
     volumes:

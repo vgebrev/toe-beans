@@ -51,6 +51,14 @@ export async function signInAtMockProvider(
 	if (new URL(page.url()).pathname === '/agree') await acceptTerms(page);
 }
 
+/**
+ * Waits for SvelteKit's router, which sets this once the page has hydrated. The server's HTML is
+ * visible before that, and an earlier click does nothing, or loads a link's page afresh.
+ */
+export async function waitForRouter(page: Page): Promise<void> {
+	await page.waitForFunction(() => history.scrollRestoration === 'manual');
+}
+
 /** Ticks the age and terms box on the agree page and carries on (S19.1). */
 export async function acceptTerms(page: Page): Promise<void> {
 	await page.getByRole('checkbox', { name: /18 or older/ }).check();

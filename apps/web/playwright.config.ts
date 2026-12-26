@@ -53,6 +53,9 @@ export default defineConfig({
 	testDir: 'e2e',
 	// The stand-in push service reminders are sent to (e2e/push-service.ts).
 	globalSetup: './e2e/push-service.ts',
+	// Every test makes its own people and household, so tests in one file can run side by side too.
+	// It also lets CI's shards split evenly by test instead of by whole file.
+	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

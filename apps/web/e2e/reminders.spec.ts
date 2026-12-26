@@ -330,8 +330,10 @@ test('a device the push service says is gone stops getting reminders', async ({
 	await schedule(page, baseURL!, dog.id, await nextMark());
 	await runTick(page);
 
-	const { devices } = await (await page.request.get('/api/v1/reminders')).json();
-	expect(devices).toMatchObject([{ disabled: true }]);
+	// Another test's tick may hold this reminder and still be sending it (see awaitPushes).
+	await expect
+		.poll(async () => (await (await page.request.get('/api/v1/reminders')).json()).devices)
+		.toMatchObject([{ disabled: true }]);
 });
 
 test('signing out pauses this device, which resumes on signing in again, and never passes to the next person (D43)', async ({

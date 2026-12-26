@@ -38,7 +38,7 @@ describe('textStream', () => {
 	it('encodes the pieces as UTF-8 in reads of about 64 KB', async () => {
 		const items = Array.from({ length: 2000 }, (_, i) => ({ i, text: 'x'.repeat(100) }));
 		const reader = textStream(jsonText({ items: new LazyList(items, (x) => x) })).getReader();
-		const chunks: Uint8Array[] = [];
+		const chunks: Uint8Array<ArrayBuffer>[] = [];
 		for (;;) {
 			const { value, done } = await reader.read();
 			if (done) break;

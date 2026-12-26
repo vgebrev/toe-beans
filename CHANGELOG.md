@@ -10,6 +10,13 @@ once (a phase, like 2.0.0), a minor for new features, a patch for fixes. Candida
 
 ## Unreleased
 
+## 2.0.2 - 2026-12-26
+
+### Changed
+
+- Toe Beans' server runs on the current long-term version of Node.js, the software underneath it,
+  which gets updates for longer. Nothing changes in how you use it.
+
 ## 2.0.1 - 2026-12-26
 
 ### Security

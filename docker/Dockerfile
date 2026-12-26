@@ -3,16 +3,17 @@
 # imports at runtime (OpenTelemetry's API, and sharp, which is native). Build from the repo root: docker build -f docker/Dockerfile .
 
 # Named here, not through an ARG, so Dependabot can see it and propose Node's security releases.
-FROM node:24.24.0-slim AS base
+FROM node:26.15.1-slim AS base
 
 FROM base AS build
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable
 WORKDIR /repo
 
 # Manifests first, so the dependency layer is reused until they change.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# The pnpm that package.json's packageManager names. Node no longer ships corepack (gone in 25).
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
 COPY apps/web/package.json apps/web/
 COPY packages/backend/package.json packages/backend/
 COPY packages/contracts/package.json packages/contracts/

@@ -8,6 +8,7 @@ import {
 	newPerson,
 	signIn,
 	signInAtMockProvider,
+	waitForRouter,
 	ZONE
 } from './mock-sign-in.js';
 
@@ -114,6 +115,8 @@ test('an invitee signs in, accepts the terms, and comes back to the invite', asy
 
 test("someone new who won't accept can delete their account there", async ({ page }) => {
 	await signIn(page, newPerson(), undefined, { agree: false });
+	await expect(page).toHaveURL(/\/agree/);
+	await waitForRouter(page);
 	await page.getByRole('button', { name: 'Delete my account' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Delete account' }).click();
 	// Signed out at the provider, then back at sign-in with no session.
@@ -124,6 +127,9 @@ test("someone new who won't accept can delete their account there", async ({ pag
 
 test('the agree page fits the phone with no errors or third parties', async ({ page, baseURL }) => {
 	await signIn(page, newPerson(), undefined, { agree: false });
+	// Settled, or the reload below lands in the middle of the sign-in's redirects.
+	await expect(page).toHaveURL(/\/agree/);
+	await waitForRouter(page);
 	const errors: string[] = [];
 	const foreign: string[] = [];
 	page.on('pageerror', (e) => errors.push(e.message));
