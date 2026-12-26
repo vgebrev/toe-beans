@@ -2,9 +2,10 @@
 # The app image (architecture §8.1): the adapter-node server plus the packages the bundle
 # imports at runtime (OpenTelemetry's API, and sharp, which is native). Build from the repo root: docker build -f docker/Dockerfile .
 
-ARG NODE_IMAGE=node:24.21.0-slim
+# Named here, not through an ARG, so Dependabot can see it and propose Node's security releases.
+FROM node:24.24.0-slim AS base
 
-FROM ${NODE_IMAGE} AS build
+FROM base AS build
 ENV PNPM_HOME=/pnpm
 ENV PATH=$PNPM_HOME:$PATH
 RUN corepack enable
@@ -27,7 +28,7 @@ RUN pnpm build
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 	pnpm --filter @toe-beans/web deploy --prod --legacy /out
 
-FROM ${NODE_IMAGE} AS runtime
+FROM base AS runtime
 ENV NODE_ENV=production
 # The image is prod unless told otherwise, so a deploy that forgets APP_ENV still gets every prod
 # guard (security audit F4). Compose's app profile sets it back to local.

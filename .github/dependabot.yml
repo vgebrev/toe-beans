@@ -31,9 +31,9 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # TypeScript 7 (the native port) isn't supported yet by typescript-eslint, svelte-check
-      # or SvelteKit, whose peer ranges stop at 6; the update can't resolve and fails the whole
-      # run. Drop this once they accept 7.
+      # TypeScript 7 (the native port) isn't supported yet by typescript-eslint, whose peer range
+      # stops at 6 (SvelteKit and svelte-check accept 7.1); the update can't resolve and fails the
+      # whole run. Drop this once it accepts 7.
       - dependency-name: typescript
         update-types: [version-update:semver-major]
       # The Node types follow the Node major we run (engines, the Dockerfile base image), not
