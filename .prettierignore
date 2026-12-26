@@ -1,6 +1,5 @@
-# Docs are hand-formatted (tables); spikes and workspace/ are throwaway.
+# Docs are hand-formatted (tables); workspace/ is throwaway.
 *.md
-spikes/
 workspace/
 pnpm-lock.yaml
 **/.svelte-kit/

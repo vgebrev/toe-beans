@@ -148,7 +148,6 @@ If port 27017 or 3000 is taken, set `MONGO_PORT` / `APP_PORT` (and the port in `
 | `tools` | The [release](docs/runbooks/releasing.md) script |
 | `.github` | [CI](.github/workflows/ci.yml), [deploy](.github/workflows/deploy.yml), the nightly [backup](.github/workflows/backup.yml) and Dependabot |
 | `docs` | [Requirements](docs/requirements.md), [architecture](docs/architecture.md), [UI design](docs/ui.md), [backlog](docs/backlog.md), the [security audit](docs/security-audit.md), the [code review](docs/code-review.md), the [data inventory](docs/data-inventory.md), the [privacy policy](docs/privacy-policy.md) and [terms](docs/terms-of-service.md) sources, and [runbooks](docs/runbooks) (sign-in, monitoring, backups and restore, releasing and more) |
-| `spikes` | Throwaway de-risking experiments, each with its own README |
 
 ## Licence
 

@@ -26,7 +26,6 @@ const forbid = (regex, message) => ({ regex, message });
 export default defineConfig(
 	{
 		ignores: [
-			'spikes/',
 			'workspace/',
 			'**/node_modules/',
 			'**/.svelte-kit/',

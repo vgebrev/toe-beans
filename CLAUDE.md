@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-Toe Beans is a mobile-first, installable PWA for puppy training and care, shared by caregivers in one household. The requirements are `docs/requirements.md` (baselined v1.0, 25 Oct 2026). P0, the first usable MVP, is complete (21 Nov 2026), and the app is live at `toebeans.co.za`. P1, the Phase 1 follow-on, is complete too (2.0.0, 2 Dec 2026), and nothing after it is planned yet; `docs/backlog.md` holds the plan and current progress, and `CHANGELOG.md` the released versions, so don't repeat either here. `spikes/` holds throwaway de-risking spikes, each installed separately (see each spike's README).
+Toe Beans is a mobile-first, installable PWA for puppy training and care, shared by caregivers in one household. The requirements are `docs/requirements.md` (baselined v1.0, 25 Oct 2026). P0, the first usable MVP, is complete (21 Nov 2026), and the app is live at `toebeans.co.za`. P1, the Phase 1 follow-on, is complete too (2.0.0, 2 Dec 2026), and nothing after it is planned yet; `docs/backlog.md` holds the plan and current progress, and `CHANGELOG.md` the released versions, so don't repeat either here. The de-risking spikes were removed once done; docs that name `spikes/` mean the git history (last at `43d73c8`).
 
 ## Commands
 

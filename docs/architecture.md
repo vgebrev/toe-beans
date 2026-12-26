@@ -1,6 +1,6 @@
 # Toe Beans — Architecture
 
-**Version:** 1.76 (accepted baseline)
+**Version:** 1.77 (accepted baseline)
 **Date:** 26 December 2026
 **Status:** Accepted as the baseline on 1 November 2026, once the S-1 spikes closed. From here on a change of decision is recorded in the decision log (§2) with what prompted it, and a change that moves scope goes through `requirements.md` as a recorded scope change.
 **Inputs:** `docs/requirements.md` v1.3 (baselined)
@@ -164,6 +164,8 @@
 **Changes in 1.75:** CI's end-to-end job, 7.5 to 12 minutes and growing with the suite, is split over four runners, aiming to stay under 5 (§10). A last job keeps the check name `main`'s ruleset requires. Tests within a file run in parallel, so the shards split evenly, and CI no longer installs Chromium's system packages, which the runner image has: a slow apt mirror once added 4 minutes.
 
 **Changes in 1.76:** D1 moves from Node 24 LTS to Node 26 LTS, in the images, CI, the deploy, `engines` and `@types/node`: 26 has been the active LTS since 28 October 2026 (supported to April 2029), while 24 now gets maintenance only. Node no longer ships corepack, so the images install pnpm with npm, the app's at the version `packageManager` names (§8.1). The spending cap stays on Node 24, as it deploys on its own.
+
+**Changes in 1.77:** `spikes/` removed. The S-1 spikes are done and their results recorded here, while their unmaintained lockfiles kept raising Dependabot alerts that didn't concern the app (D15). The code and raw logs stay in git history, last at commit `43d73c8` (§6.4, §8.4).
 
 **Changes in 1.65:** D49 as built (backlog P1-J). The catalogue is a module in the application layer over two ports, the library (`ExerciseLibrary`, the old `ExerciseCatalogue` renamed) and `HouseholdExerciseRepository`, rather than a port of its own. `/api/v1/exercises` became a household resource: it lists the library and the household's own, and own ones are added, edited, archived (`archived` on the If-Match PATCH, as for a dog) and deleted there. Whether an own exercise is used counts deleted logs not yet purged, which can come back. Archiving doesn't plan anything again when undone, and a session it cancelled can't go back in the plan while the exercise is archived (409). Migration 0018 adds the indexes. The integration tests' Mongo gets a higher open-file limit, as the extra indexes ran it out.
 
@@ -650,7 +652,7 @@ Agenda, Bree and BullMQ were considered. Agenda adds little over ~150 lines of o
 
 ### 6.4 Delivery on Android (spike S-1.2 findings)
 
-Tested on both acceptance phones with the spike harness in `spikes/pwa`, urgency `high`, phone locked. Raw logs are in `spikes/pwa/results/`.
+Tested on both acceptance phones with the spike harness ([`spikes/pwa`](https://github.com/vgebrev/toe-beans/tree/43d73c8/spikes/pwa), since removed), urgency `high`, phone locked. Raw logs are in its [`results/`](https://github.com/vgebrev/toe-beans/tree/43d73c8/spikes/pwa/results).
 
 | Phone, Chrome battery setting | Short delays (≤ 3 min) | Long idle (30 min – 2 h, still, unplugged) |
 |---|---|---|
@@ -815,7 +817,7 @@ Push subscriptions are tied to the origin, so a domain move would mean devices r
 2. ~~**Firebase Hosting rewrite to Cloud Run.**~~ Its Cloud Run rewrites **don't support `africa-south1`** (the deploy is refused: "Cloud Run region `africa-south1` is not supported", S-1.4a, 31 Oct 2026). It would also have forwarded only a cookie named `__session`. Out.
 3. **Cloudflare proxy** (DNS proxied, plus a free Worker to rewrite the Host header to the `run.app` URL). This adds another dependency in the request path, but Cloudflare has a Johannesburg point of presence and doesn't restrict cookies. It needs the domain's nameservers moved to Cloudflare (free plan); the registration stays at GoDaddy.
 
-That leaves **Cloudflare**: a Worker on `toebeans.co.za` forwards to the `run.app` URL (`spikes/domain`). S-1.4a results (warm same-origin pings without a database, so the cost adds to the S-1.4 device numbers; the server-side budget is unaffected):
+That leaves **Cloudflare**: a Worker on `toebeans.co.za` forwards to the `run.app` URL ([`spikes/domain`](https://github.com/vgebrev/toe-beans/tree/43d73c8/spikes/domain), since removed). S-1.4a results (warm same-origin pings without a database, so the cost adds to the S-1.4 device numbers; the server-side budget is unaffected):
 
 | Device | Network | `run.app` p50 / p95 | via Cloudflare p50 / p95 | Added at p50 |
 |---|---|---|---|---|
