@@ -1,6 +1,6 @@
 # Toe Beans — Backlog
 
-**Version:** 0.136 (draft for iteration)
+**Version:** 0.137 (draft for iteration)
 **Date:** 26 December 2026
 **Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.76, `docs/ui.md` v0.63
 
@@ -252,6 +252,8 @@
 
 **Changes in 0.136:** Node 26 LTS (see Current progress). No change to the plan. Inputs moved to architecture 1.76.
 
+**Changes in 0.137:** 2.0.2 cut, releasing the move to Node 26. No change to the plan.
+
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
 **Changes in 0.50:** S15.1 gains (j), a banner offering *Refresh* once a new version is deployed (ui 0.34 §5.2), from the owner. Built and covered by an e2e check; it can only be seen across a real deploy, so the owner tries it on prod after the next one. Inputs moved to ui 0.34.
@@ -451,6 +453,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | 2026-12-26 | 2.0.1 cut for release: the dependency refresh. Next: the PR to main and the deploy. |
 | 2026-12-26 | CI's end-to-end tests split over four runners, to bring 7.5 to 12 minutes under 5 (architecture 1.75 §10). Three flaky tests fixed: two on the agree page that acted before it had settled, and the reminder to a gone device, which didn't allow for another test's tick sending it. |
 | 2026-12-26 | Node 24 → 26 LTS (26.15.1) in the images, CI, the deploy and local development (architecture 1.76, D1). pnpm is installed with npm, as Node no longer ships corepack. |
+| 2026-12-26 | 2.0.2 cut for release: Node 26 LTS, the deploy's Google sign-in action 3.1.0, CI's split e2e tests and a fixed hostname for the dev Mongo. Next: the PR to main and the deploy. |
 
 **Next up:** the rest of P1 to plan.
 
