@@ -1,8 +1,8 @@
 # Toe Beans — Backlog
 
-**Version:** 0.132 (draft for iteration)
-**Date:** 2 December 2026
-**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.73, `docs/ui.md` v0.63
+**Version:** 0.133 (draft for iteration)
+**Date:** 26 December 2026
+**Inputs:** `docs/requirements.md` v1.3, `docs/architecture.md` v1.74, `docs/ui.md` v0.63
 
 **Changes in 0.3:** spike results S-1.0 to S-1.4 and S0.1–S0.2 recorded as they landed (see Current progress). S-1.4b dropped as not needed, S-1.5 parked, S-1.4a retargeted to `toebeans.co.za`.
 
@@ -244,6 +244,8 @@
 
 **Changes in 0.132:** for 2.0.0: the landing page brought up to P1 (ui.md 0.63 §4.9: its copy names goals, the last week, age-aware ideas, own exercises and care records, and its screenshots are retaken after P1-I's sort buttons), two CodeQL findings in the Markdown tests fixed, and majors in D40 widened to a large set of features at once (architecture 1.73). Inputs moved to architecture 1.73 and ui 0.63.
 
+**Changes in 0.133:** dependency refresh after 2.0.0 (see Current progress). No change to the plan. Inputs moved to architecture 1.74.
+
 **Changes in 0.51:** S15.1 gains (k), fresh data on coming back to the app and on Back to a page Chrome kept whole (ui 0.35 §5.2), from the owner, after Today stayed stale behind a reminder. Live updates over WebSockets were considered and left out for cost. The offline banner's check backs off from 1 s (architecture 1.23 D31), found through a flaky e2e check. Built with e2e checks and closed by the owner, so S15.1 stays done. Inputs moved to architecture 1.23 and ui 0.35.
 
 **Changes in 0.50:** S15.1 gains (j), a banner offering *Refresh* once a new version is deployed (ui 0.34 §5.2), from the owner. Built and covered by an e2e check; it can only be seen across a real deploy, so the owner tries it on prod after the next one. Inputs moved to ui 0.34.
@@ -439,6 +441,7 @@ Work is organised as **vertical slices**: each delivers a usable end-to-end incr
 | 2026-12-02 | P1-K agreed with the owner (D56, ui.md §5.7) and built: the phone's Back closes an open sheet and the page stays. Tried on a phone by the owner, so P1-K is done. |
 | 2026-12-02 | P1-B's care prompts approved by the owner, so *To ask your vet about* shows on prod. Dependencies refreshed for 2.0.0: web-push 4 (named imports), tailwind-variants 4 and 25 minor updates. |
 | 2026-12-02 | 2.0.0 cut for release: P1-I, J, J.1, D, A, C, B, K and H, with the README and CLAUDE.md brought up to date, and the landing page brought up to P1 (copy and screenshots). Next: the PR to main, the deploy, and the Worker deploy for the landing page. |
+| 2026-12-26 | Dependencies refreshed: Node 24.24.0 in the images (two security releases), SvelteKit 3.5.3 and the other minor and patch updates at least a week old, which clears `pnpm audit`. Left for later: mongodb 8, Fontsource 6 and TypeScript 7. |
 
 **Next up:** the rest of P1 to plan.
 
