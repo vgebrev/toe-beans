@@ -3,7 +3,7 @@
 # imports at runtime (OpenTelemetry's API, and sharp, which is native). Build from the repo root: docker build -f docker/Dockerfile .
 
 # Named here, not through an ARG, so Dependabot can see it and propose Node's security releases.
-FROM node:24.24.0-slim AS base
+FROM node:26.15.0-slim AS base
 
 FROM base AS build
 ENV PNPM_HOME=/pnpm
