@@ -148,8 +148,8 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1
       mongodb:
-        specifier: ^7.10.1
-        version: 7.10.1
+        specifier: ^8.0.0
+        version: 8.0.0
       openid-client:
         specifier: ~6.9.1
         version: 6.9.1
@@ -491,8 +491,8 @@ packages:
   '@kwsites/file-exists@1.1.1':
     resolution: {integrity: sha512-m9/5YGR18lIwxSFDwfE3oA7bWuq9kdau6ugN4H2rJeyhFQZcG9AgSHkQtSD15a8WvTgfz9aikZMrKPHvbpqFiw==}
 
-  '@mongodb-js/saslprep@1.6.6':
-    resolution: {integrity: sha512-8YBBSPM/akRk9Rw8UKWfI4v9vLsNVWq+93+Wp6eI4VW8gORXvht99dVQtAk7O5pX0YIxEMfXXi4XLIrJal7h6g==}
+  '@mongodb-js/saslprep@1.6.7':
+    resolution: {integrity: sha512-yImKTTk4NWb4y8fUMg7tIQ6IZ3my4IFv3WatQzvW6wniBrMcD5kyfPzM8xo00aZsFYLFPTb3vLrTVKJEGf9B3w==}
 
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
@@ -1212,9 +1212,9 @@ packages:
     resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
     engines: {node: 20 || >=22}
 
-  bson@7.4.0:
-    resolution: {integrity: sha512-zFNJ0eg6BmjzPzZRrwJzh67B9BIRQglcfD9TLJen6hazs2OCBo8xzpRXhcAVhJF/L+7zUlyTgceVBszLqwiHOg==}
-    engines: {node: '>=20.19.0'}
+  bson@8.0.0:
+    resolution: {integrity: sha512-py2/nZGPClGdmb3knnAT5IS3QfEkJ0akwd4cIi+VEcihCmgG4+YMSYoGaFMBQ3Tq6rtk7hiScd3El+p+M4gtOw==}
+    engines: {node: '>=22.24.0'}
 
   buffer-equal-constant-time@1.0.1:
     resolution: {integrity: sha512-zRpUiDwd/xk6ADqPMATG8vc9VPrkck7T07OIx0gnjmJAnHnTVXNQG3vfvWNuiZIkwu9KrKdA1iJKfsfTVxE6NA==}
@@ -1717,21 +1717,21 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  mongodb-connection-string-url@7.0.3:
-    resolution: {integrity: sha512-5I/pX3C2gPEz1EDdYMdZwBx1b/jE/f+J+KItSUJ02uQZ66bbe7kHKjv2uqCHJWaMCagem3dyfWqoAcv+XYZ6aw==}
-    engines: {node: '>=20.19.0'}
+  mongodb-connection-string-url@8.0.0:
+    resolution: {integrity: sha512-2YzbpY67lycBnOyCu0mRXgwoHnG3Zdbcj6EhD9H7Ux+CU2lZoxPpfpO9egT5FvYcX3WKy3kVJXWBgtJ9EDPblA==}
+    engines: {node: '>=22.24.0'}
 
-  mongodb@7.10.1:
-    resolution: {integrity: sha512-U6YbQgk4cW3Rj0JfCK/aIqIYeJiQufvj4IsLPrNY4jNyBCbxkSkkiv+Jy5sEY6lx1iWSgKAbr2yS2EL1gTWOPg==}
-    engines: {node: '>=20.19.0'}
+  mongodb@8.0.0:
+    resolution: {integrity: sha512-xE/jH653Jln/7OOcZ70+P213zePeXdlcEDAje1ojLeWb6IAk9NxvSDh0ETcNFf5Gvjzv62J3lMYE6w4Cv81K7g==}
+    engines: {node: '>=22.24.0'}
     peerDependencies:
-      '@aws-sdk/credential-providers': ^3.806.0
-      '@mongodb-js/zstd': ^7.0.0
-      gcp-metadata: ^7.0.1
-      kerberos: ^7.0.0
-      mongodb-client-encryption: ^7.2.0
-      snappy: ^7.3.2
-      socks: ^2.8.6
+      '@aws-sdk/credential-providers': ^3.1105.0
+      '@mongodb-js/zstd': ^8.0.0
+      gcp-metadata: ^9.0.3
+      kerberos: ^8.0.0
+      mongodb-client-encryption: ^8.0.0
+      snappy: ^7.4.3
+      socks: ^2.8.10
     peerDependenciesMeta:
       '@aws-sdk/credential-providers':
         optional: true
@@ -2611,7 +2611,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@mongodb-js/saslprep@1.6.6':
+  '@mongodb-js/saslprep@1.6.7':
     dependencies:
       sparse-bitfield: 3.0.3
 
@@ -3213,7 +3213,7 @@ snapshots:
     dependencies:
       balanced-match: 4.0.4
 
-  bson@7.4.0: {}
+  bson@8.0.0: {}
 
   buffer-equal-constant-time@1.0.1: {}
 
@@ -3672,16 +3672,16 @@ snapshots:
 
   mkdirp@3.0.1: {}
 
-  mongodb-connection-string-url@7.0.3:
+  mongodb-connection-string-url@8.0.0:
     dependencies:
       '@types/whatwg-url': 13.0.0
       whatwg-url: 15.1.0
 
-  mongodb@7.10.1:
+  mongodb@8.0.0:
     dependencies:
-      '@mongodb-js/saslprep': 1.6.6
-      bson: 7.4.0
-      mongodb-connection-string-url: 7.0.3
+      '@mongodb-js/saslprep': 1.6.7
+      bson: 8.0.0
+      mongodb-connection-string-url: 8.0.0
 
   mri@1.2.0: {}
 
