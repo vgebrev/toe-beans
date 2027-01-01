@@ -10,7 +10,7 @@
 		"check": "tsc"
 	},
 	"dependencies": {
-		"@sentry/node": "^11.28.0",
+		"@sentry/node": "^11.29.0",
 		"@toe-beans/contracts": "workspace:*",
 		"aws4fetch": "^1.0.20",
 		"fflate": "^0.8.4",
